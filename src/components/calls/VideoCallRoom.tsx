@@ -60,6 +60,8 @@ import PostCrisisPlanDialog from '@/components/calls/PostCrisisPlanDialog';
 import { FeedbackModal } from '@/components/sos/FeedbackModal';
 import { VideoCallSettingsModal } from '@/components/sos/VideoCallSettingsModal';
 import PatientContextPanel from '@/components/sos/PatientContextPanel';
+import SosExtendTimeButton from '@/components/sos/SosExtendTimeButton';
+import { canOfferSosExtension } from '@/lib/sosExtension';
 import { PatientSessionHistory } from '@/components/psychologist/PatientSessionHistory';
 
 export type CallKind = 'sos' | 'consultation';
@@ -146,6 +148,8 @@ const VideoCallRoom = ({
   const [localName, setLocalName] = useState('');
   const [remoteName, setRemoteName] = useState<string | null>(remoteNameHint ?? null);
   const [requestId, setRequestId] = useState<string | null>(requestIdProp ?? null);
+  /** SOS já prolongado pelo psicólogo (+5 min, uma vez). */
+  const [extended, setExtended] = useState(false);
 
   const [showSettings, setShowSettings] = useState(false);
   const [showContext, setShowContext] = useState(false);
@@ -292,10 +296,11 @@ const VideoCallRoom = ({
       setRequestId(id);
       const { data: request } = await supabase
         .from('emergency_requests')
-        .select('patient_details, accepted_by, end_reason')
+        .select('patient_details, accepted_by, end_reason, extension_seconds')
         .eq('id', id)
         .maybeSingle();
       if (!request || cancelled) return;
+      if ((request.extension_seconds ?? 0) > 0) setExtended(true);
       if (request.end_reason === 'psychologist_unavailable') {
         setPhase('redirected');
         return;
@@ -569,12 +574,16 @@ const VideoCallRoom = ({
   // conectados. Qualquer mudança na sala (aviso de mídia, conexão, presença)
   // faz o cronômetro conferir o banco na hora.
   const sessionRow = session as unknown as Record<string, unknown> | null;
-  const { timeLeft, isPaused: isTimerPaused, started: timerStarted } = useSharedCallTimer({
+  // Muda quando o psicólogo prolonga o SOS: os dois relógios conferem na hora.
+  const [extendSyncKey, setExtendSyncKey] = useState(0);
+  const { timeLeft, limit: timerLimit, isPaused: isTimerPaused, started: timerStarted } = useSharedCallTimer({
     sessionId,
     timeLimit: timeLimitSeconds,
     syncKey: [
       sessionRow?.media_tick_at ?? '',
       sessionRow?.media_seconds ?? '',
+      sessionRow?.time_left_seconds ?? '',
+      extendSyncKey,
       sessionRow?.status ?? '',
       isConnected,
       remotePresent,
@@ -600,6 +609,26 @@ const VideoCallRoom = ({
       toast({ title: 'Falta 1 minuto', description: isSos ? 'A chamada termina em 1 minuto.' : 'A consulta está terminando.' });
     }
   }, [timeLeft, inCall, isSos, toast]);
+
+  // O limite subiu no meio da chamada: o psicólogo prolongou o SOS.
+  const lastLimitRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!isSos || !timerStarted) return;
+    const prev = lastLimitRef.current;
+    lastLimitRef.current = timerLimit;
+    if (prev === null || timerLimit <= prev) return;
+    setExtended(true);
+    // O aviso de 1 minuto volta a valer para o tempo extra.
+    warnedRef.current.one = false;
+    if (userType === 'patient') {
+      toast({ title: 'Mais 5 minutos', description: 'O psicólogo prolongou o atendimento em 5 minutos.' });
+    }
+  }, [timerLimit, timerStarted, isSos, userType, toast]);
+
+  const showExtend =
+    Boolean(requestId) &&
+    inCall &&
+    canOfferSosExtension({ isSos, isPsychologist: userType === 'psychologist', extended, timeLeft });
 
   // ------------------------------------------------------- saídas extras
 
@@ -871,11 +900,12 @@ const VideoCallRoom = ({
               topRight={isConnected ? <QualityBadge quality={networkQuality} /> : null}
             />
 
-            {/* Tempo restante */}
+            {/* Tempo restante (e, para o psicólogo no fim do SOS, +5 min) */}
+            <div className="absolute left-3 top-3 z-10 flex items-center gap-2">
             <div
               data-testid="call-timer"
               className={cn(
-                'absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums',
+                'flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums',
                 timeLeft <= 60 && !isTimerPaused ? 'bg-destructive text-white' : 'bg-zinc-900/75 text-white',
               )}
               title={
@@ -891,6 +921,17 @@ const VideoCallRoom = ({
               {timeLeft > 0 && isTimerPaused && (
                 <span className="text-zinc-300">· {timerStarted ? 'pausado' : 'aguardando'}</span>
               )}
+            </div>
+            {showExtend && requestId && (
+              <SosExtendTimeButton
+                requestId={requestId}
+                tone="dark"
+                onExtended={() => {
+                  setExtended(true);
+                  setExtendSyncKey((k) => k + 1);
+                }}
+              />
+            )}
             </div>
 
             {transcriptionEnabled && (
