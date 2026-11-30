@@ -35,6 +35,8 @@ import { endEmergencySession } from '@/lib/endEmergencySession';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import PostCrisisPlanDialog from '@/components/calls/PostCrisisPlanDialog';
 import PatientContextPanel from '@/components/sos/PatientContextPanel';
+import SosExtendTimeButton from '@/components/sos/SosExtendTimeButton';
+import { canOfferSosExtension } from '@/lib/sosExtension';
 import { FeedbackModal } from '@/components/sos/FeedbackModal';
 import type { EndCallInfo, LeaveResult } from '@/components/calls/VideoCallRoom';
 
@@ -61,7 +63,7 @@ const SosTextChatRoom = ({
 }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { messages, loading, state, clockOffset, remoteTyping, send, retry, notifyTyping } = useSosChat({ requestId, userType });
+  const { messages, loading, state, clockOffset, remoteTyping, send, retry, notifyTyping, refresh } = useSosChat({ requestId, userType });
   const isPsychologist = userType === 'psychologist';
 
   const [phase, setPhase] = useState<'chat' | 'ended' | 'redirected'>('chat');
@@ -77,6 +79,8 @@ const SosTextChatRoom = ({
   const [showContext, setShowContext] = useState(false);
   const [showPlan, setShowPlan] = useState(false);
   const [callingOther, setCallingOther] = useState(false);
+  /** SOS já prolongado pelo psicólogo (+5 min, uma vez). */
+  const [extended, setExtended] = useState(false);
   const endedLocallyRef = useRef(false);
   const endInfoRef = useRef<EndCallInfo | undefined>(undefined);
   const listEndRef = useRef<HTMLDivElement | null>(null);
@@ -96,10 +100,11 @@ const SosTextChatRoom = ({
     (async () => {
       const { data: request } = await supabase
         .from('emergency_requests')
-        .select('patient_details, accepted_by')
+        .select('patient_details, accepted_by, extension_seconds')
         .eq('id', requestId)
         .maybeSingle();
       if (!request || cancelled) return;
+      if ((request.extension_seconds ?? 0) > 0) setExtended(true);
       if (isPsychologist) {
         const details = request.patient_details as { full_name?: string } | null;
         if (details?.full_name) setRemoteName(details.full_name);
@@ -231,6 +236,23 @@ const SosTextChatRoom = ({
     }
   }, [left, phase, toast]);
 
+  // O limite subiu no meio da conversa: o psicólogo prolongou o SOS.
+  const lastLimitRef = useRef<number | null>(null);
+  useEffect(() => {
+    const limit = state.timeLimitSeconds;
+    if (limit === null) return;
+    const prev = lastLimitRef.current;
+    lastLimitRef.current = limit;
+    if (prev === null || limit <= prev) return;
+    setExtended(true);
+    warnedRef.current.one = false;
+    if (!isPsychologist) {
+      toast({ title: 'Mais 5 minutos', description: 'O psicólogo prolongou o atendimento em 5 minutos.' });
+    }
+  }, [state.timeLimitSeconds, isPsychologist, toast]);
+
+  const showExtend = active && canOfferSosExtension({ isSos: true, isPsychologist, extended, timeLeft: left });
+
   const confirmEnd = () => {
     setShowEndConfirm(false);
     if (isPsychologist) {
@@ -357,6 +379,15 @@ const SosTextChatRoom = ({
           <Clock className="h-4 w-4" aria-hidden="true" />
           {left === null ? '25:00' : formatClock(left)}
         </div>
+        {showExtend && (
+          <SosExtendTimeButton
+            requestId={requestId}
+            onExtended={() => {
+              setExtended(true);
+              void refresh();
+            }}
+          />
+        )}
         {isPsychologist && (
           <>
             <Button variant="ghost" size="icon" className="h-10 w-10" aria-label="Contexto do paciente" onClick={() => setShowContext(true)}>

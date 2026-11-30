@@ -640,6 +640,8 @@ export type Database = {
           end_notes: string | null
           end_reason: string | null
           ended_at: string | null
+          extended_at: string | null
+          extension_seconds: number
           ended_by: string | null
           ended_by_type: string | null
           expires_at: string | null
@@ -667,6 +669,8 @@ export type Database = {
           end_notes?: string | null
           end_reason?: string | null
           ended_at?: string | null
+          extended_at?: string | null
+          extension_seconds?: number
           ended_by?: string | null
           ended_by_type?: string | null
           expires_at?: string | null
@@ -694,6 +698,8 @@ export type Database = {
           end_notes?: string | null
           end_reason?: string | null
           ended_at?: string | null
+          extended_at?: string | null
+          extension_seconds?: number
           ended_by?: string | null
           ended_by_type?: string | null
           expires_at?: string | null
@@ -3910,6 +3916,10 @@ export type Database = {
       }
       claim_psychologist_dropped: {
         Args: { p_session_id: string }
+        Returns: Json
+      }
+      sos_extend_time: {
+        Args: { p_request_id: string }
         Returns: Json
       }
       sos_request_other_psychologist: {
