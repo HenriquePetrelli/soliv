@@ -99,6 +99,21 @@ export const formatRemainingTime = (blockedUntil?: string | null): string => {
   return parts.join(' ') || 'menos de 1 minuto';
 };
 
+/**
+ * Mensagem de erro do login de conta bloqueada pelo admin, com o motivo que o
+ * admin escreveu e até quando vale (sem o motivo, só o aviso genérico).
+ */
+export const blockedLoginMessage = (p?: BlockInfo | null): string => {
+  const reason = p?.blocked_reason?.trim();
+  const period = p?.blocked_until
+    ? ` até ${new Date(p.blocked_until).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`
+    : '';
+  const base = `Sua conta está bloqueada${period}.`;
+  return reason
+    ? `${base} Motivo: ${reason}`
+    : `${base} Se achar que é um engano, fale com o suporte.`;
+};
+
 /** Aviso de conta bloqueada (motivo e tempo), mostrado por BlockedAccountNotice. */
 type BlockNoticeListener = (notice: BlockInfo | null) => void;
 let pendingNotice: BlockInfo | null = null;
