@@ -94,6 +94,19 @@ describe('cadastro do paciente', () => {
     await waitFor(() => expect(screen.queryByText(/Código de convite inválido/)).not.toBeInTheDocument());
   });
 
+  it('código de empresa sem vagas: avisa para falar com a empresa', async () => {
+    fakeDb.rpcHandlers.signup_invite_required = () => ({ data: false, error: null });
+    fakeDb.rpcHandlers.check_organization_code = () => ({ data: { valid: false, error: 'no_seats' }, error: null });
+    renderForm();
+    fireEvent.click(await screen.findByText('Tenho um código da empresa'));
+    const field = await screen.findByLabelText('Código da empresa (opcional)');
+    fireEvent.change(field, { target: { value: 'empx2026' } });
+    fireEvent.blur(field);
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Esta empresa atingiu o limite de cadastros vinculados. Entre em contato com a sua empresa.',
+    );
+  });
+
   it('com o cadastro aberto, o campo some', async () => {
     fakeDb.rpcHandlers.signup_invite_required = () => ({ data: false, error: null });
     renderForm();

@@ -338,6 +338,11 @@ const [formData, setFormData] = useState({
 
       if (error) {
         if (/database error saving new user/i.test(error.message)) {
+          // Pode ser a última vaga da empresa ocupada entre a conferência e o envio.
+          if (isPatient && normalizeInviteCode(companyCode) && !(await checkCompanyCode())) {
+            toast.error("Confira o código da empresa ou apague o campo para continuar.");
+            return;
+          }
           toast.error(inviteRequired
             ? "Não foi possível criar a conta. Confira o código de convite; se este CPF já tem cadastro, entre com o e-mail dele ou recupere a senha."
             : "Não foi possível criar a conta. Se este CPF já tem cadastro, entre com o e-mail dele ou recupere a senha.");

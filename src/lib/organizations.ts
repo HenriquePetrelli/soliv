@@ -32,7 +32,7 @@ export const joinErrorMessage = (result: Pick<JoinResult, 'error' | 'domain'>): 
     case 'domain_mismatch':
       return `Este código vale só para e-mails @${result.domain}. Use a sua conta com o e-mail da empresa.`;
     case 'no_seats':
-      return 'As vagas do benefício da sua empresa acabaram. Fale com o RH.';
+      return 'Esta empresa atingiu o limite de cadastros vinculados. Entre em contato com a sua empresa.';
     case 'already_member':
       return 'Você já tem o benefício de outra empresa. Saia dele antes de usar este código.';
     case 'too_many_attempts':
