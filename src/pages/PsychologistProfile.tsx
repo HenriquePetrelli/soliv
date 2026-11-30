@@ -1,4 +1,3 @@
-import { useAuth } from "@/contexts/AuthContext";
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,9 +8,10 @@ import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { getSessionUser } from '@/lib/currentUser';
-import { KeyRound, LogOut, Lock, Pencil, Check, MessageCircle, Wallet, BellRing, Palette, ScrollText, LockKeyhole } from 'lucide-react';
+import { KeyRound, Lock, Pencil, Check, MessageCircle, Wallet, BellRing, Palette, ScrollText, LockKeyhole } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { SettingsRow, SettingsSection } from '@/components/settings/SettingsList';
+import { SignOutRows } from '@/components/settings/SignOutRows';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PushNotificationToggle } from '@/components/PushNotificationToggle';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -216,9 +216,6 @@ const PsychologistProfile = () => {
     }
   };
 
-  // Sair: sempre pelo signOut central (garante voltar para a tela de login).
-  const { signOut } = useAuth();
-  const handleLogout = () => signOut();
 
   if (loading) {
     return <RouteSkeleton />;
@@ -408,9 +405,7 @@ const PsychologistProfile = () => {
         <SettingsRow icon={<LockKeyhole />} title="Política de Privacidade" description="Como tratamos os dados" onClick={() => navigate('/privacidade')} />
       </SettingsSection>
 
-      <Card className="overflow-hidden border-border/60">
-        <SettingsRow icon={<LogOut />} title="Sair da conta" description="Encerrar a sessão neste aparelho" onClick={handleLogout} tone="destructive" />
-      </Card>
+      <SignOutRows />
 
       <PasswordChangeModal open={pwdOpen} onOpenChange={setPwdOpen} currentEmail={email} />
       {userId && <PixModal isOpen={pixOpen} onClose={() => setPixOpen(false)} userId={userId} mode="edit" />}

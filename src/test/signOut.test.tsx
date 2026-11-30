@@ -21,14 +21,19 @@ const LogoutButton = () => {
   return <button onClick={() => signOut()}>Sair</button>;
 };
 
+const LogoutEverywhereButton = () => {
+  const { signOut } = useAuth();
+  return <button onClick={() => signOut({ everywhere: true })}>Sair de todos</button>;
+};
+
 describe('sair da conta', () => {
   beforeEach(() => {
     signOutMock.mockReset();
     Object.defineProperty(window, 'location', { value: { href: '/psychologist-dashboard' }, writable: true });
   });
 
-  it('se o servidor falhar, apaga a sessão local e volta para o login', async () => {
-    signOutMock.mockResolvedValueOnce({ error: { status: 500, message: 'falhou' } }).mockResolvedValueOnce({ error: null });
+  it('"Sair" encerra só a sessão deste aparelho', async () => {
+    signOutMock.mockResolvedValue({ error: null });
     render(
       <AuthProvider>
         <LogoutButton />
@@ -36,8 +41,53 @@ describe('sair da conta', () => {
     );
     fireEvent.click(screen.getByText('Sair'));
     await waitFor(() => expect(window.location.href).toBe('/'));
+    expect(signOutMock).toHaveBeenCalledTimes(1);
+    expect(signOutMock).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('"Sair de todos os aparelhos" encerra a sessão em todos', async () => {
+    signOutMock.mockResolvedValue({ error: null });
+    render(
+      <AuthProvider>
+        <LogoutEverywhereButton />
+      </AuthProvider>,
+    );
+    fireEvent.click(screen.getByText('Sair de todos'));
+    await waitFor(() => expect(window.location.href).toBe('/'));
+    expect(signOutMock).toHaveBeenCalledTimes(1);
+    expect(signOutMock).toHaveBeenCalledWith({ scope: 'global' });
+    expect(sessionStorage.getItem('soliv:signed-out-elsewhere')).toBeNull();
+  });
+
+  it('"Sair de todos" com o servidor fora: sai deste aparelho e avisa que os outros podem seguir conectados', async () => {
+    signOutMock.mockResolvedValueOnce({ error: { status: 500, message: 'falhou' } }).mockResolvedValueOnce({ error: null });
+    render(
+      <AuthProvider>
+        <LogoutEverywhereButton />
+      </AuthProvider>,
+    );
+    fireEvent.click(screen.getByText('Sair de todos'));
+    await waitFor(() => expect(window.location.href).toBe('/'));
     expect(signOutMock).toHaveBeenNthCalledWith(1, { scope: 'global' });
     expect(signOutMock).toHaveBeenNthCalledWith(2, { scope: 'local' });
+    expect(sessionStorage.getItem('soliv:signed-out-elsewhere')).toBe('everywhere-failed');
+    sessionStorage.clear();
+  });
+
+  it('handler direto (onClick={signOut}) recebe o evento e sai só deste aparelho', async () => {
+    signOutMock.mockResolvedValue({ error: null });
+    const Direct = () => {
+      const { signOut } = useAuth();
+      return <button onClick={signOut as unknown as React.MouseEventHandler}>Direto</button>;
+    };
+    render(
+      <AuthProvider>
+        <Direct />
+      </AuthProvider>,
+    );
+    fireEvent.click(screen.getByText('Direto'));
+    await waitFor(() => expect(window.location.href).toBe('/'));
+    expect(signOutMock).toHaveBeenCalledWith({ scope: 'local' });
   });
 
   it('quando dá certo, sai só uma vez', async () => {

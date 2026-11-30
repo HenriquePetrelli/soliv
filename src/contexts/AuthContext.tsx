@@ -9,6 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { deactivateStoredPushToken } from '@/lib/pushToken';
 import { goOfflineOnSignOut } from '@/hooks/usePsychologistPresence';
 import { toast } from 'sonner';
+import { markSignOutEverywhereFailed } from '@/lib/sessionRevoked';
 
 type UserType = 'admin' | 'psychologist' | 'patient' | 'unknown';
 
@@ -17,7 +18,11 @@ interface AuthContextType {
   session: Session | null;
   userType: UserType;
   loading: boolean;
-  signOut: () => Promise<void>;
+  /**
+   * Sai da conta neste aparelho. Com `everywhere`, encerra a sessão em todos
+   * os aparelhos (os outros saem pelo SessionRevokedWatcher).
+   */
+  signOut: (options?: { everywhere?: boolean }) => Promise<void>;
   refreshUserType: () => Promise<void>;
 }
 
@@ -174,7 +179,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const [signingOut, setSigningOut] = useState(false);
-  const signOut = async () => {
+  const signOut = async (options?: { everywhere?: boolean }) => {
+    // Chamado direto como handler (onClick={signOut}) recebe o evento: só
+    // `everywhere: true` explícito sai de todos os aparelhos.
+    const everywhere = options?.everywhere === true;
     if (signingOutRef.current) return;
     signingOutRef.current = true;
     // A tela de saída aparece já no toque; antes ela só vinha depois de todas
@@ -192,17 +200,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       userType === 'psychologist' && user?.id ? goOfflineOnSignOut(user.id) : Promise.resolve(),
     ]);
     await new Promise((resolve) => setTimeout(resolve, 50));
-    // "global" encerra a sessão em todos os aparelhos; "local" sempre apaga a
-    // sessão deste (se o servidor falhar ou demorar, a pessoa sai mesmo assim).
-    const [, global] = await Promise.all([
+    // "Sair" encerra só a sessão deste aparelho (scope "local", que também a
+    // encerra no servidor); "Sair de todos os aparelhos" usa "global". Se o
+    // servidor falhar ou demorar, apaga a sessão deste aparelho mesmo assim.
+    const [, result] = await Promise.all([
       withTimeout(cleanup, SIGN_OUT_STEP_MS),
-      withTimeout(supabase.auth.signOut({ scope: 'global' }), SIGN_OUT_STEP_MS),
+      withTimeout(supabase.auth.signOut({ scope: everywhere ? 'global' : 'local' }), SIGN_OUT_STEP_MS),
     ]);
-    if (!global || global.error) {
+    if (!result || result.error) {
       // Servidor falhou ou demorou: apaga a sessão deste aparelho. Com o
       // servidor fora do ar a saída local também pode não voltar; a limpeza
       // abaixo apaga a sessão de qualquer jeito.
-      await withTimeout(supabase.auth.signOut({ scope: 'local' }), 1000);
+      if (everywhere) {
+        await withTimeout(supabase.auth.signOut({ scope: 'local' }), 1000);
+        // Os outros aparelhos podem continuar conectados: a tela de login avisa.
+        markSignOutEverywhereFailed();
+      }
     }
     cleanupAuthState();
     // Always reset to light mode on logout; dark mode is per-logged-in-user

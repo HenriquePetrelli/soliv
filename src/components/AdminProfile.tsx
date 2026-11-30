@@ -6,9 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PushNotificationToggle } from '@/components/PushNotificationToggle';
 import { SettingsRow, SettingsSection } from '@/components/settings/SettingsList';
+import { SignOutRows } from '@/components/settings/SignOutRows';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { BellRing, Loader2, LogOut, Palette, Shield } from 'lucide-react';
+import { BellRing, Loader2, Palette, Shield } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
@@ -17,7 +18,7 @@ import { mfaErrorMessage } from '@/lib/adminMfa';
 
 const AdminProfile = () => {
   const { toast } = useToast();
-  const { signOut, user } = useAuth();
+  const { user } = useAuth();
   
   const [isUpdating, setIsUpdating] = useState(false);
   const [formData, setFormData] = useState({
@@ -26,15 +27,6 @@ const AdminProfile = () => {
     confirmPassword: '',
     mfaCode: ''
   });
-
-  const handleLogout = async () => {
-    try {
-      toast({ title: "Logout realizado" });
-      await signOut();
-    } catch (error) {
-      console.error('Error logging out:', error);
-    }
-  };
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -220,9 +212,7 @@ const AdminProfile = () => {
         <PushNotificationToggle icon={<BellRing />} />
       </SettingsSection>
 
-      <Card className="overflow-hidden border-border/60">
-        <SettingsRow icon={<LogOut />} title="Sair da conta" description="Encerrar a sessão neste aparelho" onClick={handleLogout} tone="destructive" />
-      </Card>
+      <SignOutRows onBeforeSignOut={() => toast({ title: "Logout realizado" })} />
     </div>
   );
 };

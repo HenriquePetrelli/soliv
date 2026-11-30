@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Building2, Check, Crown, IdCard, LockKeyhole, LogOut, MessageCircle, Palette, ScrollText, Stethoscope, Target, User as UserIcon } from "lucide-react";
+import { Bell, Building2, Check, Crown, IdCard, LockKeyhole, MessageCircle, Palette, ScrollText, Stethoscope, Target, User as UserIcon } from "lucide-react";
 import { SettingsRow, SettingsSection } from "@/components/settings/SettingsList";
+import { SignOutRows } from "@/components/settings/SignOutRows";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DailyMoodToggle } from "@/components/DailyMoodToggle";
 import { PushNotificationToggle } from "@/components/PushNotificationToggle";
@@ -38,7 +39,7 @@ const Profile = () => {
   const { getShowGoalModalPreference, setShowGoalModal } = useWeeklyGoals({ autoLoad: false });
   // Nome e e-mail já estão na sessão: a tela aparece na hora e o nome do
   // cadastro (profiles) chega em seguida, sem esqueleto de espera.
-  const { user: authUser, signOut } = useAuth();
+  const { user: authUser } = useAuth();
   const [user, setUser] = useState<(User & { profile: { full_name: string | null } }) | null>(() =>
     authUser ? { ...authUser, profile: { full_name: authUser.user_metadata?.full_name ?? null } } : null,
   );
@@ -84,9 +85,6 @@ const Profile = () => {
     }
   };
 
-
-  // Sair: sempre pelo signOut central (garante voltar para a tela de login).
-  const handleLogout = () => signOut();
 
   const handleManageSubscription = () => {
     navigate('/subscription-plans');
@@ -275,15 +273,7 @@ const Profile = () => {
         />
       </SettingsSection>
 
-      <Card className="overflow-hidden border-border/60">
-        <SettingsRow
-          icon={<LogOut />}
-          title="Sair da conta"
-          description="Encerrar a sessão neste aparelho"
-          onClick={handleLogout}
-          tone="destructive"
-        />
-      </Card>
+      <SignOutRows />
 
       {user && (
         <EditSymptomsModal
