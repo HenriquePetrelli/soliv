@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,18 @@ import { prefetchPatientHome } from '@/lib/patientHomeRow';
 import { preloadRoute } from '@/lib/routePreload';
 import type { BlockInfo } from "@/utils/psychologistBlock";
 import { getAuthErrorMessage } from '@/utils/errorMessage';
+import {
+  LAST_ATTEMPT_MESSAGE,
+  clearLoginFailures,
+  formatCountdown,
+  getLoginLock,
+  loginLockedMessage,
+  registerLoginFailure,
+} from '@/lib/loginThrottle';
+
+/** Senha errada (não conta erro de rede, conta bloqueada pelo admin etc.). */
+const isWrongPassword = (error: { message?: string; code?: string }) =>
+  error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message ?? '');
 
 /** Motivo e prazo do bloqueio de quem não consegue entrar (confere a senha no servidor). */
 const fetchBlockForLogin = async (email: string, password: string): Promise<BlockInfo | null> => {
@@ -38,6 +50,29 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  // Login pausado depois de senhas erradas seguidas: para qual e-mail e até quando.
+  const [lock, setLock] = useState<{ email: string; until: number } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    if (!lock) return;
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= lock.until) setLock(null);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [lock]);
+
+  const lockedSeconds =
+    lock && lock.email === email.trim().toLowerCase() ? Math.max(0, (lock.until - now) / 1000) : 0;
+
+  const startLock = (lockedEmail: string, seconds: number) => {
+    const current = Date.now();
+    setNow(current);
+    setLock({ email: lockedEmail, until: current + seconds * 1000 });
+    toast.error(loginLockedMessage(seconds), { duration: 8000 });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +93,14 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
       // Autenticação com Supabase (e-mail sem espaços e em minúsculas: colado
       // ou com o teclado do celular pondo maiúscula, o login falhava).
       const normalizedEmail = email.trim().toLowerCase();
+
+      // Conta com o login pausado por senhas erradas: nem confere a senha.
+      const currentLock = await getLoginLock(normalizedEmail);
+      if (currentLock.locked) {
+        startLock(normalizedEmail, currentLock.retryAfterSeconds);
+        return;
+      }
+
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
@@ -73,6 +116,15 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
           } else {
             toast.error("Sua conta está bloqueada no momento. Se achar que é um engano, fale com o suporte.");
           }
+        } else if (isWrongPassword(error as { message?: string; code?: string })) {
+          const attempt = await registerLoginFailure(normalizedEmail);
+          if (attempt.locked) {
+            startLock(normalizedEmail, attempt.retryAfterSeconds);
+          } else if (attempt.remaining === 1) {
+            toast.error(LAST_ATTEMPT_MESSAGE, { duration: 8000 });
+          } else {
+            toast.error(getAuthErrorMessage(error));
+          }
         } else {
           toast.error(getAuthErrorMessage(error, "Não foi possível entrar agora. Tente novamente em alguns instantes."));
         }
@@ -84,6 +136,9 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
         toast.error("Erro ao fazer login. Tente novamente.");
         return;
       }
+
+      // Acertou a senha: zera o contador de tentativas erradas da conta.
+      void clearLoginFailures();
 
       // Paciente (pelo cadastro): o código e os dados da tela inicial começam a
       // baixar já, junto com a consulta abaixo. Antes só começavam depois dela
@@ -259,10 +314,10 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
 
           <Button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || lockedSeconds > 0}
             className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-calm-sm transition-all duration-300 hover:shadow-calm disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Entrando..." : "Entrar"}
+            {isLoading ? "Entrando..." : lockedSeconds > 0 ? `Tente de novo em ${formatCountdown(lockedSeconds)}` : "Entrar"}
           </Button>
 
           <div className="text-center space-y-3">

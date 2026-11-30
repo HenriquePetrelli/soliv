@@ -81,4 +81,37 @@ describe('login', () => {
     login('psi@x.com');
     expect(await screen.findByText('Concluir cadastro')).toBeInTheDocument();
   });
+
+  it('senha errada sem bloqueio: mensagem de senha incorreta', async () => {
+    fakeDb.rpcHandlers.login_register_failure = () => ({ data: { locked: false, retry_after_seconds: 0, remaining: 3 }, error: null });
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith('E-mail ou senha incorretos.'));
+  });
+
+  it('última tentativa antes do bloqueio: avisa', async () => {
+    fakeDb.rpcHandlers.login_register_failure = () => ({ data: { locked: false, retry_after_seconds: 0, remaining: 1 }, error: null });
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/Mais uma tentativa errada/), expect.anything()));
+  });
+
+  it('5ª senha errada pausa o login com prazo e trava o botão', async () => {
+    fakeDb.rpcHandlers.login_register_failure = () => ({ data: { locked: true, retry_after_seconds: 60, remaining: 0 }, error: null });
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/Muitas tentativas de login.*1 minuto/), expect.anything()),
+    );
+    expect(await screen.findByRole('button', { name: /Tente de novo em 1:00|Tente de novo em 0:5/ })).toBeDisabled();
+  });
+
+  it('conta já pausada: nem confere a senha', async () => {
+    fakeDb.loginUsers['ana@x.com'] = { id: 'p1' };
+    fakeDb.rpcHandlers.login_lock_status = () => ({ data: { locked: true, retry_after_seconds: 300 }, error: null });
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/5 minutos/), expect.anything()));
+    expect(fakeDb.currentUserId).toBeNull();
+  });
 });
