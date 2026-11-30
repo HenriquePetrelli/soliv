@@ -4,15 +4,14 @@ import { useNavigate } from "react-router-dom";
 import InputMask from 'react-input-mask';
 import type { InputHTMLAttributes } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
-import Logo from "@/components/Logo";
-import BackButton from "@/components/BackButton";
+import AuthLayout, { AuthHeading, FormSection } from "@/components/auth/AuthLayout";
+import { CheckCircle2, FileCheck2, Loader2, Upload } from "lucide-react";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { formatPhone, isValidPhone, phoneDigits } from "@/lib/phone";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -215,332 +214,375 @@ const PsychologistSignUpPublic = () => {
     }
   };
 
+  const inputClass = "h-12 rounded-xl bg-card text-base";
+
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md space-y-8">
-          <Logo className="mb-12" />
-          
-          <Card>
-            <CardHeader className="text-center">
-              <CardTitle className="text-success">{needsEmailConfirmation ? 'Conta criada!' : 'Cadastro Realizado!'}</CardTitle>
-              <CardDescription>
-                {needsEmailConfirmation
-                  ? 'Enviamos um link para o seu e-mail. Confirme, entre com sua senha e envie o documento do CRP para concluir o cadastro.'
-                  : 'Seu cadastro foi enviado para análise. Você receberá um email quando for aprovado.'}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Button 
-                onClick={() => navigate(LOGIN_PATH)}
-                className="w-full"
-              >
-                Fazer Login
-              </Button>
-              <Button 
-                onClick={() => navigate('/')}
-                variant="outline"
-                className="w-full"
-              >
-                Voltar ao Início
-              </Button>
-            </CardContent>
-          </Card>
+      <AuthLayout
+        asideTitle="Bem-vindo à rede de psicólogos do Soliv"
+        asideText="Nossa equipe confere cada cadastro antes do primeiro atendimento."
+        width="sm"
+      >
+        <div className="text-center">
+          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success/10">
+            <CheckCircle2 className="h-8 w-8 text-success" aria-hidden="true" />
+          </span>
+          <h1 className="mt-6 text-[1.75rem] font-semibold leading-tight tracking-tight text-foreground">
+            {needsEmailConfirmation ? 'Conta criada!' : 'Cadastro enviado!'}
+          </h1>
+          <p className="mt-3 text-base text-muted-foreground text-pretty">
+            {needsEmailConfirmation
+              ? 'Enviamos um link para o seu e-mail. Confirme, entre com sua senha e envie o documento do CRP para concluir o cadastro.'
+              : 'Seu cadastro foi enviado para análise. Você receberá um email quando for aprovado.'}
+          </p>
+          <div className="mt-8 grid gap-3">
+            <Button onClick={() => navigate(LOGIN_PATH)} className="h-12 w-full rounded-xl text-base font-semibold shadow-primary">
+              Fazer Login
+            </Button>
+            <Button onClick={() => navigate('/')} variant="outline" className="h-12 w-full rounded-xl bg-card text-base">
+              Voltar ao Início
+            </Button>
+          </div>
         </div>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-2xl space-y-8">
-        <div className="relative flex items-center justify-center mb-8">
-          <div className="absolute left-0">
-            <BackButton />
-          </div>
-          <Logo />
-        </div>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle>Cadastro de Psicólogo</CardTitle>
-            <CardDescription>
-              Preencha seus dados profissionais para se cadastrar como psicólogo
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                {inviteRequired && (
-                  <SignupInviteCodeField
-                    value={inviteCode}
-                    onChange={(value) => {
-                      setInviteCode(value);
-                      setInviteError(null);
-                    }}
-                    onBlur={() => {
-                      if (inviteCode.trim()) void checkInviteCode();
-                    }}
-                    error={inviteError}
-                  />
+    <AuthLayout
+      asideTitle="Atenda online com uma agenda que é sua"
+      asideText="Você define os dias e horários e entra no SOS quando quiser ficar online."
+      asidePoints={[
+        'Consultas e SOS por vídeo, direto no navegador',
+        'Valor fixo por atendimento e repasse semanal',
+        'Cadastro analisado pela nossa equipe, com o CRP conferido',
+      ]}
+      backTo="/signup-type"
+      topLink={{ text: 'Já tem conta?', label: 'Entrar', to: LOGIN_PATH }}
+      width="lg"
+    >
+      <AuthHeading
+        title="Cadastro de psicólogo"
+        text="Preencha seus dados profissionais. Depois do envio, a equipe analisa o cadastro e avisa você por e-mail."
+        className="mb-6"
+      />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          {inviteRequired && (
+            <div className="rounded-2xl border border-primary/20 bg-accent/40 p-4 sm:p-5">
+              <SignupInviteCodeField
+                value={inviteCode}
+                onChange={(value) => {
+                  setInviteCode(value);
+                  setInviteError(null);
+                }}
+                onBlur={() => {
+                  if (inviteCode.trim()) void checkInviteCode();
+                }}
+                error={inviteError}
+              />
+            </div>
+          )}
+
+          <div className="space-y-8 sm:rounded-3xl sm:border sm:border-border sm:bg-card/70 sm:p-7 sm:shadow-sm [&_[role=combobox]]:h-12 [&_[role=combobox]]:rounded-xl [&_[role=combobox]]:bg-card">
+            <FormSection step={1} title="Seus dados">
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nome Completo *</FormLabel>
+                    <FormControl>
+                      <Input {...field} autoComplete="name" placeholder="Como está no seu documento" className={inputClass} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="fullName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Nome Completo *</FormLabel>
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="cpf"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CPF *</FormLabel>
+                      <FormControl>
+                        <InputMask
+                          mask="999.999.999-99"
+                          value={field.value}
+                          onChange={field.onChange}
+                        >
+                          {(inputProps: InputHTMLAttributes<HTMLInputElement>) => (
+                            <Input placeholder="000.000.000-00" inputMode="numeric" className={inputClass} {...inputProps} />
+                          )}
+                        </InputMask>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Telefone *</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel-national"
+                          placeholder="(11) 99999-9999"
+                          value={field.value}
+                          onChange={(e) => field.onChange(formatPhone(e.target.value))}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                          className={inputClass}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email *</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder="profissional@email.com"
+                        className={inputClass}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Senha *</FormLabel>
+                      <FormControl>
+                        <Input type="password" autoComplete="new-password" placeholder="Sua senha" className={inputClass} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="confirmPassword"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Confirmar Senha *</FormLabel>
+                      <FormControl>
+                        <Input type="password" autoComplete="new-password" placeholder="Repita a senha" className={inputClass} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <p className="-mt-1 text-sm text-muted-foreground">{PASSWORD_HINT}</p>
+            </FormSection>
+
+            <FormSection step={2} title="Atuação profissional">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="crp"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CRP *</FormLabel>
+                      <FormControl>
+                        <InputMask
+                          mask="99/999999"
+                          value={field.value}
+                          onChange={field.onChange}
+                        >
+                          {(inputProps: InputHTMLAttributes<HTMLInputElement>) => (
+                            <Input placeholder="XX/XXXXXX" inputMode="numeric" className={inputClass} {...inputProps} />
+                          )}
+                        </InputMask>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="specialty"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Especialidade *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
-                          <Input {...field} />
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione" />
+                          </SelectTrigger>
                         </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                        <SelectContent>
+                          {specializations.map((spec) => (
+                            <SelectItem key={spec} value={spec}>
+                              {spec}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <FormField
+                control={form.control}
+                name="areaAtendimento"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Áreas de Atendimento *</FormLabel>
+                    <FormControl>
+                      <MultiSelectModal
+                        options={[...TRANSTORNOS]}
+                        selectedValues={field.value || []}
+                        onSelectionChange={field.onChange}
+                        placeholder="Selecione as áreas de atendimento"
+                        title="Selecionar áreas de atendimento"
+                        noun={["área", "áreas"]}
+                        isOpen={isAreasModalOpen}
+                        onOpenChange={setIsAreasModalOpen}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Biografia Profissional *</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        rows={4}
+                        placeholder="Descreva sua experiência, formação e abordagem terapêutica..."
+                        className="rounded-xl bg-card text-base"
+                      />
+                    </FormControl>
+                    <FormDescription className="flex justify-between gap-3">
+                      <span>Entre 50 e 500 caracteres. Esta informação será exibida em seu perfil.</span>
+                      <span className="shrink-0 tabular-nums">{(field.value ?? '').length}/500</span>
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </FormSection>
 
-                  <FormField
-                    control={form.control}
-                    name="cpf"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>CPF *</FormLabel>
-                        <FormControl>
-                          <InputMask
-                            mask="999.999.999-99"
-                            value={field.value}
-                            onChange={field.onChange}
-                          >
-                            {(inputProps: InputHTMLAttributes<HTMLInputElement>) => <Input placeholder="000.000.000-00" {...inputProps} />}
-                          </InputMask>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email *</FormLabel>
-                        <FormControl>
-                          <Input type="email" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Senha *</FormLabel>
-                        <FormControl>
-                          <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="confirmPassword"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Confirmar Senha *</FormLabel>
-                        <FormControl>
-                          <Input type="password" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Telefone *</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="tel"
-                            inputMode="tel"
-                            autoComplete="tel-national"
-                            placeholder="(11) 99999-9999"
-                            value={field.value}
-                            onChange={(e) => field.onChange(formatPhone(e.target.value))}
-                            onBlur={field.onBlur}
-                            name={field.name}
-                            ref={field.ref}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="crp"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>CRP *</FormLabel>
-                        <FormControl>
-                          <InputMask
-                            mask="99/999999"
-                            value={field.value}
-                            onChange={field.onChange}
-                          >
-                            {(inputProps: InputHTMLAttributes<HTMLInputElement>) => <Input placeholder="XX/XXXXXX" {...inputProps} />}
-                          </InputMask>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="specialty"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Especialidade *</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecione sua especialização" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {specializations.map((spec) => (
-                              <SelectItem key={spec} value={spec}>
-                                {spec}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-            <FormField
-              control={form.control}
-              name="areaAtendimento"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm font-normal">Áreas de Atendimento *</FormLabel>
-                  <FormControl>
-                    <MultiSelectModal
-                      options={[...TRANSTORNOS]}
-                      selectedValues={field.value || []}
-                      onSelectionChange={field.onChange}
-                      placeholder="Selecione as áreas de atendimento"
-                      title="Selecionar áreas de atendimento"
-                      noun={["área", "áreas"]}
-                      isOpen={isAreasModalOpen}
-                      onOpenChange={setIsAreasModalOpen}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-                </div>
-
+            <FormSection step={3} title="Onde você atende">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <LocationFields form={form} />
+              </div>
+            </FormSection>
 
-
-                <div className="space-y-2">
-                  <FormLabel>Documento de Identificação *</FormLabel>
-                  <Input
+            <FormSection step={4} title="Documento" hint="Documento de identidade, CNH ou CRP, em PDF, JPG ou PNG, até 5 MB.">
+              <div className="space-y-2">
+                <label
+                  htmlFor="psychologist-document"
+                  className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed bg-card p-4 transition-colors hover:border-primary/60 hover:bg-accent/30 focus-within:ring-2 focus-within:ring-ring sm:p-5 ${
+                    documentError ? "border-destructive" : documentFile ? "border-success/50" : "border-border"
+                  }`}
+                >
+                  <span
+                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
+                      documentFile && !documentError ? "bg-success/10 text-success" : "bg-accent text-primary"
+                    }`}
+                  >
+                    {documentFile && !documentError ? (
+                      <FileCheck2 className="h-6 w-6" aria-hidden="true" />
+                    ) : (
+                      <Upload className="h-6 w-6" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground">
+                      {documentFile ? documentFile.name : "Documento de Identificação *"}
+                    </span>
+                    <span className="block text-sm text-muted-foreground">
+                      {documentFile ? "Toque para trocar o arquivo" : "Toque para escolher o arquivo"}
+                    </span>
+                  </span>
+                  <input
+                    id="psychologist-document"
                     type="file"
                     accept=".pdf,.jpg,.jpeg,.png"
                     onChange={handleFileChange}
                     required
                     aria-invalid={Boolean(documentError)}
-                    className={`w-full ${documentError ? "border-destructive" : ""}`}
+                    className="sr-only"
                   />
-                  <FormDescription>
-                    Envie documento de identidade, CNH ou CRP (PDF, JPG ou PNG - máx. 5MB)
-                  </FormDescription>
-                  {documentError ? (
-                    <p role="alert" className="text-sm text-destructive">
-                      {documentFile ? `${documentFile.name}: ` : ""}{documentError}
-                    </p>
-                  ) : documentFile ? (
-                    <p className="text-sm text-muted-foreground">
-                      Arquivo escolhido: {documentFile.name}. Ele é enviado ao tocar em Cadastrar.
-                    </p>
-                  ) : null}
-                </div>
+                </label>
+                {documentError ? (
+                  <p role="alert" className="text-sm text-destructive">
+                    {documentFile ? `${documentFile.name}: ` : ""}{documentError}
+                  </p>
+                ) : documentFile ? (
+                  <p className="text-sm text-muted-foreground">
+                    Ele é enviado ao tocar em Enviar cadastro.
+                  </p>
+                ) : null}
+              </div>
+            </FormSection>
+          </div>
 
-                <FormField
-                  control={form.control}
-                  name="bio"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Biografia Profissional *</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          {...field} 
-                          rows={4}
-                          placeholder="Descreva sua experiência, formação e abordagem terapêutica..."
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        Entre 50 e 500 caracteres. Esta informação será exibida em seu perfil.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <LegalConsents
+            userType="psychologist"
+            value={consents}
+            onChange={setConsents}
+            showErrors={showConsentErrors}
+          />
 
-                <LegalConsents
-                  userType="psychologist"
-                  value={consents}
-                  onChange={setConsents}
-                  showErrors={showConsentErrors}
-                />
-
-                <div className="flex gap-4">
-                  <Button 
-                    type="submit" 
-                    disabled={isSubmitting}
-                    className="flex-1"
-                  >
-                    {isSubmitting ? "Cadastrando..." : "Cadastrar"}
-                  </Button>
-                  <Button 
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate('/')}
-                    className="flex-1"
-                  >
-                    Cancelar
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-
-        <div className="text-center">
-          <button
-            onClick={() => navigate(LOGIN_PATH)}
-            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-12 w-full rounded-xl text-base font-semibold shadow-primary"
           >
-            Já tem uma conta? Faça login aqui
-          </button>
-        </div>
-      </div>
-    </div>
+            {isSubmitting ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Cadastrando...
+              </>
+            ) : (
+              "Enviar cadastro"
+            )}
+          </Button>
+
+          <p className="text-center text-sm text-muted-foreground">
+            Já tem uma conta?{" "}
+            <button
+              type="button"
+              onClick={() => navigate(LOGIN_PATH)}
+              className="rounded font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Entrar
+            </button>
+          </p>
+        </form>
+      </Form>
+    </AuthLayout>
   );
 };
 

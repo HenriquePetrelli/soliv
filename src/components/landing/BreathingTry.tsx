@@ -1,88 +1,117 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /*
  * Respiração para experimentar na própria página, sem conta: a "Respiração
- * Profunda" do app (4s inspirando, 6s soltando), em 3 ciclos de 10 segundos.
- * O círculo cresce e diminui no tempo de cada fase (transição em CSS). Com
- * "menos movimento" no sistema o círculo não anima, mas o texto e a contagem
- * guiam do mesmo jeito.
+ * Profunda" do app (4s inspirando, 6s soltando), em 3 ciclos.
+ *
+ * O círculo é movido quadro a quadro (requestAnimationFrame) a partir do
+ * tempo que passou, e não por transição de CSS: assim "Pausar" congela o
+ * círculo onde ele está e "Continuar" segue do mesmo ponto. O texto só muda
+ * quando muda a fase ou o segundo. Com "menos movimento" no sistema o
+ * círculo fica parado e o texto e a contagem guiam do mesmo jeito.
  */
 
-const PHASES = [
-  { key: 'inhale', label: 'Inspire', hint: 'pelo nariz, devagar', seconds: 4 },
-  { key: 'exhale', label: 'Solte', hint: 'pela boca, sem pressa', seconds: 6 },
-] as const;
+const INHALE = 4000;
+const EXHALE = 6000;
+const CYCLE = INHALE + EXHALE;
 const CYCLES = 3;
+const TOTAL = CYCLE * CYCLES;
+const MIN = 0.7;
+const MAX = 1;
 
 type Status = 'idle' | 'running' | 'paused' | 'done';
 
+interface Frame {
+  phase: 'inhale' | 'exhale';
+  left: number;
+  cycle: number;
+}
+
+const ease = (p: number) => 0.5 - 0.5 * Math.cos(Math.PI * p);
+
+const frameAt = (t: number): Frame & { scale: number } => {
+  const cycle = Math.min(CYCLES - 1, Math.floor(t / CYCLE));
+  const within = t - cycle * CYCLE;
+  if (within < INHALE) {
+    return { phase: 'inhale', left: Math.ceil((INHALE - within) / 1000), cycle, scale: MIN + (MAX - MIN) * ease(within / INHALE) };
+  }
+  const p = Math.min(1, (within - INHALE) / EXHALE);
+  return { phase: 'exhale', left: Math.max(1, Math.ceil((EXHALE - (within - INHALE)) / 1000)), cycle, scale: MAX - (MAX - MIN) * ease(p) };
+};
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 const BreathingTry = () => {
   const [status, setStatus] = useState<Status>('idle');
-  const [cycle, setCycle] = useState(0);
-  const [phase, setPhase] = useState(0);
-  const [left, setLeft] = useState<number>(PHASES[0].seconds);
-  const timer = useRef<number | null>(null);
+  const [frame, setFrame] = useState<Frame>({ phase: 'inhale', left: 4, cycle: 0 });
+  const orb = useRef<HTMLSpanElement>(null);
+  const elapsed = useRef(0);
+  const raf = useRef<number | null>(null);
+  const last = useRef<number | null>(null);
+
+  const paint = useCallback((scale: number) => {
+    if (orb.current && !prefersReducedMotion()) orb.current.style.transform = `scale(${scale})`;
+  }, []);
 
   useEffect(() => {
     if (status !== 'running') return;
-    timer.current = window.setTimeout(() => {
-      if (left > 1) {
-        setLeft(left - 1);
+    last.current = null;
+    const step = (ts: number) => {
+      if (last.current !== null) elapsed.current += ts - last.current;
+      last.current = ts;
+      if (elapsed.current >= TOTAL) {
+        paint(MIN);
+        setStatus('done');
         return;
       }
-      // Fim da fase: próxima fase, próximo ciclo ou fim.
-      if (phase < PHASES.length - 1) {
-        setPhase(phase + 1);
-        setLeft(PHASES[phase + 1].seconds);
-      } else if (cycle < CYCLES - 1) {
-        setCycle(cycle + 1);
-        setPhase(0);
-        setLeft(PHASES[0].seconds);
-      } else {
-        setStatus('done');
-      }
-    }, 1000);
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current);
+      const f = frameAt(elapsed.current);
+      paint(f.scale);
+      setFrame((prev) =>
+        prev.phase === f.phase && prev.left === f.left && prev.cycle === f.cycle
+          ? prev
+          : { phase: f.phase, left: f.left, cycle: f.cycle },
+      );
+      raf.current = requestAnimationFrame(step);
     };
-  }, [status, left, phase, cycle]);
+    raf.current = requestAnimationFrame(step);
+    return () => {
+      if (raf.current) cancelAnimationFrame(raf.current);
+    };
+  }, [status, paint]);
+
+  // Saiu da aba: pausa, para não "respirar sozinho" escondido.
+  useEffect(() => {
+    const onHide = () => document.hidden && setStatus((s) => (s === 'running' ? 'paused' : s));
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, []);
 
   const start = () => {
-    setCycle(0);
-    setPhase(0);
-    setLeft(PHASES[0].seconds);
+    elapsed.current = 0;
+    setFrame({ phase: 'inhale', left: 4, cycle: 0 });
+    paint(MIN);
     setStatus('running');
   };
 
-  const current = PHASES[phase];
   const active = status === 'running' || status === 'paused';
-  // Inspirando o círculo cresce; soltando, volta. Parado, fica no meio.
-  const expanded = active && current.key === 'inhale';
-  const scale = !active ? 0.8 : expanded ? 1 : 0.68;
-  const duration = status === 'running' ? `${current.seconds}s` : '0.6s';
+  const label = frame.phase === 'inhale' ? 'Inspire' : 'Solte';
+  const hint = frame.phase === 'inhale' ? 'pelo nariz, devagar' : 'pela boca, sem pressa';
 
   return (
     <div className="flex flex-col items-center">
-      <div className="relative grid aspect-square w-full max-w-[19rem] place-items-center sm:max-w-[22rem]">
+      <div className="relative grid aspect-square w-full max-w-[18rem] place-items-center sm:max-w-[21rem]">
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-breathing-primary/20" />
         <span aria-hidden="true" className="absolute inset-[8%] rounded-full border border-breathing-primary/15" />
+        <span aria-hidden="true" className="absolute inset-[12%] rounded-full bg-breathing-primary/10 blur-2xl" />
         <span
+          ref={orb}
           aria-hidden="true"
-          className="absolute inset-[12%] rounded-full bg-breathing-primary/10 blur-2xl"
-        />
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute inset-[12%] rounded-full bg-gradient-breathing shadow-breathing ease-in-out',
-            'transition-transform',
-          )}
-          style={{
-            transform: `scale(${scale})`,
-            transitionDuration: duration,
-          }}
+          className="absolute inset-[12%] rounded-full bg-gradient-breathing shadow-breathing will-change-transform"
+          style={{ transform: `scale(${MIN + 0.06})` }}
         />
         <div className="relative text-center text-white [text-shadow:0_1px_8px_hsl(200_80%_20%/0.35)]">
           {status === 'idle' && (
@@ -93,22 +122,18 @@ const BreathingTry = () => {
           )}
           {active && (
             <>
-              <span className="block text-2xl font-semibold">{current.label}</span>
-              <span className="block text-5xl font-bold tabular-nums leading-tight">{left}</span>
+              <span className="block text-2xl font-semibold">{label}</span>
+              <span className="block text-5xl font-bold tabular-nums leading-tight">{frame.left}</span>
             </>
           )}
-          {status === 'done' && (
-            <>
-              <span className="block text-2xl font-semibold">Pronto</span>
-            </>
-          )}
+          {status === 'done' && <span className="block text-2xl font-semibold">Pronto</span>}
         </div>
       </div>
 
       {/* Leitores de tela ouvem só a troca de fase, não cada segundo. */}
-      <p className="mt-5 min-h-[1.5rem] text-center text-base text-muted-foreground" aria-live="polite">
+      <p className="mt-5 min-h-[3rem] max-w-xs text-center text-base text-muted-foreground sm:min-h-[1.5rem] sm:max-w-none" aria-live="polite">
         {status === 'idle' && 'Siga o círculo: ele cresce quando é para puxar o ar.'}
-        {active && `${current.label} ${current.hint}. Ciclo ${cycle + 1} de ${CYCLES}.`}
+        {active && `${label} ${hint}.`}
         {status === 'done' && 'Percebeu a diferença? No app são nove técnicas como esta.'}
       </p>
 
@@ -116,12 +141,11 @@ const BreathingTry = () => {
         {Array.from({ length: CYCLES }).map((_, i) => (
           <span
             key={i}
-            aria-hidden="true"
             className={cn(
               'h-1.5 rounded-full transition-all duration-500',
-              status === 'done' || i < cycle
+              status === 'done' || i < frame.cycle
                 ? 'w-8 bg-breathing-primary'
-                : i === cycle && active
+                : i === frame.cycle && active
                   ? 'w-8 bg-breathing-primary/50'
                   : 'w-4 bg-muted-foreground/25',
             )}
@@ -129,7 +153,7 @@ const BreathingTry = () => {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center gap-2">
+      <div className="mt-6 flex h-12 items-center gap-2">
         {status === 'idle' && (
           <Button onClick={start} size="lg" className="h-12 rounded-full px-7 text-base shadow-primary">
             <Play className="mr-1 h-4 w-4" aria-hidden="true" /> Começar a respirar

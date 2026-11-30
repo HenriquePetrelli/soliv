@@ -3,10 +3,10 @@ import { LOGIN_PATH } from '@/lib/authPaths';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Building2, Loader2, Lock } from "lucide-react";
+import { AuthHeading, FormSection } from "@/components/auth/AuthLayout";
 import MultiSelectModal from "./ui/multi-select-modal";
 import { SINTOMAS, SINTOMA_GRUPOS } from "@/data/sintomas";
 import { toast } from "sonner";
@@ -424,324 +424,356 @@ const { error: profileError } = await supabase
     }
   };
 
+  const fieldClass = (invalid?: unknown) => `h-12 rounded-xl border-border bg-card text-base ${invalid ? 'border-destructive' : ''}`;
+
+  const passwordToggle = (shown: boolean, toggle: () => void) => (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={shown ? "Esconder a senha" : "Mostrar a senha"}
+      aria-pressed={shown}
+      className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {shown ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+    </button>
+  );
+
   return (
-    <Card className="w-full max-w-sm mx-auto shadow-calm border-0 animate-slide-up">
-      <CardContent className="p-8">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-semibold text-foreground mb-2">
-              {title}
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              Crie sua conta e comece sua jornada de bem-estar
-            </p>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <AuthHeading
+        title={isPatient ? "Crie sua conta" : title}
+        text={isPatient ? "Leva poucos minutos. Comece pelo plano grátis, sem cartão." : "Crie sua conta e comece sua jornada de bem-estar"}
+        className="mb-2"
+      />
+
+      {showErrorAlert && (
+        <Alert variant="destructive">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            Preencha todos os campos obrigatórios corretamente.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {inviteRequired && (
+        <div className="rounded-2xl border border-primary/20 bg-accent/40 p-4 sm:p-5">
+          <SignupInviteCodeField
+            value={inviteCode}
+            onChange={(value) => {
+              setInviteCode(value);
+              setInviteError(null);
+            }}
+            onBlur={() => {
+              if (inviteCode.trim()) void checkInviteCode();
+            }}
+            error={inviteError}
+          />
+        </div>
+      )}
+
+      <div className="space-y-8 sm:rounded-3xl sm:border sm:border-border sm:bg-card/70 sm:p-7 sm:shadow-sm">
+        <FormSection step={1} title="Seus dados">
+          <div className="space-y-2">
+            <Label htmlFor="name" className="font-medium text-foreground">
+              Nome completo
+            </Label>
+            <Input
+              id="name"
+              type="text"
+              autoComplete="name"
+              value={formData.name}
+              onChange={(e) => handleInputChange("name", e.target.value)}
+              placeholder="Como está no seu documento"
+              required
+              className={fieldClass(errors.name)}
+            />
           </div>
 
-          {showErrorAlert && (
-            <Alert variant="destructive" className="mb-6">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>
-                Preencha todos os campos obrigatórios corretamente.
-              </AlertDescription>
-            </Alert>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="email" className="font-medium text-foreground">
+              {isPatient ? "E-mail" : "Email principal"}
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={formData.email}
+              onChange={(e) => handleInputChange("email", e.target.value)}
+              placeholder={isPatient ? "seu@email.com" : "profissional@email.com"}
+              required
+              className={fieldClass(errors.email)}
+            />
+          </div>
 
-          <div className="space-y-4">
-            {inviteRequired && (
-              <SignupInviteCodeField
-                value={inviteCode}
-                onChange={(value) => {
-                  setInviteCode(value);
-                  setInviteError(null);
-                }}
-                onBlur={() => {
-                  if (inviteCode.trim()) void checkInviteCode();
-                }}
-                error={inviteError}
-              />
-            )}
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-foreground font-medium">
-                Nome completo
-              </Label>
-              <Input
-                id="name"
-                type="text"
-                value={formData.name}
-                onChange={(e) => handleInputChange("name", e.target.value)}
-                placeholder="Digite seu nome completo"
-                required
-                className={`h-12 rounded-xl border-border focus:ring-primary ${errors.name ? 'border-destructive' : ''}`}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground font-medium">
-                {isPatient ? "Email" : "Email principal"}
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => handleInputChange("email", e.target.value)}
-                placeholder={isPatient ? "seu@email.com" : "profissional@email.com"}
-                required
-                className={`h-12 rounded-xl border-border focus:ring-primary ${errors.email ? 'border-destructive' : ''}`}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="cpf" className="text-foreground font-medium">
+              <Label htmlFor="cpf" className="font-medium text-foreground">
                 CPF
               </Label>
               <Input
                 id="cpf"
                 type="text"
+                inputMode="numeric"
+                autoComplete="off"
                 value={formData.cpf}
                 onChange={(e) => handleInputChange("cpf", e.target.value)}
                 placeholder="000.000.000-00"
                 required
-                className={`h-12 rounded-xl border-border focus:ring-primary ${errors.cpf ? 'border-destructive' : ''}`}
+                className={fieldClass(errors.cpf)}
               />
             </div>
 
             {isPatient && (
-              <>
-                <AddressAutofillInputs onState={handleAutofillState} onCity={handleAutofillCity} />
-                <div className="space-y-2">
-                  <Label htmlFor="state" className="text-foreground font-medium">
-                    Estado
-                  </Label>
-                  <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
-                    <SelectTrigger id="state" className={`h-12 rounded-xl border-border focus:ring-primary ${errors.state ? 'border-destructive' : ''}`}>
-                      <SelectValue placeholder="Selecione seu estado" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {states.map((state) => (
-                        <SelectItem key={state.abbreviation} value={state.abbreviation}>
-                          {state.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="city" className="text-foreground font-medium">
-                    Cidade
-                  </Label>
-                  <Select 
-                    value={formData.city} 
-                    onValueChange={(value) => handleInputChange("city", value)}
-                    disabled={!formData.state}
-                  >
-                    <SelectTrigger id="city" className={`h-12 rounded-xl border-border focus:ring-primary ${errors.city ? 'border-destructive' : ''}`}>
-                      <SelectValue placeholder={formData.state ? "Selecione sua cidade" : "Primeiro selecione o estado"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {cities.map((city, index) => (
-                        <SelectItem key={index} value={city.name}>
-                          {city.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-foreground font-medium">
-                    Telefone
-                  </Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={formData.phone}
-                    onChange={(e) => handleInputChange("phone", e.target.value)}
-                    placeholder="(11) 99999-9999"
-                    required
-                    className={`h-12 rounded-xl border-border focus:ring-primary ${errors.phone ? 'border-destructive' : ''}`}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="sintomas" className="text-foreground font-medium">
-                    O que você tem sentido?
-                  </Label>
-                  <p className="text-xs text-muted-foreground">
-                    Escolha um ou mais. Isso ajuda o psicólogo a te atender melhor, e você pode mudar depois no Perfil.
-                  </p>
-                  <MultiSelectModal
-                    id="sintomas"
-                    options={[...SINTOMAS]}
-                    groups={SINTOMA_GRUPOS}
-                    selectedValues={formData.sintomas}
-                    onSelectionChange={(sintomas) => handleInputChange("sintomas", sintomas)}
-                    placeholder="Escolher sintomas"
-                    title="O que você tem sentido?"
-                    description="Marque tudo o que tem acontecido com você nas últimas semanas."
-                    noun={["sintoma", "sintomas"]}
-                    invalid={Boolean(errors.sintomas)}
-                    isOpen={isSintomasModalOpen}
-                    onOpenChange={setIsSintomasModalOpen}
-                  />
-                  {errors.sintomas && (
-                    <p className="text-sm text-destructive">
-                      Selecione pelo menos um sintoma
-                    </p>
-                  )}
-                </div>
-              </>
+              <div className="space-y-2">
+                <Label htmlFor="phone" className="font-medium text-foreground">
+                  Telefone
+                </Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  value={formData.phone}
+                  onChange={(e) => handleInputChange("phone", e.target.value)}
+                  placeholder="(11) 99999-9999"
+                  required
+                  className={fieldClass(errors.phone)}
+                />
+              </div>
             )}
+          </div>
+        </FormSection>
 
-            {!isPatient && (
-              <>
-                <div className="space-y-2">
-                  <Label htmlFor="crp" className="text-foreground font-medium">
-                    Número do CRP
-                  </Label>
-                  <Input
-                    id="crp"
-                    type="text"
-                    value={formData.crp}
-                    onChange={(e) => handleInputChange("crp", e.target.value)}
-                    placeholder="Ex: CRP 01/12345"
-                    required
-                    className={`h-12 rounded-xl border-border focus:ring-primary ${errors.crp ? 'border-destructive' : ''}`}
-                  />
-                </div>
+        {isPatient && (
+          <FormSection step={2} title="Onde você mora">
+            <AddressAutofillInputs onState={handleAutofillState} onCity={handleAutofillCity} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="state" className="font-medium text-foreground">
+                  Estado
+                </Label>
+                <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
+                  <SelectTrigger id="state" className={fieldClass(errors.state)}>
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {states.map((state) => (
+                      <SelectItem key={state.abbreviation} value={state.abbreviation}>
+                        {state.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="specialty" className="text-foreground font-medium">
-                    Especialidade(s)
-                  </Label>
-                  <Input
-                    id="specialty"
-                    type="text"
-                    value={formData.specialty}
-                    onChange={(e) => handleInputChange("specialty", e.target.value)}
-                    placeholder="Ex: Psicologia Clínica, Neuropsicologia"
-                    required
-                    className={`h-12 rounded-xl border-border focus:ring-primary ${errors.specialty ? 'border-destructive' : ''}`}
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="city" className="font-medium text-foreground">
+                  Cidade
+                </Label>
+                <Select
+                  value={formData.city}
+                  onValueChange={(value) => handleInputChange("city", value)}
+                  disabled={!formData.state}
+                >
+                  <SelectTrigger id="city" className={fieldClass(errors.city)}>
+                    <SelectValue placeholder={formData.state ? "Selecione" : "Escolha o estado antes"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities.map((city, index) => (
+                      <SelectItem key={index} value={city.name}>
+                        {city.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </FormSection>
+        )}
 
-              </>
+        {isPatient && (
+          <FormSection
+            step={3}
+            title="O que você tem sentido?"
+            hint="Escolha um ou mais. Isso ajuda o psicólogo a te atender melhor, e você pode mudar depois no Perfil."
+          >
+            <MultiSelectModal
+              id="sintomas"
+              options={[...SINTOMAS]}
+              groups={SINTOMA_GRUPOS}
+              selectedValues={formData.sintomas}
+              onSelectionChange={(sintomas) => handleInputChange("sintomas", sintomas)}
+              placeholder="Escolher sintomas"
+              title="O que você tem sentido?"
+              description="Marque tudo o que tem acontecido com você nas últimas semanas."
+              noun={["sintoma", "sintomas"]}
+              invalid={Boolean(errors.sintomas)}
+              isOpen={isSintomasModalOpen}
+              onOpenChange={setIsSintomasModalOpen}
+            />
+            {errors.sintomas && (
+              <p className="text-sm text-destructive">
+                Selecione pelo menos um sintoma
+              </p>
             )}
+          </FormSection>
+        )}
+
+        {!isPatient && (
+          <FormSection title="Dados profissionais">
+            <div className="space-y-2">
+              <Label htmlFor="crp" className="font-medium text-foreground">
+                Número do CRP
+              </Label>
+              <Input
+                id="crp"
+                type="text"
+                value={formData.crp}
+                onChange={(e) => handleInputChange("crp", e.target.value)}
+                placeholder="Ex: CRP 01/12345"
+                required
+                className={fieldClass(errors.crp)}
+              />
+            </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground font-medium">
+              <Label htmlFor="specialty" className="font-medium text-foreground">
+                Especialidade(s)
+              </Label>
+              <Input
+                id="specialty"
+                type="text"
+                value={formData.specialty}
+                onChange={(e) => handleInputChange("specialty", e.target.value)}
+                placeholder="Ex: Psicologia Clínica, Neuropsicologia"
+                required
+                className={fieldClass(errors.specialty)}
+              />
+            </div>
+          </FormSection>
+        )}
+
+        <FormSection step={isPatient ? 4 : undefined} title="Crie uma senha" hint={PASSWORD_HINT}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="password" className="font-medium text-foreground">
                 Senha
               </Label>
               <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   value={formData.password}
                   onChange={(e) => handleInputChange("password", e.target.value)}
-                  placeholder={PASSWORD_HINT}
+                  placeholder="Sua senha"
                   required
-                  className={`h-12 rounded-xl border-border focus:ring-primary pr-12 ${errors.password ? 'border-destructive' : ''}`}
+                  className={`${fieldClass(errors.password)} pr-12`}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
+                {passwordToggle(showPassword, () => setShowPassword(!showPassword))}
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword" className="text-foreground font-medium">
+              <Label htmlFor="confirmPassword" className="font-medium text-foreground">
                 Confirmar senha
               </Label>
               <div className="relative">
                 <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
+                  autoComplete="new-password"
                   value={formData.confirmPassword}
                   onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                  placeholder="Digite sua senha novamente"
+                  placeholder="Repita a senha"
                   required
-                  className={`h-12 rounded-xl border-border focus:ring-primary pr-12 ${errors.confirmPassword ? 'border-destructive' : ''}`}
+                  className={`${fieldClass(errors.confirmPassword)} pr-12`}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
+                {passwordToggle(showConfirmPassword, () => setShowConfirmPassword(!showConfirmPassword))}
               </div>
             </div>
           </div>
+        </FormSection>
 
-          {isPatient && (
-            <div className="space-y-2">
-              {!showCompanyCode ? (
-                <button
-                  type="button"
-                  onClick={() => setShowCompanyCode(true)}
-                  className="text-sm font-medium text-primary underline underline-offset-2"
-                >
-                  Tenho um código da empresa
-                </button>
-              ) : (
-                <>
-                  <Label htmlFor="company-code" className="text-foreground font-medium">
-                    Código da empresa (opcional)
-                  </Label>
-                  <Input
-                    id="company-code"
-                    value={companyCode}
-                    onChange={(e) => {
-                      setCompanyCode(e.target.value.toUpperCase());
-                      setCompanyCheck(null);
-                    }}
-                    onBlur={() => void checkCompanyCode()}
-                    autoComplete="off"
-                    maxLength={20}
-                    placeholder="Código enviado pelo RH"
-                    className="h-12 rounded-xl border-border font-mono tracking-widest"
-                  />
-                  {companyCheck && (
-                    <p role={companyCheck.valid ? undefined : 'alert'} className={`text-sm ${companyCheck.valid ? 'text-success' : 'text-destructive'}`}>
-                      {companyCheck.message}
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          <LegalConsents
-            userType={userType}
-            value={consents}
-            onChange={setConsents}
-            showErrors={showConsentErrors}
-          />
-
-          <Button
-            type="submit"
-            disabled={isLoading}
-            className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-calm-sm transition-all duration-300 hover:shadow-calm disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? "Criando conta..." : "Criar conta"}
-          </Button>
-
-          <div className="text-center">
-            <button
-              type="button"
-              onClick={() => navigate(LOGIN_PATH)}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Já tem uma conta? Faça login
-            </button>
+        {isPatient && (
+          <div className="space-y-2 border-t border-border/70 pt-6">
+            {!showCompanyCode ? (
+              <button
+                type="button"
+                onClick={() => setShowCompanyCode(true)}
+                className="inline-flex items-center gap-2 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Building2 className="h-4 w-4" aria-hidden="true" />
+                Tenho um código da empresa
+              </button>
+            ) : (
+              <>
+                <Label htmlFor="company-code" className="font-medium text-foreground">
+                  Código da empresa (opcional)
+                </Label>
+                <Input
+                  id="company-code"
+                  value={companyCode}
+                  onChange={(e) => {
+                    setCompanyCode(e.target.value.toUpperCase());
+                    setCompanyCheck(null);
+                  }}
+                  onBlur={() => void checkCompanyCode()}
+                  autoComplete="off"
+                  maxLength={20}
+                  placeholder="Código enviado pelo RH"
+                  className="h-12 rounded-xl border-border bg-card font-mono tracking-widest"
+                />
+                {companyCheck && (
+                  <p role={companyCheck.valid ? undefined : 'alert'} className={`text-sm ${companyCheck.valid ? 'text-success' : 'text-destructive'}`}>
+                    {companyCheck.message}
+                  </p>
+                )}
+              </>
+            )}
           </div>
-        </form>
-      </CardContent>
-    </Card>
+        )}
+      </div>
+
+      <LegalConsents
+        userType={userType}
+        value={consents}
+        onChange={setConsents}
+        showErrors={showConsentErrors}
+      />
+
+      <Button
+        type="submit"
+        disabled={isLoading}
+        className="h-12 w-full rounded-xl text-base font-semibold shadow-primary disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isLoading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Criando conta...
+          </>
+        ) : (
+          "Criar conta"
+        )}
+      </Button>
+
+      <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+        <Lock className="h-3.5 w-3.5" aria-hidden="true" /> Seus dados são protegidos pela LGPD e você pode excluir a conta quando quiser.
+      </p>
+
+      <p className="text-center text-sm text-muted-foreground">
+        Já tem uma conta?{" "}
+        <button
+          type="button"
+          onClick={() => navigate(LOGIN_PATH)}
+          className="rounded font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Entrar
+        </button>
+      </p>
+    </form>
   );
 };
 

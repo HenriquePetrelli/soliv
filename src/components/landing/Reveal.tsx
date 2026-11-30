@@ -32,7 +32,9 @@ const Reveal = ({ children, className, delay = 0, as: Tag = 'div' }: RevealProps
           observer.disconnect();
         }
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+      // Aparece logo que a borda entra na tela (antes esperava 12% dela):
+      // em blocos altos, no celular, o conteúdo ficava apagado por muito tempo.
+      { rootMargin: '0px 0px -6% 0px', threshold: 0 },
     );
     observer.observe(el);
     return () => observer.disconnect();
