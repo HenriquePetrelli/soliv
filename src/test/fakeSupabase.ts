@@ -350,6 +350,10 @@ export class FakeDB {
   authListeners: ((event: string, session: unknown) => void)[] = [];
   /** Contas para signInWithPassword, por e-mail. */
   loginUsers: Record<string, { id: string; user_metadata?: Row }> = {};
+  /** E-mails com o login suspenso (conta bloqueada pelo admin). */
+  bannedEmails: Set<string> = new Set();
+  /** Respostas de supabase.functions.invoke, por nome da função. */
+  functionHandlers: Record<string, (body: any) => { data: any; error: any }> = {};
   authUpdates: Row[] = [];
   authUpdateError: any = null;
   /** Handlers extras/sobrepostos por teste, além dos padrões em DEFAULT_RPC_HANDLERS. */
@@ -376,6 +380,12 @@ export class FakeDB {
         const ch = new FakeChannel(topic, opts?.config?.presence?.key ?? 'anon');
         this.channels.push(ch);
         return ch;
+      },
+      functions: {
+        invoke: async (name: string, opts?: { body?: any }) => {
+          const handler = this.functionHandlers[name];
+          return handler ? handler(opts?.body) : { data: null, error: { message: 'not found' } };
+        },
       },
       removeChannel: (ch: FakeChannel) => {
         this.channels = this.channels.filter((c) => c !== ch);
@@ -407,6 +417,9 @@ export class FakeDB {
           return { data: { user: this.currentUserId ? { id: this.currentUserId } : null }, error: this.authUpdateError };
         },
         signInWithPassword: async ({ email }: { email: string; password: string }) => {
+          if (this.bannedEmails.has(email)) {
+            return { data: { user: null, session: null }, error: { message: 'User is banned', code: 'user_banned' } };
+          }
           const user = this.loginUsers[email];
           if (!user) return { data: { user: null, session: null }, error: { message: 'Invalid login credentials' } };
           this.currentUserId = user.id;

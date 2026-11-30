@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { isCurrentlyBlocked, notifyBlockedAccess } from "@/utils/psychologistBlock";
+import { blockedLoginMessage, isCurrentlyBlocked, notifyBlockedAccess } from "@/utils/psychologistBlock";
 import { fetchLoginState } from '@/lib/loginState';
 import { prefetchPatientHome } from '@/lib/patientHomeRow';
 import { preloadRoute } from '@/lib/routePreload';
@@ -109,13 +109,10 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
       if (error) {
         if (/banned/i.test(error.message) || (error as { code?: string }).code === 'user_banned') {
           // Conta bloqueada pelo admin (o bloqueio também vale no login do
-          // Supabase): busca o motivo e até quando, para mostrar no aviso.
+          // Supabase): busca o motivo e até quando, para a mensagem de erro e o aviso.
           const block = await fetchBlockForLogin(normalizedEmail, password);
-          if (block) {
-            await notifyBlockedAccess(block);
-          } else {
-            toast.error("Sua conta está bloqueada no momento. Se achar que é um engano, fale com o suporte.");
-          }
+          toast.error(blockedLoginMessage(block), { duration: 10000 });
+          if (block) await notifyBlockedAccess(block);
         } else if (isWrongPassword(error as { message?: string; code?: string })) {
           const attempt = await registerLoginFailure(normalizedEmail);
           if (attempt.locked) {
@@ -181,6 +178,7 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
 
       // Pacientes: verificar bloqueio administrativo
       if (profile.user_type === 'patient' && state.patient && isCurrentlyBlocked(state.patient)) {
+        toast.error(blockedLoginMessage(state.patient), { duration: 10000 });
         await notifyBlockedAccess(state.patient);
         await supabase.auth.signOut();
         return;
@@ -189,6 +187,7 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
       // Para psicólogos, verificar bloqueio e se o cadastro foi aprovado ou rejeitado
       if (profile.user_type === 'psychologist') {
         if (state.psychologist && isCurrentlyBlocked(state.psychologist)) {
+          toast.error(blockedLoginMessage(state.psychologist), { duration: 10000 });
           await notifyBlockedAccess(state.psychologist);
           await supabase.auth.signOut();
           return;
