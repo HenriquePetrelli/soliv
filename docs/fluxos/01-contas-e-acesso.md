@@ -80,7 +80,7 @@ Desativa o push daquele aparelho e encerra a sessão em todos os aparelhos. Se o
 ## Como validar
 
 ### Teste manual
-1. **Cadastro de paciente** com senha `abc123` → recusa ("precisa ter pelo menos 8 caracteres"). Com `calma2024` → cria a conta e entra na Home.
+1. **Cadastro de paciente** com senha `abc123` → recusa ("A senha precisa ter pelo menos 8 caracteres, com letras e números, e não pode ser uma senha que já apareceu em vazamentos na internet."). Com `calma2024` → cria a conta e entra na Home.
 2. **Login com senha errada** → "Email ou senha incorretos".
 3. **Recuperar senha**: pedir o link, abrir, definir a nova senha, entrar com ela.
 4. **Sair** → volta para o login; voltar no navegador não reabre a área logada.

@@ -1,3 +1,4 @@
+import { PASSWORD_RULES_MESSAGE } from '@/lib/password';
 /**
  * Mensagens de erro para o usuário — um catálogo só, como nos apps grandes:
  *
@@ -114,8 +115,7 @@ export const weakPasswordMessage = (reasons: string[]): string => {
   if (reasons.includes('pwned')) {
     return 'Esta senha já apareceu em vazamentos de dados na internet e não é segura. Escolha outra senha.';
   }
-  if (reasons.includes('length')) return 'A senha é curta demais. Use pelo menos 8 caracteres.';
-  if (reasons.includes('characters')) return 'A senha precisa ter letras e números.';
+  if (reasons.includes('length') || reasons.includes('characters')) return PASSWORD_RULES_MESSAGE;
   return 'Esta senha é fácil de adivinhar. Escolha uma senha mais forte.';
 };
 
