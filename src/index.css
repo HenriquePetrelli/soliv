@@ -1015,6 +1015,23 @@ body {
 .landing-typing {
   animation: landingTyping 1.2s ease-in-out infinite;
 }
+/* Troca de conteúdo (resposta do "Como você está agora?", aba do tour). */
+.landing-swap {
+  animation: landingSwap 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes landingSwap {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Grade de pontos bem leve atrás do topo, sumindo nas bordas. */
+.landing-dots {
+  background-image: radial-gradient(hsl(var(--primary) / 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 20%, transparent 75%);
+}
+
 @keyframes landingTyping {
   0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
   30% { transform: translateY(-3px); opacity: 1; }

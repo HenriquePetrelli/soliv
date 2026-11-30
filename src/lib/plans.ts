@@ -17,7 +17,7 @@ export interface PlanInfo {
 }
 
 /** O que todos os planos pagos têm além do atendimento. */
-const PAID_EXTRAS = [
+export const PAID_EXTRAS = [
   'Respiração guiada e sons terapêuticos',
   'Grupos de apoio: ler e publicar',
   'Diário, hábitos e planos de segurança completos',

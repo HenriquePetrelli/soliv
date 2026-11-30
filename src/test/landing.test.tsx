@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import Landing from '@/pages/Landing';
 import { LOGIN_PATH } from '@/lib/authPaths';
@@ -29,8 +29,43 @@ describe('Página de apresentação', () => {
     );
     expect(container.querySelector('section#sos')).not.toBeNull();
     expect(screen.getByRole('link', { name: /Como funciona o SOS/ })).toHaveAttribute('href', '#sos');
-    expect(container.querySelector('section#comunidade')).not.toBeNull();
-    expect(container.querySelector('section#habitos')).not.toBeNull();
+  });
+
+  it('mostra o caminho certo para quem está em crise, com o CVV a um toque', () => {
+    render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Como você está agora?' });
+    fireEvent.click(within(group).getByRole('radio', { name: 'Em crise agora' }));
+    expect(screen.getByRole('link', { name: /Ligar para o CVV, 188/ })).toHaveAttribute('href', 'tel:188');
+    expect(screen.getByRole('link', { name: /Ligar para o SAMU, 192/ })).toHaveAttribute('href', 'tel:192');
+  });
+
+  it('o tour do app troca de parte pelas abas, inclusive comunidade e hábitos', () => {
+    render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    );
+    const tabs = screen.getByRole('tablist', { name: 'Partes do app' });
+    fireEvent.click(within(tabs).getByRole('tab', { name: /Comunidade/ }));
+    expect(within(tabs).getByRole('tab', { name: /Comunidade/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Você não é a única pessoa passando por isso');
+    fireEvent.click(within(tabs).getByRole('tab', { name: /Hábitos/ }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Pequenos hábitos que cuidam da mente');
+  });
+
+  it('deixa experimentar a respiração sem conta', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('section#respire')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Começar a respirar/ }));
+    expect(screen.getByRole('button', { name: /Pausar/ })).toBeInTheDocument();
   });
 
   it('mantém o CVV 188 e o SAMU 192 à vista', () => {
