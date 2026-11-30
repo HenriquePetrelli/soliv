@@ -32,6 +32,7 @@ beforeEach(() => {
   fakeDb.rpcHandlers = {};
   fakeDb.currentUserId = null;
   fakeDb.loginUsers = {};
+  fakeDb.loginErrors = {};
   fakeDb.bannedEmails = new Set();
   fakeDb.functionHandlers = {};
   toastMock.success.mockClear();
@@ -114,6 +115,21 @@ describe('login', () => {
     renderLogin();
     login('ana@x.com');
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/5 minutos/), expect.anything()));
+    expect(fakeDb.currentUserId).toBeNull();
+  });
+
+  it('servidor recusa a conta pausada (hook de senha): mostra o prazo, não erro genérico', async () => {
+    fakeDb.loginUsers['ana@x.com'] = { id: 'p1' };
+    fakeDb.loginErrors['ana@x.com'] = { message: 'Muitas tentativas de login.', status: 400 };
+    let calls = 0;
+    // 1ª consulta (antes de conferir a senha): livre; depois da recusa: pausada.
+    fakeDb.rpcHandlers.login_lock_status = () => {
+      calls += 1;
+      return { data: calls === 1 ? { locked: false, retry_after_seconds: 0 } : { locked: true, retry_after_seconds: 300 }, error: null };
+    };
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/Muitas tentativas de login.*5 minutos/), expect.anything()));
     expect(fakeDb.currentUserId).toBeNull();
   });
 
