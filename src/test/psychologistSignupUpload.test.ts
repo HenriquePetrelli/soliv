@@ -114,8 +114,25 @@ describe('cadastro do psicólogo: envio do documento', () => {
 });
 
 describe('cadastro do psicólogo: telefone', () => {
-  it('sem telefone válido, não cria a conta', async () => {
-    const result = await PsychologistService.signUpPsychologist({ ...form, phone: '1199' }, file);
-    expect(result).toEqual({ success: false, error: 'Digite um telefone válido com DDD' });
+  beforeEach(() => {
+    [uploadMock, signUpMock, rpcMock, invokeMock, signOutMock, getUserMock, updateUserMock].forEach((m) => m.mockReset());
+    uploadMock.mockResolvedValue({ error: null });
+    signUpMock.mockResolvedValue({ data: { user: { id: USER }, session: null }, error: null });
+    rpcMock.mockResolvedValue({ data: { success: true }, error: null });
+  });
+
+  it.each([['incompleto', '1199'], ['celular sem o 9', '11887654321'], ['DDD com zero', '0133334444'], ['vazio', '']])(
+    'telefone %s não cria a conta',
+    async (_label, phone) => {
+      const result = await PsychologistService.signUpPsychologist({ ...form, phone }, file);
+      expect(result).toEqual({ success: false, error: 'Digite um telefone válido com DDD' });
+      expect(signUpMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it('telefone fixo também vale', async () => {
+    await PsychologistService.signUpPsychologist({ ...form, phone: '2733334444' }, file);
+    expect(signUpMock).toHaveBeenCalledTimes(1);
+    expect(signUpMock.mock.calls[0][0].options.data).toMatchObject({ phone: '2733334444' });
   });
 });
