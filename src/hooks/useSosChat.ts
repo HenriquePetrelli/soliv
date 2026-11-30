@@ -155,13 +155,21 @@ export const useSosChat = ({ requestId, userType }: { requestId: string | null; 
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'emergency_requests', filter: `id=eq.${requestId}` },
         (payload) => {
-          const row = payload.new as { status?: string; end_reason?: string | null; ended_by_type?: string | null; started_at?: string | null };
+          const row = payload.new as {
+            status?: string;
+            end_reason?: string | null;
+            ended_by_type?: string | null;
+            started_at?: string | null;
+            time_limit_seconds?: number | null;
+          };
           setState((prev) => ({
             ...prev,
             status: row.status ?? prev.status,
             endReason: row.end_reason ?? prev.endReason,
             endedByType: row.ended_by_type ?? prev.endedByType,
             startedAt: row.started_at ?? prev.startedAt,
+            // Sobe quando o psicólogo prolonga o SOS (+5 min).
+            timeLimitSeconds: typeof row.time_limit_seconds === 'number' ? row.time_limit_seconds : prev.timeLimitSeconds,
           }));
         },
       )

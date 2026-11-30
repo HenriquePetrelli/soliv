@@ -33,6 +33,8 @@ beforeEach(() => {
   fakeDb.currentUserId = null;
   fakeDb.loginUsers = {};
   fakeDb.loginErrors = {};
+  fakeDb.bannedEmails = new Set();
+  fakeDb.functionHandlers = {};
   toastMock.success.mockClear();
   toastMock.error.mockClear();
 });
@@ -128,6 +130,52 @@ describe('login', () => {
     renderLogin();
     login('ana@x.com');
     await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/Muitas tentativas de login.*5 minutos/), expect.anything()));
+    expect(fakeDb.currentUserId).toBeNull();
+  });
+
+  it('conta bloqueada pelo admin: a mensagem de erro traz o motivo escrito pelo admin', async () => {
+    fakeDb.bannedEmails.add('ana@x.com');
+    fakeDb.functionHandlers['account-block-status'] = () => ({
+      data: { block: { is_blocked: true, blocked_until: null, blocked_reason: 'Mensagens ofensivas no grupo' } },
+      error: null,
+    });
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith(
+        'Sua conta está bloqueada. Motivo: Mensagens ofensivas no grupo',
+        expect.anything(),
+      ),
+    );
+  });
+
+  it('conta bloqueada sem conseguir o motivo: mensagem genérica', async () => {
+    fakeDb.bannedEmails.add('ana@x.com');
+    renderLogin();
+    login('ana@x.com');
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith(expect.stringMatching(/bloqueada.*fale com o suporte/), expect.anything()),
+    );
+  });
+
+  it('psicólogo bloqueado que ainda consegue a sessão: motivo na mensagem e sai da conta', async () => {
+    fakeDb.loginUsers['psi-bloq@x.com'] = { id: 's-bloq' };
+    fakeDb.rpcHandlers.get_login_state = () => ({
+      data: {
+        is_admin: false,
+        profile: { user_type: 'psychologist' },
+        patient: null,
+        psychologist: { approved: true, approval_status: 'approved', is_blocked: true, blocked_until: null, blocked_reason: 'CRP irregular' },
+        registration: null,
+        rejection: null,
+      },
+      error: null,
+    });
+    renderLogin();
+    login('psi-bloq@x.com');
+    await waitFor(() =>
+      expect(toastMock.error).toHaveBeenCalledWith('Sua conta está bloqueada. Motivo: CRP irregular', expect.anything()),
+    );
     expect(fakeDb.currentUserId).toBeNull();
   });
 });

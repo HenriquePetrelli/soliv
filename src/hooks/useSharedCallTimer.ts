@@ -116,6 +116,8 @@ export const useSharedCallTimer = ({ sessionId, timeLimit, syncKey, onExpire }: 
   return {
     timeLeft,
     elapsed,
+    /** Duração total (aumenta se o psicólogo prolongar o SOS). */
+    limit,
     /** Parado: ainda não conectou ou alguém caiu. */
     isPaused: !running,
     /** Os dois já se conectaram alguma vez nesta chamada. */
