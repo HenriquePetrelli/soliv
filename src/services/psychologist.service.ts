@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { signupAcceptanceMetadata } from '@/lib/legal';
 import { errorText, getAuthErrorMessage } from '@/utils/errorMessage';
 import { signupInviteMetadata } from '@/lib/signupInvite';
+import { isValidPhone } from '@/lib/phone';
 
 export interface PsychologistFormData {
   email: string;
@@ -16,6 +17,8 @@ export interface PsychologistFormData {
   bio: string;
   state: string;
   city: string;
+  /** Só dígitos, com DDD. */
+  phone?: string;
   address?: string;
   /** Código de convite, quando o cadastro está fechado (o banco confere). */
   inviteCode?: string;
@@ -67,6 +70,7 @@ export class PsychologistService {
             bio: formData.bio,
             state: formData.state,
             city: formData.city,
+            phone: formData.phone || null,
             address: formData.address || null,
             area_atendimento: formData.areaAtendimento,
             // Aceite de idade, Termos e Política marcado na tela de cadastro.
@@ -149,6 +153,7 @@ export class PsychologistService {
       bio: text('bio'),
       state: text('state'),
       city: text('city'),
+      phone: text('phone') || undefined,
       address: text('address') || undefined,
     };
     if (!formData.fullName || !formData.crp || !formData.cpf) {
@@ -191,6 +196,7 @@ export class PsychologistService {
         p_document_url: finalDocumentUrl,
         p_cpf: formData.cpf,
         p_area_atendimento: JSON.stringify(formData.areaAtendimento),
+        p_phone: formData.phone || null,
       });
 
       if (dbError) {
@@ -207,7 +213,7 @@ export class PsychologistService {
 
       // Dados pessoais não ficam nos dados do login (vão dentro do token).
       await supabase.auth
-        .updateUser({ data: { cpf: null, bio: null, address: null, state: null, city: null, area_atendimento: null } })
+        .updateUser({ data: { cpf: null, bio: null, address: null, state: null, city: null, phone: null, area_atendimento: null } })
         .catch(() => undefined);
     }
   }
@@ -308,6 +314,7 @@ export class PsychologistService {
     if (!formData.crp) return 'CRP é obrigatório';
     if (!formData.specialty) return 'Especialidade é obrigatória';
     if (!formData.bio || formData.bio.length < 50) return 'Biografia deve ter pelo menos 50 caracteres';
+    if (!isValidPhone(formData.phone)) return 'Digite um telefone válido com DDD';
     return null;
   }
 
