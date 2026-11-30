@@ -111,19 +111,24 @@ const sendEvent = (userId: string, event: PendingEvent): Promise<SendResult> => 
 /** Manda o que ficou guardado no aparelho, na ordem em que foi registrado. */
 const flushPending = (userId: string): Promise<void> => {
   if (flushing) return flushing;
-  flushing = (async () => {
-    try {
-      for (const event of readPending(userId)) {
-        // Apagado ("Desfazer") enquanto os anteriores eram enviados.
-        if (inflight.has(event.id) || !readPending(userId).some((e) => e.id === event.id)) continue;
-        const result = await sendEvent(userId, event);
-        if (result === 'offline') break;
-      }
-    } finally {
-      flushing = null;
+  const run = (async () => {
+    for (const event of readPending(userId)) {
+      // Apagado ("Desfazer") enquanto os anteriores eram enviados.
+      if (inflight.has(event.id) || !readPending(userId).some((e) => e.id === event.id)) continue;
+      const result = await sendEvent(userId, event);
+      if (result === 'offline') break;
     }
   })();
-  return flushing;
+  flushing = run;
+  // Limpa só depois de guardar a promessa. Antes era um finally dentro da
+  // função: quando não havia nada para enviar (o registro ainda estava
+  // saindo), ela terminava na hora, o finally limpava antes da atribuição e a
+  // promessa já resolvida ficava guardada, travando os envios até reabrir o app.
+  const clear = () => {
+    if (flushing === run) flushing = null;
+  };
+  run.then(clear, clear);
+  return run;
 };
 
 const deviceTimezone = () => {

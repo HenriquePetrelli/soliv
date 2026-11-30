@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
+import { render, renderHook, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { fakeDb, fakeSupabase } from './fakeSupabase';
 
@@ -14,6 +14,7 @@ vi.mock('@/components/PatientBottomNav', () => ({ default: () => <div /> }));
 import Habits from '@/pages/Habits';
 import HabitSetup from '@/pages/HabitSetup';
 import HabitDetail from '@/pages/HabitDetail';
+import { useHabits } from '@/hooks/useHabits';
 
 const renderAt = (path: string) =>
   render(
@@ -105,6 +106,27 @@ describe('hábitos: registro confiável', () => {
     renderAt('/habitos');
     await waitFor(() => expect(localStorage.getItem('habitos:pendentes:patient-1')).toBeNull());
     expect(waterEvents()).toHaveLength(1);
+  });
+
+  it('outra tela que abre enquanto o registro ainda está sendo enviado não trava os envios seguintes', async () => {
+    // Ex.: o card "Seus padrões" monta logo depois do toque no copo. Antes, essa
+    // conferência sem nada para enviar travava a fila até reabrir o app.
+    fakeDb.seed('user_habits', [water]);
+    const first = renderHook(() => useHabits());
+    await waitFor(() => expect(first.result.current.loading).toBe(false));
+    fakeDb.failNextWith = offline;
+    act(() => {
+      void first.result.current.logIntake('w1', 300);
+      renderHook(() => useHabits());
+    });
+    await waitFor(() => expect(localStorage.getItem('habitos:pendentes:patient-1')).toContain('"amount":300'));
+    expect(waterEvents()).toHaveLength(0);
+
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    await waitFor(() => expect(waterEvents()).toHaveLength(1));
+    expect(localStorage.getItem('habitos:pendentes:patient-1')).toBeNull();
   });
 
   it('"Desfazer" sem internet apaga o registro guardado (não é enviado depois)', async () => {
