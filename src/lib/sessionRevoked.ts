@@ -55,14 +55,27 @@ export const markSignedOutElsewhere = () => {
   }
 };
 
-/** Lê (e apaga) o aviso de "saiu em outro aparelho", mostrado depois do recarregamento. */
-export const takeSignedOutElsewhere = (): boolean => {
+/** "Sair de todos os aparelhos" não chegou ao servidor: só este aparelho saiu. */
+export const markSignOutEverywhereFailed = () => {
+  try {
+    sessionStorage.setItem(NOTICE_KEY, 'everywhere-failed');
+  } catch {
+    /* armazenamento bloqueado */
+  }
+};
+
+export type SignOutNotice = 'signed-out-elsewhere' | 'everywhere-failed' | null;
+
+/** Lê (e apaga) o aviso de saída para mostrar depois do recarregamento. */
+export const takeSignOutNotice = (): SignOutNotice => {
   try {
     const value = sessionStorage.getItem(NOTICE_KEY);
     sessionStorage.removeItem(NOTICE_KEY);
-    return value === '1';
+    if (value === '1') return 'signed-out-elsewhere';
+    if (value === 'everywhere-failed') return 'everywhere-failed';
+    return null;
   } catch {
-    return false;
+    return null;
   }
 };
 

@@ -6,7 +6,7 @@ import {
   isSessionRevoked,
   markSignedOutElsewhere,
   onSessionCheckRequest,
-  takeSignedOutElsewhere,
+  takeSignOutNotice,
 } from '@/lib/sessionRevoked';
 
 installFunctionErrorHook();
@@ -30,8 +30,13 @@ const SessionRevokedWatcher = () => {
 
   // Aviso depois do recarregamento que leva para a tela de login.
   useEffect(() => {
-    if (takeSignedOutElsewhere()) {
+    const notice = takeSignOutNotice();
+    if (notice === 'signed-out-elsewhere') {
       toast.info('Você saiu da conta em outro aparelho. Entre de novo para continuar.');
+    } else if (notice === 'everywhere-failed') {
+      toast.warning(
+        'Você saiu deste aparelho, mas não conseguimos desconectar os outros (sem conexão com o servidor). Entre e tente "Sair de todos os aparelhos" de novo.',
+      );
     }
   }, []);
 
