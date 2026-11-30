@@ -41,6 +41,7 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s01-29` Admin bloqueia um paciente que está com o app aberto ⇒ em até 5 minutos (ou ao voltar para o app) vê o motivo e sai da conta; não consegue entrar de novo até o fim do bloqueio
 - [ ] `s01-30` Admin desbloqueia ⇒ a pessoa entra normalmente
 - [ ] `s01-31` Login com e-mail com espaço ou maiúscula ⇒ entra normalmente
+- [ ] `s01-39` Login → 4 senhas erradas seguidas ⇒ 4ª avisa "Mais uma tentativa errada pausa o login"; 5ª ⇒ "Muitas tentativas de login... Tente de novo em 1 minuto" e o botão mostra a contagem; depois do prazo, a senha certa entra (migration `20261130180000_bloqueio_de_login_por_conta.sql`)
 - [ ] `s01-14` Psicólogo → Perfil → editar especialização e biografia → salvar ⇒ paciente vê os dados novos ao agendar
 - [ ] `s01-32` Supabase → Authentication → Email Templates ⇒ os 6 modelos em português do repositório (`supabase/templates/`) colados, com os assuntos "Redefina sua senha do Soliv", "Confirme seu e-mail no Soliv" etc. (colados em 2026-11-08)
 - [ ] `s01-33` Visitante → Esqueci a senha 3 vezes seguidas ⇒ os e-mails chegam (com o SMTP do Resend o limite é 100 por hora para o projeto); se passar do limite, aviso claro de que é preciso esperar, sem tela de erro

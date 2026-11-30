@@ -3675,6 +3675,9 @@ export type Database = {
       }
       leave_organization: { Args: never; Returns: undefined }
       list_open_emergency_requests: { Args: never; Returns: Json }
+      login_clear_failures: { Args: never; Returns: undefined }
+      login_lock_status: { Args: { p_email: string }; Returns: Json }
+      login_register_failure: { Args: { p_email: string }; Returns: Json }
       listar_conversas: {
         Args: never
         Returns: {
