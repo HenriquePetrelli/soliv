@@ -1,6 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import type Stripe from "https://esm.sh/stripe@14.21.0";
-import { EXTRA_LABELS, EXTRA_PRICES, parseExtraKind, type ExtraKind } from "../_shared/billing.ts";
+import { EXTRA_LABELS, EXTRA_PRICES, parseExtraKind, planQuotaAvailable, type ExtraKind } from "../_shared/billing.ts";
 import { EXTRA_PRICE_IDS, findCustomerId, newStripe } from "../_shared/stripe.ts";
 import { grantFromPaymentIntent as grant } from "../_shared/extras.ts";
 import { monitored } from "../_shared/monitoring.ts";
@@ -13,6 +13,7 @@ import { appOrigin } from "../_shared/origin.ts";
 //   - action "confirm" { session_id }: na volta do pagamento, libera o crédito
 //     (o webhook também libera; os dois juntos não duplicam).
 // O preço é sempre decidido aqui: com plano pago, preço de assinante.
+// Não vende avulso enquanto o plano ainda tem o atendimento do mês desse tipo.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -86,6 +87,18 @@ Deno.serve(monitored("buy-extra", async (req) => {
       if (patient?.is_blocked && (!patient.blocked_until || new Date(patient.blocked_until) > new Date())) {
         return json({ error_code: "blocked" });
       }
+    }
+
+    // Ainda tem o atendimento do mês no plano: não vende avulso (a cota do
+    // plano é usada primeiro e o avulso ficaria parado, já pago).
+    const { data: quotaRow } = await supabase
+      .from("subscribers")
+      .select("subscribed, subscription_tier, subscription_end, sos_used_this_month, sos_last_used, appointments_used_this_month, appointments_last_used")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (planQuotaAvailable(quotaRow, kind as ExtraKind, new Date())) {
+      log("Plan quota still available, not selling extra", { userId: user.id, kind });
+      return json({ error_code: "plan_quota_available" });
     }
 
     const { data: paid } = await supabase.rpc("has_paid_plan", { p_user_id: user.id });

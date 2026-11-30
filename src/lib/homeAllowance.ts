@@ -11,26 +11,41 @@ export interface HomeAllowanceInput {
 }
 
 export interface HomeAllowance {
+  /** Cota do mês do plano (0 ou 1). */
   sos: number;
-  /** null: o plano não tem consulta agendada e não há avulsa. */
+  /** Cota do mês do plano; null: o plano não tem consulta agendada. */
   appointments: number | null;
+  /** Avulsos já pagos e não usados (não vencem), à parte da cota do mês. */
+  extras: { sos: number; appointment: number };
 }
 
 /**
- * Atendimentos que o paciente ainda tem (do mês + avulsos), para a linha do
- * topo da home. Sem plano pago (grátis, ou cancelado com o período já
- * vencido, que o app já trata como grátis): não mostra nada.
+ * Atendimentos que o paciente ainda tem, para o topo da home: a cota do mês
+ * (zera e volta a cada mês) e, à parte, os avulsos comprados. Sem plano pago
+ * (grátis, ou cancelado com o período já vencido, que o app já trata como
+ * grátis): não mostra nada.
  */
 export const homeAllowance = (input: HomeAllowanceInput): HomeAllowance | null => {
   if (!hasPaidPlan(input.subscribed, input.subscriptionTier)) return null;
-  const sos = (input.planCanUseSos ? 1 : 0) + Math.max(0, input.extraCredits.sos);
-  const extraAppointments = Math.max(0, input.extraCredits.appointment);
-  const appointments =
-    input.planHasAppointments || extraAppointments > 0
-      ? (input.planCanScheduleAppointment ? 1 : 0) + extraAppointments
-      : null;
-  return { sos, appointments };
+  return {
+    sos: input.planCanUseSos ? 1 : 0,
+    appointments: input.planHasAppointments ? (input.planCanScheduleAppointment ? 1 : 0) : null,
+    extras: {
+      sos: Math.max(0, input.extraCredits.sos),
+      appointment: Math.max(0, input.extraCredits.appointment),
+    },
+  };
 };
 
+/** "SOS: 1 Agendado: 1" (só a cota do mês). */
 export const formatHomeAllowance = ({ sos, appointments }: HomeAllowance): string =>
   appointments === null ? `SOS: ${sos}` : `SOS: ${sos} Agendado: ${appointments}`;
+
+/** "Avulsos: SOS 1 · Agendado 3", ou null sem avulso. */
+export const formatHomeExtras = ({ extras }: HomeAllowance): string | null => {
+  const parts = [
+    extras.sos > 0 ? `SOS ${extras.sos}` : null,
+    extras.appointment > 0 ? `Agendado ${extras.appointment}` : null,
+  ].filter(Boolean);
+  return parts.length ? `Avulsos: ${parts.join(' · ')}` : null;
+};

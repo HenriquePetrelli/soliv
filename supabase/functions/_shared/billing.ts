@@ -178,3 +178,47 @@ export const EXTRA_LABELS: Record<ExtraKind, string> = {
 };
 export const parseExtraKind = (value: unknown): ExtraKind | null =>
   value === "sos" || value === "appointment" ? value : null;
+
+/** Linha de `subscribers` com o que decide a cota do mês. */
+export interface QuotaRow {
+  subscribed: boolean | null;
+  subscription_tier: string | null;
+  subscription_end: string | null;
+  sos_used_this_month: boolean | null;
+  /** Coluna `date` (AAAA-MM-DD). */
+  sos_last_used: string | null;
+  appointments_used_this_month: boolean | null;
+  /** Coluna `timestamptz`. */
+  appointments_last_used: string | null;
+}
+
+const brazilYearMonthOf = (instant: Date) => {
+  const brazil = new Date(instant.toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
+  return { year: brazil.getFullYear(), month: brazil.getMonth() + 1 };
+};
+
+/**
+ * O plano ainda tem o atendimento do mês para este tipo? (mesma regra de
+ * check-subscription, appointments e plan_sos_quota). Enquanto tiver, não se
+ * vende avulso: a cota do plano é usada primeiro.
+ */
+export const planQuotaAvailable = (row: QuotaRow | null, kind: ExtraKind, now: Date): boolean => {
+  if (!row || row.subscribed !== true) return false;
+  const tier = parseTier(row.subscription_tier);
+  if (!tier) return false;
+  if (row.subscription_end && new Date(row.subscription_end).getTime() <= now.getTime()) return false;
+
+  const current = brazilYearMonthOf(now);
+  const sosUsed = Boolean(row.sos_used_this_month && row.sos_last_used && (() => {
+    const [year, month] = row.sos_last_used!.split("-").map(Number);
+    return year === current.year && month === current.month;
+  })());
+  const appointmentUsed = Boolean(row.appointments_used_this_month && row.appointments_last_used && (() => {
+    const used = brazilYearMonthOf(new Date(row.appointments_last_used!));
+    return used.year === current.year && used.month === current.month;
+  })());
+  const limits = PLAN_LIMITS[tier];
+
+  if (kind === "sos") return limits.sos_uses > 0 && !sosUsed && !(limits.shared && appointmentUsed);
+  return limits.appointments > 0 && !appointmentUsed && !(limits.shared && sosUsed);
+};

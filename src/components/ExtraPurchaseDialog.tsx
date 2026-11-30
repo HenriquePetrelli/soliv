@@ -66,6 +66,17 @@ const ExtraPurchaseDialog = ({ kind, open, onOpenChange, reason, onPurchased }: 
         onPurchased();
         return;
       }
+      if (data?.error_code === 'plan_quota_available') {
+        // O plano ainda tem o atendimento do mês: nada foi cobrado, segue com ele.
+        await checkSubscription();
+        toast({
+          title: 'Seu plano ainda tem o atendimento do mês',
+          description: 'Nada foi cobrado. Use o do plano primeiro.',
+        });
+        onOpenChange(false);
+        onPurchased();
+        return;
+      }
       if (data?.error_code === 'blocked') {
         toast({ title: 'Conta bloqueada para SOS', description: 'Fale com o suporte.', variant: 'destructive' });
         return;
