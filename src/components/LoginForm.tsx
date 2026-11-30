@@ -126,7 +126,14 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
             toast.error(getAuthErrorMessage(error));
           }
         } else {
-          toast.error(getAuthErrorMessage(error, "Não foi possível entrar agora. Tente novamente em alguns instantes."));
+          // Conta pausada por senhas erradas: quem recusa é o servidor (hook de
+          // senha do Supabase Auth), com um erro que não é "senha incorreta".
+          const lock = await getLoginLock(normalizedEmail);
+          if (lock.locked) {
+            startLock(normalizedEmail, lock.retryAfterSeconds);
+          } else {
+            toast.error(getAuthErrorMessage(error, "Não foi possível entrar agora. Tente novamente em alguns instantes."));
+          }
         }
         console.error("Login error:", error);
         return;

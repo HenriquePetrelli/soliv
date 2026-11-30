@@ -350,6 +350,8 @@ export class FakeDB {
   authListeners: ((event: string, session: unknown) => void)[] = [];
   /** Contas para signInWithPassword, por e-mail. */
   loginUsers: Record<string, { id: string; user_metadata?: Row }> = {};
+  /** Erro que signInWithPassword devolve para o e-mail (ex.: recusa do hook de senha). */
+  loginErrors: Record<string, any> = {};
   authUpdates: Row[] = [];
   authUpdateError: any = null;
   /** Handlers extras/sobrepostos por teste, além dos padrões em DEFAULT_RPC_HANDLERS. */
@@ -407,6 +409,7 @@ export class FakeDB {
           return { data: { user: this.currentUserId ? { id: this.currentUserId } : null }, error: this.authUpdateError };
         },
         signInWithPassword: async ({ email }: { email: string; password: string }) => {
+          if (this.loginErrors[email]) return { data: { user: null, session: null }, error: this.loginErrors[email] };
           const user = this.loginUsers[email];
           if (!user) return { data: { user: null, session: null }, error: { message: 'Invalid login credentials' } };
           this.currentUserId = user.id;
