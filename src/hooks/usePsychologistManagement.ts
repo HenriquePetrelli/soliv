@@ -10,6 +10,8 @@ export interface PsychologistData {
   full_name: string;
   email: string;
   cpf?: string;
+  /** Só dígitos; só chega para o admin (a coluna é fechada para os outros). */
+  phone?: string | null;
   crp_number: string;
   specialization?: string;
   bio?: string;
