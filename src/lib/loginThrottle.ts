@@ -2,7 +2,8 @@ import { supabase } from '@/integrations/supabase/client';
 
 /**
  * Bloqueio temporário do login por conta depois de senhas erradas seguidas
- * (regras no banco: login_lock_status / login_register_failure). Se o banco
+ * (quem conta os erros é o hook de senha do Supabase Auth, no banco;
+ * login_lock_status / login_register_failure só informam). Se o banco
  * não responder, o login segue normal: o bloqueio protege a conta, não pode
  * impedir ninguém de entrar.
  */
