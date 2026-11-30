@@ -21,6 +21,7 @@ import { PixModal } from '@/components/psychologist/PixModal';
 import { useNavigate } from 'react-router-dom';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import StateCityFields from '@/components/StateCityFields';
+import { formatPhone, isValidPhone, phoneDigits } from '@/lib/phone';
 
 const PsychologistProfile = () => {
   const { toast } = useToast();
@@ -45,6 +46,9 @@ const PsychologistProfile = () => {
   const [location, setLocation] = useState({ state: '', city: '' });
   const [tempLocation, setTempLocation] = useState({ state: '', city: '' });
   const [editLocation, setEditLocation] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [tempPhone, setTempPhone] = useState('');
+  const [editPhone, setEditPhone] = useState(false);
 
   // Inline edit states
   const [editName, setEditName] = useState(false);
@@ -76,6 +80,14 @@ const PsychologistProfile = () => {
         setTempEmail(user.email || '');
         // Reveal UI immediately with auth data; hydrate psychologist row in background
         setLoading(false);
+
+        // Telefone é dado privado: não sai na leitura da tabela, só por esta função.
+        void supabase.rpc('get_my_psychologist_private').then(({ data }) => {
+          const own = Array.isArray(data) ? data[0] : null;
+          const formatted = formatPhone(own?.phone);
+          setPhone(formatted);
+          setTempPhone(formatted);
+        });
 
         const { data: psych } = await supabase
           .from('psychologists')
@@ -141,6 +153,21 @@ const PsychologistProfile = () => {
       setBio(tempBio.trim());
       setEditBio(false);
       toast({ title: 'Biografia atualizada' });
+    } catch (e: unknown) {
+      toast({ title: 'Erro', description: getFriendlyErrorMessage(e, 'Não foi possível salvar.'), variant: 'destructive' });
+    }
+  };
+
+  const handleSavePhone = async () => {
+    if (!isValidPhone(tempPhone)) {
+      toast({ title: 'Digite um telefone válido com DDD', variant: 'destructive' });
+      return;
+    }
+    try {
+      await updatePsych({ phone: phoneDigits(tempPhone) });
+      setPhone(formatPhone(tempPhone));
+      setEditPhone(false);
+      toast({ title: 'Telefone atualizado' });
     } catch (e: unknown) {
       toast({ title: 'Erro', description: getFriendlyErrorMessage(e, 'Não foi possível salvar.'), variant: 'destructive' });
     }
@@ -296,6 +323,25 @@ const PsychologistProfile = () => {
             </div>
             {pendingEmail && (
               <p className="text-xs text-muted-foreground">Confirmação pendente. Verifique sua caixa de entrada.</p>
+            )}
+          </div>
+          <div className="space-y-1.5 p-4">
+            <label htmlFor="psy-phone" className="text-sm font-medium text-foreground">Telefone</label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="psy-phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                placeholder="(11) 99999-9999"
+                value={tempPhone}
+                onChange={(e) => setTempPhone(formatPhone(e.target.value))}
+                disabled={!editPhone}
+              />
+              {editButton(editPhone, () => setEditPhone(true), handleSavePhone, 'telefone')}
+            </div>
+            {!editPhone && (
+              <p className="text-xs text-muted-foreground">Seu telefone não aparece para os pacientes.</p>
             )}
           </div>
           <div className="space-y-3 p-4">

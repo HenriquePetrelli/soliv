@@ -2083,6 +2083,7 @@ export type Database = {
           full_name: string
           id: string
           is_blocked: boolean
+          phone: string | null
           pix_key: string | null
           pix_type: string | null
           ratings_count: number | null
@@ -2121,6 +2122,7 @@ export type Database = {
           full_name: string
           id?: string
           is_blocked?: boolean
+          phone?: string | null
           pix_key?: string | null
           pix_type?: string | null
           ratings_count?: number | null
@@ -2159,6 +2161,7 @@ export type Database = {
           full_name?: string
           id?: string
           is_blocked?: boolean
+          phone?: string | null
           pix_key?: string | null
           pix_type?: string | null
           ratings_count?: number | null
@@ -3364,6 +3367,7 @@ export type Database = {
           p_cpf?: string
           p_crp_number: string
           p_document_url?: string
+          p_phone?: string
           p_email: string
           p_full_name: string
           p_specialization: string
@@ -3522,6 +3526,7 @@ export type Database = {
           cpf: string
           email: string
           pix_key: string
+          phone: string
           pix_type: string
         }[]
       }

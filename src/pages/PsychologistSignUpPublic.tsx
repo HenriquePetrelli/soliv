@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import Logo from "@/components/Logo";
 import BackButton from "@/components/BackButton";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { formatPhone, isValidPhone, phoneDigits } from "@/lib/phone";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LocationFields } from "@/components/psychologist/LocationFields";
 import { PsychologistService } from "@/services/psychologist.service";
@@ -75,6 +76,7 @@ const formSchema = z.object({
   bio: z.string().min(50, "A biografia deve ter pelo menos 50 caracteres"),
   state: z.string().min(1, "Estado é obrigatório"),
   city: z.string().min(1, "Cidade é obrigatória"),
+  phone: z.string().refine((v) => isValidPhone(v), { message: "Digite um telefone válido com DDD" }),
   
   address: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -129,7 +131,7 @@ const PsychologistSignUpPublic = () => {
       bio: "",
       state: "",
       city: "",
-      
+      phone: "",
       address: "",
     },
   });
@@ -166,7 +168,7 @@ const PsychologistSignUpPublic = () => {
           bio: data.bio,
           state: data.state,
           city: data.city,
-          
+          phone: phoneDigits(data.phone),
           address: data.address,
           inviteCode: inviteRequired ? inviteCode : undefined,
         },
@@ -353,6 +355,30 @@ const PsychologistSignUpPublic = () => {
                         <FormLabel>Confirmar Senha *</FormLabel>
                         <FormControl>
                           <Input type="password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Telefone *</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="tel"
+                            inputMode="tel"
+                            autoComplete="tel-national"
+                            placeholder="(11) 99999-9999"
+                            value={field.value}
+                            onChange={(e) => field.onChange(formatPhone(e.target.value))}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

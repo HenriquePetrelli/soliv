@@ -38,7 +38,7 @@ import { PsychologistService } from '@/services/psychologist.service';
 
 const form = {
   email: 'psi@exemplo.com', password: 'calma2024', fullName: 'Psi Teste', cpf: '12345678909', crp: '06/12345',
-  specialty: 'Ansiedade', areaAtendimento: ['Online'], bio: 'x'.repeat(60), state: 'ES', city: 'Apiacá',
+  specialty: 'Ansiedade', areaAtendimento: ['Online'], bio: 'x'.repeat(60), state: 'ES', city: 'Apiacá', phone: '27999990000',
 };
 const file = new File(['conteudo'], 'Time de Folha.png', { type: 'image/png' });
 const USER = '11111111-1111-4111-8111-111111111111';
@@ -82,7 +82,7 @@ describe('cadastro do psicólogo: envio do documento', () => {
     // Antes a conta era apagada e ninguém conseguia se cadastrar.
     expect(calls).not.toContain('fn:cleanup-user');
     // Os dados do formulário vão junto para concluir depois.
-    expect(signUpMock.mock.calls[0][0].options.data).toMatchObject({ bio: form.bio, city: 'Apiacá', area_atendimento: ['Online'] });
+    expect(signUpMock.mock.calls[0][0].options.data).toMatchObject({ bio: form.bio, city: 'Apiacá', phone: '27999990000', area_atendimento: ['Online'] });
   });
 
   it('no primeiro acesso, envia o documento com os dados guardados no cadastro', async () => {
@@ -92,14 +92,14 @@ describe('cadastro do psicólogo: envio do documento', () => {
         user: {
           id: USER,
           email: 'psi@exemplo.com',
-          user_metadata: { full_name: 'Psi Teste', cpf: '12345678909', crp: '06/12345', specialty: 'Ansiedade', bio: form.bio, state: 'ES', city: 'Apiacá', area_atendimento: ['Online'] },
+          user_metadata: { full_name: 'Psi Teste', cpf: '12345678909', crp: '06/12345', specialty: 'Ansiedade', bio: form.bio, state: 'ES', city: 'Apiacá', phone: '27999990000', area_atendimento: ['Online'] },
         },
       },
     });
     const result = await PsychologistService.completePendingRegistration(file);
     expect(result.success).toBe(true);
     expect(calls).toEqual([`upload:${USER}`, 'rpc', 'updateUser', 'signOut']);
-    expect(rpcMock.mock.calls[0][1]).toMatchObject({ p_user_id: USER, p_crp_number: '06/12345', p_cpf: '12345678909', p_city: 'Apiacá' });
+    expect(rpcMock.mock.calls[0][1]).toMatchObject({ p_user_id: USER, p_crp_number: '06/12345', p_cpf: '12345678909', p_city: 'Apiacá', p_phone: '27999990000' });
   });
 
   it('no primeiro acesso, falha no envio não apaga a conta', async () => {
@@ -110,5 +110,12 @@ describe('cadastro do psicólogo: envio do documento', () => {
     const result = await PsychologistService.completePendingRegistration(file);
     expect(result).toMatchObject({ success: false, documentError: true });
     expect(calls).not.toContain('fn:cleanup-user');
+  });
+});
+
+describe('cadastro do psicólogo: telefone', () => {
+  it('sem telefone válido, não cria a conta', async () => {
+    const result = await PsychologistService.signUpPsychologist({ ...form, phone: '1199' }, file);
+    expect(result).toEqual({ success: false, error: 'Digite um telefone válido com DDD' });
   });
 });
