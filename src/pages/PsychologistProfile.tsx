@@ -20,6 +20,7 @@ import { PasswordChangeModal } from '@/components/psychologist/PasswordChangeMod
 import { PixModal } from '@/components/psychologist/PixModal';
 import { useNavigate } from 'react-router-dom';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
+import StateCityFields from '@/components/StateCityFields';
 
 const PsychologistProfile = () => {
   const { toast } = useToast();
@@ -41,6 +42,9 @@ const PsychologistProfile = () => {
   const [fullName, setFullName] = useState('');
   const [specialization, setSpecialization] = useState('');
   const [bio, setBio] = useState('');
+  const [location, setLocation] = useState({ state: '', city: '' });
+  const [tempLocation, setTempLocation] = useState({ state: '', city: '' });
+  const [editLocation, setEditLocation] = useState(false);
 
   // Inline edit states
   const [editName, setEditName] = useState(false);
@@ -75,7 +79,7 @@ const PsychologistProfile = () => {
 
         const { data: psych } = await supabase
           .from('psychologists')
-          .select('full_name, specialization, bio')
+          .select('full_name, specialization, bio, state, city')
           .eq('user_id', user.id)
           .maybeSingle();
 
@@ -86,6 +90,9 @@ const PsychologistProfile = () => {
           setTempSpec(psych.specialization || '');
           setBio(psych.bio || '');
           setTempBio(psych.bio || '');
+          const place = { state: psych.state || '', city: psych.city || '' };
+          setLocation(place);
+          setTempLocation(place);
         }
       } catch {
         setLoading(false);
@@ -134,6 +141,21 @@ const PsychologistProfile = () => {
       setBio(tempBio.trim());
       setEditBio(false);
       toast({ title: 'Biografia atualizada' });
+    } catch (e: unknown) {
+      toast({ title: 'Erro', description: getFriendlyErrorMessage(e, 'Não foi possível salvar.'), variant: 'destructive' });
+    }
+  };
+
+  const handleSaveLocation = async () => {
+    if (!tempLocation.state || !tempLocation.city) {
+      toast({ title: 'Selecione o estado e a cidade', variant: 'destructive' });
+      return;
+    }
+    try {
+      await updatePsych({ state: tempLocation.state, city: tempLocation.city });
+      setLocation(tempLocation);
+      setEditLocation(false);
+      toast({ title: 'Cidade e estado atualizados' });
     } catch (e: unknown) {
       toast({ title: 'Erro', description: getFriendlyErrorMessage(e, 'Não foi possível salvar.'), variant: 'destructive' });
     }
@@ -275,6 +297,35 @@ const PsychologistProfile = () => {
             {pendingEmail && (
               <p className="text-xs text-muted-foreground">Confirmação pendente. Verifique sua caixa de entrada.</p>
             )}
+          </div>
+          <div className="space-y-3 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-foreground">Cidade e estado</p>
+              {editLocation ? (
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-10"
+                    onClick={() => {
+                      setTempLocation(location);
+                      setEditLocation(false);
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                  {editButton(true, () => undefined, handleSaveLocation, 'cidade e estado')}
+                </div>
+              ) : (
+                editButton(false, () => setEditLocation(true), handleSaveLocation, 'cidade e estado')
+              )}
+            </div>
+            <StateCityFields
+              state={tempLocation.state}
+              city={tempLocation.city}
+              onChange={setTempLocation}
+              disabled={!editLocation}
+            />
           </div>
           <SettingsRow icon={<Lock />} title="Senha" description="Trocar a senha de acesso" onClick={() => setPwdOpen(true)} />
         </Card>

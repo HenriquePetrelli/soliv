@@ -16,6 +16,8 @@ import { passwordProblem } from "@/lib/password";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { User } from '@supabase/supabase-js';
 import type { Tables } from '@/integrations/supabase/types';
+import StateCityFields from "@/components/StateCityFields";
+import { formatPhone, isValidPhone, phoneDigits } from "@/lib/phone";
 const AccountSettings = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -24,9 +26,15 @@ const AccountSettings = () => {
   // apareciam vazios e se preenchiam depois).
   const [loadingUser, setLoadingUser] = useState(true);
   const [user, setUser] = useState<(User & { profile: Tables<'profiles'> | null }) | null>(null);
+  const [showProfileErrors, setShowProfileErrors] = useState(false);
+  // E-mail novo só vale depois que a pessoa confirma pelo link.
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
+    state: "",
+    city: "",
+    phone: "",
     currentPassword: "",
     newPassword: "",
     confirmPassword: "",
@@ -42,13 +50,20 @@ const AccountSettings = () => {
         data: { user },
       } = await getSessionUser();
       if (user) {
-        const { data: profile } = await supabase.from("profiles").select("*").eq("user_id", user.id).single();
+        const [{ data: profile }, { data: patient }] = await Promise.all([
+          supabase.from("profiles").select("*").eq("user_id", user.id).single(),
+          supabase.from("patients").select("state, city, phone").eq("user_id", user.id).maybeSingle(),
+        ]);
 
         setUser({ ...user, profile });
+        setPendingEmail(user.new_email || null);
         setFormData((prev) => ({
           ...prev,
           fullName: profile?.full_name || "",
           email: user.email || "",
+          state: patient?.state || "",
+          city: patient?.city || "",
+          phone: formatPhone(patient?.phone),
         }));
       }
     } catch (error) {
@@ -59,22 +74,57 @@ const AccountSettings = () => {
   };
 
   const handleUpdateProfile = async () => {
+    const fullName = formData.fullName.trim();
+    const email = formData.email.trim().toLowerCase();
+    const problem = !fullName
+      ? "Digite seu nome completo."
+      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+        ? "Digite um e-mail válido."
+        : !formData.state || !formData.city
+          ? "Selecione o estado e a cidade."
+          : !isValidPhone(formData.phone)
+            ? "Digite um telefone válido com DDD."
+            : null;
+    if (problem) {
+      setShowProfileErrors(true);
+      toast({ title: "Confira seus dados", description: problem, variant: "destructive" });
+      return;
+    }
+    setShowProfileErrors(false);
+
     setLoading(true);
     try {
-      // Update profile
       const { error: profileError } = await supabase
         .from("profiles")
-        .update({ full_name: formData.fullName })
+        .update({ full_name: fullName })
         .eq("user_id", user.id);
 
       if (profileError) throw profileError;
 
-      // Update email if changed
-      if (formData.email !== user.email) {
-        const { error: emailError } = await supabase.auth.updateUser({
-          email: formData.email,
-        });
+      const { error: patientError } = await supabase
+        .from("patients")
+        .update({
+          full_name: fullName,
+          state: formData.state,
+          city: formData.city,
+          phone: phoneDigits(formData.phone),
+        })
+        .eq("user_id", user.id);
+
+      if (patientError) throw patientError;
+
+      // E-mail: o Supabase manda um link de confirmação e só troca depois dele.
+      const emailChanged = email !== (user.email || "").toLowerCase();
+      if (emailChanged) {
+        const { error: emailError } = await supabase.auth.updateUser({ email });
         if (emailError) throw emailError;
+        setPendingEmail(email);
+        toast({
+          title: "Dados atualizados",
+          description: `Enviamos um link de confirmação para ${email}. O e-mail só muda depois que você clicar nele.`,
+        });
+        setLoading(false);
+        return;
       }
 
       toast({ title: "Dados atualizados" });
@@ -194,9 +244,43 @@ const AccountSettings = () => {
               {loadingUser ? <Skeleton className="h-10 w-full rounded-md" /> : <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 value={formData.email}
                 onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                 placeholder="Digite seu email"
+              />}
+              {pendingEmail && (
+                <p className="text-xs text-muted-foreground">
+                  Confirmação pendente para {pendingEmail}. Abra o link enviado para concluir a troca.
+                </p>
+              )}
+            </div>
+
+            {loadingUser ? (
+              <>
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </>
+            ) : (
+              <StateCityFields
+                state={formData.state}
+                city={formData.city}
+                onChange={({ state, city }) => setFormData((prev) => ({ ...prev, state, city }))}
+                showErrors={showProfileErrors}
+              />
+            )}
+
+            <div className="space-y-2">
+              <Label htmlFor="phone">Telefone</Label>
+              {loadingUser ? <Skeleton className="h-10 w-full rounded-md" /> : <Input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                value={formData.phone}
+                onChange={(e) => setFormData((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
+                placeholder="(11) 99999-9999"
+                className={showProfileErrors && !isValidPhone(formData.phone) ? "border-destructive" : ""}
               />}
             </div>
 

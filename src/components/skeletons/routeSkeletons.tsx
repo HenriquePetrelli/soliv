@@ -129,7 +129,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/questionarios\/phq9\/?$/, render: () => screen(INSTRUMENTS.phq9.title, <QuestionnaireFormSkeleton />) },
   { match: /^\/questionarios\//, render: () => screen("", <QuestionnaireFormSkeleton />) },
   { match: /^\/sos/, render: () => screen("Solicitar ajuda", <><IconCardSkeleton withButton /><CardListSkeleton count={2} /></>, "max-w-md") },
-  { match: /^\/account-settings/, render: () => screen("Alterar Dados da Conta", <><FormCardSkeleton fields={2} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>, "max-w-md") },
+  { match: /^\/account-settings/, render: () => screen("Alterar Dados da Conta", <><FormCardSkeleton fields={5} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>, "max-w-md") },
   { match: /^\/(paciente|psicologo)\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />, "max-w-3xl") },
   { match: /^\/achievements/, render: () => screen("Minhas conquistas", <CardListSkeleton count={5} />, "max-w-3xl") },
   { match: /^\/subscription-plans/, render: () => screen("Planos de Assinatura", <SubscriptionPlansBodySkeleton />, "max-w-4xl") },
