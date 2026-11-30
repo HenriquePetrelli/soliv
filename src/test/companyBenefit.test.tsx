@@ -81,7 +81,7 @@ describe('benefício da empresa (colaborador)', () => {
     renderAt('/beneficio-empresa');
     fireEvent.change(await screen.findByLabelText('Código da empresa'), { target: { value: 'EMPX2026' } });
     fireEvent.click(screen.getByRole('button', { name: 'Usar código' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('As vagas do benefício da sua empresa acabaram');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta empresa atingiu o limite de cadastros vinculados');
   });
 
   it('sai do benefício com confirmação', async () => {

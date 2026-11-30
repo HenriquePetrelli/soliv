@@ -65,6 +65,8 @@ SELECT pg_temp.check((SELECT can_use FROM public.can_use_sos('a0000000-0000-0000
 UPDATE public.organizations SET allowed_email_domain = NULL WHERE id = 'e0000000-0000-0000-0000-00000000000e';
 SELECT pg_temp.act_as('b0000000-0000-0000-0000-00000000000b');
 SELECT pg_temp.check(public.join_organization('EMPX2026') ->> 'error' = 'no_seats', 'sem vaga, não entra');
+RESET role;
+SELECT pg_temp.check(public.check_organization_code('EMPX2026') ->> 'error' = 'no_seats', 'sem vaga, a tela de cadastro recusa o código');
 
 -- 3. Stripe sem assinatura não derruba o plano da empresa
 RESET role;

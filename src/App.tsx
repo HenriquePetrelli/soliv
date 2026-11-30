@@ -1,5 +1,6 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import AuthLinkNotice from "@/components/AuthLinkNotice";
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
@@ -142,6 +143,7 @@ const App = () => {
             <SubscriptionProvider>
               <Toaster />
               <Sonner />
+              <AuthLinkNotice />
               <BrowserRouter>
                 <RouteSeo />
                 <IdentityVerificationProvider>
