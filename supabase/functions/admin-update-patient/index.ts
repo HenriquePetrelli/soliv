@@ -22,6 +22,11 @@ const json = (body: unknown, status = 200) =>
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
+// Mesma regra de src/lib/phone.ts: DDD + 8 dígitos (fixo) ou DDD + 9 começando com 9 (celular).
+const phoneDigits = (v: unknown) => str(v).replace(/\D/g, "");
+const isValidPhone = (digits: string) =>
+  /^[1-9]{2}/.test(digits) && (digits.length === 10 || (digits.length === 11 && digits[2] === "9"));
+
 Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -55,6 +60,10 @@ Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Respo
     const mail = str(email);
     if (name.length < 2) return json({ error: "Nome inválido" }, 400);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: "E-mail inválido" }, 400);
+    const phoneValue = phoneDigits(phone);
+    if (phoneValue && !isValidPhone(phoneValue)) {
+      return json({ error: "Digite um telefone válido com DDD" }, 400);
+    }
     if (password && String(password).length < 6) {
       return json({ error: "A senha deve ter ao menos 6 caracteres" }, 400);
     }
@@ -73,7 +82,7 @@ Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Respo
         full_name: name,
         email: mail,
         cpf: str(cpf),
-        phone: str(phone) || null,
+        phone: phoneValue || null,
         state: str(state),
         city: str(city),
         updated_at: new Date().toISOString(),

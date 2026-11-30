@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import type { AdminPatient } from '@/hooks/usePatientManagement';
 import { passwordProblem } from '@/lib/password';
+import { formatPhone, isValidPhone, phoneDigits } from '@/lib/phone';
 
 interface EditPatientModalProps {
   open: boolean;
@@ -36,7 +37,7 @@ export const EditPatientModal = ({ open, onOpenChange, patient, onSaved }: EditP
         full_name: patient.full_name || '',
         email: patient.email || '',
         cpf: patient.cpf || '',
-        phone: patient.phone || '',
+        phone: formatPhone(patient.phone),
         state: patient.state || '',
         city: patient.city || '',
         password: '',
@@ -52,6 +53,7 @@ export const EditPatientModal = ({ open, onOpenChange, patient, onSaved }: EditP
     if (!patient) return;
     if (form.full_name.trim().length < 2) return toast.error('Informe o nome completo');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return toast.error('E-mail inválido');
+    if (form.phone.trim() && !isValidPhone(form.phone)) return toast.error('Digite um telefone válido com DDD');
     if (form.password && passwordProblem(form.password)) return toast.error(passwordProblem(form.password)!);
 
     setSaving(true);
@@ -62,7 +64,7 @@ export const EditPatientModal = ({ open, onOpenChange, patient, onSaved }: EditP
           full_name: form.full_name,
           email: form.email,
           cpf: form.cpf,
-          phone: form.phone,
+          phone: phoneDigits(form.phone),
           state: form.state,
           city: form.city,
           password: form.password || undefined,
@@ -127,7 +129,14 @@ export const EditPatientModal = ({ open, onOpenChange, patient, onSaved }: EditP
               </div>
               <div className="space-y-2">
                 <Label htmlFor="patient_phone">Telefone</Label>
-                <Input id="patient_phone" value={form.phone} onChange={set('phone')} />
+                <Input
+                  id="patient_phone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="(11) 99999-9999"
+                  value={form.phone}
+                  onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
+                />
               </div>
             </div>
           </section>
