@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent } from "@/components/ui/card";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { blockedLoginMessage, isCurrentlyBlocked, notifyBlockedAccess } from "@/utils/psychologistBlock";
@@ -265,89 +264,106 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
   };
 
   return (
-    <Card className="w-full max-w-sm mx-auto shadow-calm border-0 animate-slide-up">
-      <CardContent className="p-8">
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl font-semibold text-primary mb-2">
-              Login
-            </h2>
-            <p className="text-muted-foreground text-sm">
-              Entre para continuar sua jornada de bem-estar
-            </p>
-          </div>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="space-y-2">
+        <Label htmlFor="email" className="font-medium text-foreground">
+          E-mail
+        </Label>
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="seu@email.com"
+            required
+            className="h-12 rounded-xl border-border bg-card pl-11 text-base"
+          />
+        </div>
+      </div>
 
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-foreground font-medium">
-                Email
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seu@email.com"
-                required
-                className="h-12 rounded-xl border-border focus:ring-primary"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-foreground font-medium">
-                Senha
-              </Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Digite sua senha"
-                  required
-                  className="h-12 rounded-xl border-border focus:ring-primary pr-12"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <Button
-            type="submit"
-            disabled={isLoading || lockedSeconds > 0}
-            className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-calm-sm transition-all duration-300 hover:shadow-calm disabled:opacity-50 disabled:cursor-not-allowed"
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="password" className="font-medium text-foreground">
+            Senha
+          </Label>
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            className="rounded text-sm font-medium text-primary transition-colors hover:text-primary/80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {isLoading ? "Entrando..." : lockedSeconds > 0 ? `Tente de novo em ${formatCountdown(lockedSeconds)}` : "Entrar"}
-          </Button>
+            Esqueceu a senha?
+          </button>
+        </div>
+        <div className="relative">
+          <Lock className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input
+            id="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Digite sua senha"
+            required
+            className="h-12 rounded-xl border-border bg-card pl-11 pr-12 text-base"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            aria-label={showPassword ? "Esconder a senha" : "Mostrar a senha"}
+            aria-pressed={showPassword}
+            className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {showPassword ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
 
-          <div className="text-center space-y-3">
-            <button
-              type="button"
-              onClick={onForgotPassword}
-              className="text-sm text-primary hover:text-primary/80 transition-colors font-medium"
-            >
-              Esqueceu a senha?
-            </button>
-            
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={onSignUp}
-                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Não tem uma conta? Cadastre-se
-              </button>
-            </div>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+      {lockedSeconds > 0 && (
+        <p role="status" className="rounded-xl border border-border bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
+          Por segurança, o login desta conta está pausado. Você pode tentar de novo em{' '}
+          <strong className="font-semibold tabular-nums text-foreground">{formatCountdown(lockedSeconds)}</strong>, ou trocar a senha em
+          “Esqueceu a senha?”.
+        </p>
+      )}
+
+      <Button
+        type="submit"
+        disabled={isLoading || lockedSeconds > 0}
+        className="h-12 w-full rounded-xl text-base font-semibold shadow-primary disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isLoading ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> Entrando...
+          </>
+        ) : lockedSeconds > 0 ? (
+          `Tente de novo em ${formatCountdown(lockedSeconds)}`
+        ) : (
+          <>
+            Entrar <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+          </>
+        )}
+      </Button>
+
+      <div className="relative py-2">
+        <div aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px bg-border" />
+        <p className="relative mx-auto w-fit bg-background px-3 text-sm text-muted-foreground">Ainda não tem conta?</p>
+      </div>
+
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onSignUp}
+        className="h-12 w-full rounded-xl bg-card text-base font-semibold"
+      >
+        Criar conta grátis
+      </Button>
+    </form>
   );
 };
 

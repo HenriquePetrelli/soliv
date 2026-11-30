@@ -1,51 +1,93 @@
-import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import Logo from "@/components/Logo";
-import Wordmark from "@/components/Wordmark";
+import { Link } from "react-router-dom";
+import { ArrowRight, HeartHandshake, Stethoscope, type LucideIcon } from "lucide-react";
+import AuthLayout, { AuthHeading } from "@/components/auth/AuthLayout";
+import { LOGIN_PATH } from "@/lib/authPaths";
+import { cn } from "@/lib/utils";
 
-const SignupType = () => {
-  const navigate = useNavigate();
+const OPTIONS: {
+  to: string;
+  Icon: LucideIcon;
+  title: string;
+  text: string;
+  points: string[];
+  primary?: boolean;
+}[] = [
+  {
+    to: "/patient-signup",
+    Icon: HeartHandshake,
+    title: "Sou paciente",
+    text: "Quero cuidar da minha saúde emocional.",
+    points: ["Comece grátis, sem cartão", "SOS, consultas e autocuidado"],
+    primary: true,
+  },
+  {
+    to: "/psychologist-signup",
+    Icon: Stethoscope,
+    title: "Sou psicólogo",
+    text: "Quero atender pacientes pelo Soliv.",
+    points: ["CRP ativo e análise da equipe", "Agenda sua e repasse semanal"],
+  },
+];
 
-  return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md text-center space-y-8">
-        <div>
-          <Logo />
-  
-          <h1 className="mt-3 animate-fade-in" aria-label="soliv">
-            <Wordmark className="h-[34px] md:h-[42px] text-primary mx-auto" />
-          </h1>
-        </div>
-        
-        <div className="space-y-4">
-          <h2 className="text-xl font-medium text-foreground">
-            Como você deseja se cadastrar?
-          </h2>
-          
-          <div className="space-y-3">
-            <Button
-              onClick={() => navigate('/patient-signup')}
-              className="w-full h-14 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-calm-sm transition-all duration-300 hover:shadow-calm"
+const SignupType = () => (
+  <AuthLayout
+    asideTitle="Cuidar da mente começa com um passo pequeno"
+    asideText="Crie sua conta em poucos minutos. Você decide até onde ir."
+    asidePoints={[
+      "Plano grátis para sempre, sem cartão",
+      "Psicólogos com CRP verificado",
+      "Dados protegidos pela LGPD",
+    ]}
+    topLink={{ text: "Já tem conta?", label: "Entrar", to: LOGIN_PATH }}
+    width="md"
+  >
+    <AuthHeading title="Como você quer usar o Soliv?" text="Escolha o tipo de conta para continuar." />
+    <ul className="grid gap-4">
+      {OPTIONS.map(({ to, Icon, title, text, points, primary }) => (
+        <li key={to}>
+          <Link
+            to={to}
+            className={cn(
+              "group relative flex items-start gap-4 rounded-3xl border bg-card p-5 shadow-sm transition-[border-color,box-shadow,transform] duration-200 sm:p-6",
+              "hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+              primary ? "border-primary/30" : "border-border",
+            )}
+          >
+            <span
+              className={cn(
+                "grid h-12 w-12 shrink-0 place-items-center rounded-2xl",
+                primary ? "bg-gradient-primary text-primary-foreground shadow-primary" : "bg-accent text-primary",
+              )}
             >
-              Sou Paciente
-            </Button>
-            
-            <Button
-              onClick={() => navigate('/psychologist-signup')}
-              variant="outline"
-              className="w-full h-14 rounded-xl border-primary text-primary hover:bg-primary hover:text-primary-foreground font-medium transition-all duration-300"
-            >
-              Sou Psicólogo
-            </Button>
-          </div>
-        </div>
-
-        <p className="text-sm text-muted-foreground">
-          Conectando pessoas em busca de bem-estar emocional
-        </p>
-      </div>
-    </div>
-  );
-};
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg font-semibold text-foreground">{title}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{text}</span>
+              <span className="mt-3 flex flex-wrap gap-2">
+                {points.map((p) => (
+                  <span key={p} className="rounded-full bg-accent/70 px-2.5 py-1 text-xs font-medium text-accent-foreground">
+                    {p}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <ArrowRight
+              className="mt-3 h-5 w-5 shrink-0 text-muted-foreground transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </Link>
+        </li>
+      ))}
+    </ul>
+    <p className="mt-8 text-center text-sm text-muted-foreground">
+      Já tem conta?{" "}
+      <Link to={LOGIN_PATH} className="font-semibold text-primary hover:underline">
+        Entrar
+      </Link>
+    </p>
+  </AuthLayout>
+);
 
 export default SignupType;

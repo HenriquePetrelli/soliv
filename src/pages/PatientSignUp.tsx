@@ -1,26 +1,22 @@
-import { useNavigate } from "react-router-dom";
-import Logo from "@/components/Logo";
-import BackButton from "@/components/BackButton";
+import AuthLayout from "@/components/auth/AuthLayout";
 import SignUpForm from "@/components/SignUpForm";
+import { LOGIN_PATH } from "@/lib/authPaths";
 
-const PatientSignUp = () => {
-  const navigate = useNavigate();
-
-  return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="relative flex items-center justify-center mb-8">
-          <div className="absolute left-0">
-            <BackButton />
-          </div>
-          <Logo />
-        </div>
-        
-        <SignUpForm userType="patient" />
-
-      </div>
-    </div>
-  );
-};
+const PatientSignUp = () => (
+  <AuthLayout
+    asideTitle="Comece grátis. Cresça quando quiser."
+    asideText="Leva poucos minutos. Seus dados ficam protegidos e você pode excluir a conta quando quiser."
+    asidePoints={[
+      "Respiração guiada e sons terapêuticos grátis",
+      "SOS e consultas com psicólogo nos planos pagos",
+      "Sem fidelidade: cancele quando quiser",
+    ]}
+    backTo="/signup-type"
+    topLink={{ text: "Já tem conta?", label: "Entrar", to: LOGIN_PATH }}
+    width="md"
+  >
+    <SignUpForm userType="patient" />
+  </AuthLayout>
+);
 
 export default PatientSignUp;

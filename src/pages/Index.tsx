@@ -1,41 +1,30 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Logo from "@/components/Logo";
-import Wordmark from "@/components/Wordmark";
 import LoginForm from "@/components/LoginForm";
 import PasswordResetModal from "@/components/PasswordResetModal";
+import AuthLayout, { AuthHeading } from "@/components/auth/AuthLayout";
 
 const Index = () => {
   const navigate = useNavigate();
   const [isPasswordResetOpen, setIsPasswordResetOpen] = useState(false);
 
-  const handleForgotPassword = () => {
-    setIsPasswordResetOpen(true);
-  };
-
-  const handleSignUp = () => {
-    navigate('/signup-type');
-  };
-
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="flex flex-col items-center gap-3 mb-12">
-          <Logo className="mx-auto flex justify-center w-full" />
-          <Wordmark className="h-[34px] text-primary" />
-        </div>
-
-        <LoginForm 
-          onForgotPassword={handleForgotPassword}
-          onSignUp={handleSignUp}
-        />
-      </div>
-
-      <PasswordResetModal 
-        open={isPasswordResetOpen}
-        onOpenChange={setIsPasswordResetOpen}
+    <AuthLayout
+      asideTitle="Um espaço de cuidado, sempre com você"
+      asideText="Entre para continuar de onde parou."
+      asidePoints={[
+        'SOS com psicólogo por vídeo ou mensagem',
+        'Respiração, sons, diário e hábitos',
+        'Suas conversas e seu diário só seus',
+      ]}
+    >
+      <AuthHeading title="Que bom ter você de volta" text="Entre para continuar cuidando de você." />
+      <LoginForm
+        onForgotPassword={() => setIsPasswordResetOpen(true)}
+        onSignUp={() => navigate('/signup-type')}
       />
-    </div>
+      <PasswordResetModal open={isPasswordResetOpen} onOpenChange={setIsPasswordResetOpen} />
+    </AuthLayout>
   );
 };
 

@@ -23,8 +23,8 @@ const renderLogin = () =>
 
 const login = (email: string) => {
   fireEvent.change(screen.getByLabelText(/e-?mail/i), { target: { value: email } });
-  fireEvent.change(screen.getByLabelText(/senha/i), { target: { value: 'segredo123' } });
-  fireEvent.submit(screen.getByLabelText(/senha/i).closest('form')!);
+  fireEvent.change(screen.getByLabelText(/^senha$/i), { target: { value: 'segredo123' } });
+  fireEvent.submit(screen.getByLabelText(/^senha$/i).closest('form')!);
 };
 
 beforeEach(() => {
