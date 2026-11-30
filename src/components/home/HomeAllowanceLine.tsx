@@ -1,7 +1,10 @@
 import { useOptionalSubscription } from '@/contexts/SubscriptionContext';
-import { formatHomeAllowance, homeAllowance } from '@/lib/homeAllowance';
+import { formatHomeAllowance, formatHomeExtras, homeAllowance } from '@/lib/homeAllowance';
 
-/** "SOS: 1 Agendado: 1" no topo da home (só com plano pago ativo). */
+/**
+ * "SOS: 1 Agendado: 1" (cota do mês) no topo da home, e embaixo os avulsos
+ * comprados, se houver (só com plano pago ativo).
+ */
 const HomeAllowanceLine = () => {
   const subscription = useOptionalSubscription();
   if (!subscription || subscription.loading) return null;
@@ -16,10 +19,16 @@ const HomeAllowanceLine = () => {
   });
   if (!allowance) return null;
 
+  const extras = formatHomeExtras(allowance);
   return (
-    <p data-testid="home-allowance" className="text-sm font-medium text-muted-foreground">
-      {formatHomeAllowance(allowance)}
-    </p>
+    <div className="text-sm font-medium text-muted-foreground">
+      <p data-testid="home-allowance">{formatHomeAllowance(allowance)}</p>
+      {extras && (
+        <p data-testid="home-allowance-extras" className="text-xs">
+          {extras}
+        </p>
+      )}
+    </div>
   );
 };
 
