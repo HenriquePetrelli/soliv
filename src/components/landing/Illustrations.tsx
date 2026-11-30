@@ -395,3 +395,82 @@ export const HabitsScreen = () => {
     </div>
   );
 };
+
+/** Consultas: escolher o horário livre e ver a consulta confirmada. */
+export const ConsultationScreen = () => {
+  const days = [
+    { d: 'Seg', n: '14' },
+    { d: 'Ter', n: '15' },
+    { d: 'Qua', n: '16' },
+    { d: 'Qui', n: '17' },
+    { d: 'Sex', n: '18' },
+  ];
+  const slots = ['08:00', '10:00', '12:30', '18:00', '19:00', '20:30'];
+  return (
+    <div className="relative h-full">
+      <StatusBar />
+      <div className="px-5 pt-4 space-y-4">
+        <div className="flex items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-primary text-sm font-semibold text-primary-foreground">
+            MC
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">Dra. Marina Costa</p>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <BadgeCheck className="h-3.5 w-3.5 text-primary" /> CRP verificado
+            </p>
+            <p className="text-xs text-muted-foreground">Ansiedade · Autoestima</p>
+          </div>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Escolha o dia</p>
+          <div className="mt-2 flex gap-2">
+            {days.map((day, i) => (
+              <span
+                key={day.n}
+                className={cn(
+                  'flex flex-1 flex-col items-center rounded-xl py-2 text-xs',
+                  i === 3 ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-muted-foreground',
+                )}
+              >
+                <span>{day.d}</span>
+                <span className="text-sm font-semibold tabular-nums">{day.n}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Horários livres</p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {slots.map((s) => (
+              <span
+                key={s}
+                className={cn(
+                  'rounded-xl py-2 text-center text-xs font-medium tabular-nums',
+                  s === '19:00'
+                    ? 'bg-accent text-accent-foreground ring-2 ring-primary'
+                    : 'border border-border bg-card text-foreground',
+                )}
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-success/10">
+            <Check className="h-4 w-4 text-success" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">Consulta confirmada</p>
+            <p className="text-xs text-muted-foreground">Quinta, 17 · 19:00 · 50 min por vídeo</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-semibold text-primary-foreground">
+          <Video className="h-4 w-4" /> Entrar na sala
+        </div>
+      </div>
+      <BottomBar />
+    </div>
+  );
+};
