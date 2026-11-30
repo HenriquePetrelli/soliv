@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { isSessionRevoked, requestSessionCheck } from '@/lib/sessionRevoked';
 import { withExpiredCancellation, type CheckSubscriptionData } from '@/lib/subscriptionStatus';
 import { EXTRA_PRICES_CENTS, hasPaidPlan as tierIsPaid, parsePlanTier, type ExtraKind, type PlanTier } from '@/lib/plans';
 
@@ -164,6 +165,13 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (error) {
         const { data: current } = await supabase.auth.getSession();
         if (current.session?.user.id !== userId || activeUserId.current !== userId) return;
+        // Saiu da conta em outro aparelho (a sessão acabou no servidor): não é
+        // erro da assinatura. O SessionRevokedWatcher tira a pessoa da conta aqui.
+        if (await isSessionRevoked()) {
+          requestSessionCheck();
+          return;
+        }
+        if (activeUserId.current !== userId) return;
         console.warn('Error checking subscription:', error);
         toast({
           title: "Erro",

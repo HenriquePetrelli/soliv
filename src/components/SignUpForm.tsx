@@ -18,6 +18,7 @@ import { EMPTY_CONSENTS, allConsentsGiven, consentKeysFor } from "@/components/l
 import { signupAcceptanceMetadata } from "@/lib/legal";
 import { joinErrorMessage, normalizeInviteCode, type JoinErrorCode } from "@/lib/organizations";
 import { passwordProblem, PASSWORD_HINT } from '@/lib/password';
+import { formatPhone, isValidPhone, phoneDigits } from '@/lib/phone';
 import { findCity, findStateAbbreviation } from '@/lib/placeMatch';
 import AddressAutofillInputs from '@/components/AddressAutofillInputs';
 import { getAuthErrorMessage } from '@/utils/errorMessage';
@@ -205,15 +206,6 @@ const [formData, setFormData] = useState({
       .replace(/(-\d{2})\d+?$/, '$1');
   };
 
-  // Função para aplicar máscara no telefone
-  const formatPhone = (value: string) => {
-    const phone = value.replace(/\D/g, '');
-    return phone
-      .replace(/(\d{2})(\d)/, '($1) $2')
-      .replace(/(\d{5})(\d)/, '$1-$2')
-      .replace(/(-\d{4})\d+?$/, '$1');
-  };
-
   const handleInputChange = (field: string, value: string | string[]) => {
     // Aplicar máscaras para strings
     if (typeof value === 'string') {
@@ -252,13 +244,20 @@ const [formData, setFormData] = useState({
         if (!formData.cpf) newErrors.cpf = true;
         if (!formData.state) newErrors.state = true;
         if (!formData.city) newErrors.city = true;
-        if (!formData.phone) newErrors.phone = true;
+        if (!isValidPhone(formData.phone)) newErrors.phone = true;
         if (!formData.sintomas || formData.sintomas.length === 0) newErrors.sintomas = true;
         
         // Validar CPF se preenchido
         if (formData.cpf && !validateCPF(formData.cpf)) {
           newErrors.cpf = true;
           toast.error("CPF inválido");
+          setErrors(newErrors);
+          setShowErrorAlert(true);
+          return;
+        }
+
+        if (formData.phone && !isValidPhone(formData.phone)) {
+          toast.error("Digite um telefone válido com DDD.");
           setErrors(newErrors);
           setShowErrorAlert(true);
           return;
@@ -328,7 +327,7 @@ const [formData, setFormData] = useState({
                   cpf: formData.cpf.replace(/\D/g, ''),
                   state: formData.state,
                   city: formData.city,
-                  phone: formData.phone.replace(/\D/g, ''),
+                  phone: phoneDigits(formData.phone),
                   sintomas: formData.sintomas,
                 }
               : {}),

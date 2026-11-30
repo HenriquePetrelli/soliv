@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.52.1";
 import { adminMfaSatisfied } from "../_shared/adminMfa.ts";
 import { errorMessage } from '../_shared/errors.ts';
 import { monitored } from "../_shared/monitoring.ts";
+import { isValidPhone, phoneDigits } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,6 +56,10 @@ Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Respo
     const mail = str(email);
     if (name.length < 2) return json({ error: "Nome inválido" }, 400);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: "E-mail inválido" }, 400);
+    const phoneValue = phoneDigits(str(phone));
+    if (str(phone) && !isValidPhone(str(phone))) {
+      return json({ error: "Digite um telefone válido com DDD" }, 400);
+    }
     if (password && String(password).length < 6) {
       return json({ error: "A senha deve ter ao menos 6 caracteres" }, 400);
     }
@@ -73,7 +78,7 @@ Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Respo
         full_name: name,
         email: mail,
         cpf: str(cpf),
-        phone: str(phone) || null,
+        phone: phoneValue || null,
         state: str(state),
         city: str(city),
         updated_at: new Date().toISOString(),

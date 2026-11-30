@@ -9,10 +9,11 @@ vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: toastFn }) }));
 
 const invoke = vi.fn();
 const getSession = vi.fn();
+const getUser = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     functions: { invoke: (...args: unknown[]) => invoke(...args) },
-    auth: { getSession: () => getSession() },
+    auth: { getSession: () => getSession(), getUser: () => getUser() },
   },
 }));
 
@@ -24,6 +25,8 @@ describe('conferência de assinatura', () => {
   beforeEach(() => {
     invoke.mockReset();
     getSession.mockReset();
+    getUser.mockReset();
+    getUser.mockResolvedValue({ data: { user: { id: 'x' } }, error: null });
     toastFn.mockReset();
     sessionStorage.clear();
     localStorage.clear();
@@ -64,6 +67,18 @@ describe('conferência de assinatura', () => {
     getSession.mockResolvedValue({ data: { session: { user: { id: 'u4' } } } });
     mount();
     await waitFor(() => expect(toastFn).toHaveBeenCalledWith(expect.objectContaining({ description: 'Erro ao verificar assinatura' })), { timeout: 4000 });
+  });
+
+  it('sessão encerrada em outro aparelho não mostra "Erro ao verificar assinatura"', async () => {
+    auth.user = { id: 'u4b' };
+    auth.userType = 'patient';
+    invoke.mockResolvedValue({ data: null, error: new Error('500') });
+    getSession.mockResolvedValue({ data: { session: { user: { id: 'u4b' } } } });
+    getUser.mockResolvedValue({ data: { user: null }, error: { status: 403, code: 'session_not_found' } });
+    mount();
+    await waitFor(() => expect(getUser).toHaveBeenCalled(), { timeout: 4000 });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(toastFn).not.toHaveBeenCalled();
   });
 
   it('primeiro login (sem plano guardado) confere na hora, sem esperar o navegador ficar ocioso', () => {

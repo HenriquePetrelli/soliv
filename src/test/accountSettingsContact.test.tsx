@@ -67,10 +67,19 @@ describe('alterar dados da conta do paciente', () => {
     expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Dados atualizados' }));
   });
 
-  it('telefone inválido não salva', async () => {
+  it('salva telefone fixo', async () => {
     renderPage();
     const phone = await screen.findByLabelText('Telefone');
-    fireEvent.change(phone, { target: { value: '11 9999' } });
+    fireEvent.change(phone, { target: { value: '2133334444' } });
+    expect(phone).toHaveValue('(21) 3333-4444');
+    fireEvent.click(screen.getByRole('button', { name: /Salvar Informações/ }));
+    await waitFor(() => expect(fakeDb.rows('patients')[0].phone).toBe('2133334444'));
+  });
+
+  it.each([['incompleto', '11 9999'], ['celular sem o 9', '11887654321'], ['DDD com zero', '0133334444'], ['vazio', '']])('telefone %s não salva', async (_label, value) => {
+    renderPage();
+    const phone = await screen.findByLabelText('Telefone');
+    fireEvent.change(phone, { target: { value } });
     fireEvent.click(screen.getByRole('button', { name: /Salvar Informações/ }));
     await waitFor(() => expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ description: 'Digite um telefone válido com DDD.' })));
     expect(fakeDb.rows('patients')[0].phone).toBe('11987654321');
