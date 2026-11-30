@@ -54,6 +54,7 @@ const LegalAcceptanceGate = lazy(() => import("@/components/legal/LegalAcceptanc
 // (DeferredMount), para não disputar a rede com ela.
 const PushBridge = lazy(() => import("./components/PushBridge"));
 const AccountStatusWatcher = lazy(() => import("./components/AccountStatusWatcher"));
+const SessionRevokedWatcher = lazy(() => import("./components/SessionRevokedWatcher"));
 const AccessLogger = lazy(() => import("./components/AccessLogger"));
 
 // Lazy load all pages for better performance
@@ -494,6 +495,7 @@ const App = () => {
                     <Suspense fallback={null}>
                       <PushBridge />
                       <AccountStatusWatcher />
+                      <SessionRevokedWatcher />
                       <AccessLogger />
                     </Suspense>
                   </DeferredMount>
