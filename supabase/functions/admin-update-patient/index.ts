@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.52.1";
 import { adminMfaSatisfied } from "../_shared/adminMfa.ts";
 import { errorMessage } from '../_shared/errors.ts';
 import { monitored } from "../_shared/monitoring.ts";
+import { isValidPhone, phoneDigits } from "../_shared/phone.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,11 +22,6 @@ const json = (body: unknown, status = 200) =>
   });
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-
-// Mesma regra de src/lib/phone.ts: DDD + 8 dígitos (fixo) ou DDD + 9 começando com 9 (celular).
-const phoneDigits = (v: unknown) => str(v).replace(/\D/g, "");
-const isValidPhone = (digits: string) =>
-  /^[1-9]{2}/.test(digits) && (digits.length === 10 || (digits.length === 11 && digits[2] === "9"));
 
 Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
@@ -60,8 +56,8 @@ Deno.serve(monitored("admin-update-patient", async (req: Request): Promise<Respo
     const mail = str(email);
     if (name.length < 2) return json({ error: "Nome inválido" }, 400);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return json({ error: "E-mail inválido" }, 400);
-    const phoneValue = phoneDigits(phone);
-    if (phoneValue && !isValidPhone(phoneValue)) {
+    const phoneValue = phoneDigits(str(phone));
+    if (str(phone) && !isValidPhone(str(phone))) {
       return json({ error: "Digite um telefone válido com DDD" }, 400);
     }
     if (password && String(password).length < 6) {

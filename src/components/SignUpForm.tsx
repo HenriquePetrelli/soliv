@@ -513,7 +513,7 @@ const { error: profileError } = await supabase
                     Estado
                   </Label>
                   <Select value={formData.state} onValueChange={(value) => handleInputChange("state", value)}>
-                    <SelectTrigger className={`h-12 rounded-xl border-border focus:ring-primary ${errors.state ? 'border-destructive' : ''}`}>
+                    <SelectTrigger id="state" className={`h-12 rounded-xl border-border focus:ring-primary ${errors.state ? 'border-destructive' : ''}`}>
                       <SelectValue placeholder="Selecione seu estado" />
                     </SelectTrigger>
                     <SelectContent>
@@ -535,7 +535,7 @@ const { error: profileError } = await supabase
                     onValueChange={(value) => handleInputChange("city", value)}
                     disabled={!formData.state}
                   >
-                    <SelectTrigger className={`h-12 rounded-xl border-border focus:ring-primary ${errors.city ? 'border-destructive' : ''}`}>
+                    <SelectTrigger id="city" className={`h-12 rounded-xl border-border focus:ring-primary ${errors.city ? 'border-destructive' : ''}`}>
                       <SelectValue placeholder={formData.state ? "Selecione sua cidade" : "Primeiro selecione o estado"} />
                     </SelectTrigger>
                     <SelectContent>
