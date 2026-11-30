@@ -28,6 +28,7 @@ import { CrpStatusBadge } from './CrpStatusBadge';
 import { CrpVerificationDialog } from './CrpVerificationDialog';
 import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, needsCrpCheck } from '@/lib/crpVerification';
 import { ErrorState } from '@/components/ErrorState';
+import { formatPhone } from '@/lib/phone';
 
 
 interface PsychologistApprovalPanelProps {
@@ -576,6 +577,12 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
                             <div>
                               <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Email Pessoal</label>
                               <p className="text-sm text-muted-foreground mt-1">{selectedPsychologist.email}</p>
+                            </div>
+                            <div>
+                              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Telefone</label>
+                              <p className="text-sm text-muted-foreground mt-1">
+                                {selectedPsychologist.phone ? formatPhone(selectedPsychologist.phone) : 'Não informado'}
+                              </p>
                             </div>
                           </div>
                         </div>

@@ -13,6 +13,7 @@ const list: PsychologistData[] = [
   { ...base, id: 'never', full_name: 'Carla Nunca', crp_number: '08/09958' },
 ];
 const verifyCrp = vi.fn();
+const getDetailsMock = vi.fn();
 
 vi.mock('@/hooks/usePsychologistManagement', () => ({
   usePsychologistManagement: () => ({
@@ -20,7 +21,7 @@ vi.mock('@/hooks/usePsychologistManagement', () => ({
     error: null,
     pendingPsychologists: list,
     getPendingPsychologists: vi.fn(),
-    getPsychologistDetails: vi.fn(),
+    getPsychologistDetails: getDetailsMock,
     approvePsychologist: vi.fn(),
     rejectPsychologist: vi.fn(),
     verifyCrp,
@@ -65,5 +66,32 @@ describe('Verificação de rotina do CRP (lista de psicólogos)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Verificação de rotina do CRP/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Encerrar rotina/ }));
     expect(toast.info).toHaveBeenCalledWith(expect.stringContaining('Faltam 2'));
+  });
+});
+
+describe('detalhes do psicólogo no painel do admin', () => {
+  const openApproved = () => {
+    const tab = screen.getByRole('tab', { name: /Aprovados/ });
+    fireEvent.mouseDown(tab);
+    fireEvent.click(tab);
+  };
+
+  it('mostra o telefone formatado só nos detalhes', async () => {
+    const details = { ...list[0], phone: '11987654321', cpf: '12345678909' };
+    getDetailsMock.mockResolvedValue(details);
+    render(<PsychologistApprovalPanel adminUserId="admin" />);
+    expect(screen.queryByText('(11) 98765-4321')).not.toBeInTheDocument();
+    openApproved();
+    fireEvent.click(await screen.findByText('Conferida Recente'));
+    expect(await screen.findByText('(11) 98765-4321')).toBeInTheDocument();
+  });
+
+  it('sem telefone, mostra "Não informado"', async () => {
+    getDetailsMock.mockResolvedValue({ ...list[0], phone: null });
+    render(<PsychologistApprovalPanel adminUserId="admin" />);
+    openApproved();
+    fireEvent.click(await screen.findByText('Conferida Recente'));
+    const label = await screen.findByText('Telefone');
+    expect(label.parentElement).toHaveTextContent('Não informado');
   });
 });
