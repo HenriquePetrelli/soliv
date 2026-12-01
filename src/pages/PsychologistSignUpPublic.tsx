@@ -575,7 +575,7 @@ const PsychologistSignUpPublic = () => {
             <button
               type="button"
               onClick={() => navigate(LOGIN_PATH)}
-              className="rounded font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Entrar
             </button>

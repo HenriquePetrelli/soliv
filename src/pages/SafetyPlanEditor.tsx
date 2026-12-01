@@ -297,7 +297,7 @@ const SafetyPlanEditor = () => {
                               {c.name}
                               {c.relationship && <span className="font-normal text-muted-foreground"> · {c.relationship}</span>}
                             </p>
-                            <a href={telHref(c.phone)} className="text-sm text-primary underline-offset-2 hover:underline">
+                            <a href={telHref(c.phone)} className="text-sm text-primary underline-offset-2">
                               {c.phone}
                             </a>
                           </div>

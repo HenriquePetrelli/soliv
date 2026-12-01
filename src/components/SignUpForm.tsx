@@ -704,7 +704,7 @@ const { error: profileError } = await supabase
               <button
                 type="button"
                 onClick={() => setShowCompanyCode(true)}
-                className="inline-flex items-center gap-2 rounded text-sm font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-2 rounded text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
                 Tenho um código da empresa
@@ -768,7 +768,7 @@ const { error: profileError } = await supabase
         <button
           type="button"
           onClick={() => navigate(LOGIN_PATH)}
-          className="rounded font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Entrar
         </button>

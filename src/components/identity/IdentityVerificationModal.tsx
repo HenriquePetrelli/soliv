@@ -216,7 +216,7 @@ const CrisisHelp = () => (
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         Em risco imediato de vida, ligue para o{' '}
-        <a href="tel:192" className="font-medium text-primary underline-offset-2 hover:underline">SAMU 192</a>.
+        <a href="tel:192" className="font-medium text-primary underline-offset-2">SAMU 192</a>.
       </p>
     </div>
   </div>

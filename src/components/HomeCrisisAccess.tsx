@@ -14,14 +14,14 @@ const HomeCrisisAccess = () => (
     <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
       <a
         href="tel:188"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
       >
         <Phone className="h-3.5 w-3.5" />
         CVV: 188
       </a>
       <a
         href="tel:192"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-primary"
       >
         <Phone className="h-3.5 w-3.5" />
         SAMU: 192

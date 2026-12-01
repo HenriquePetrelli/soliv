@@ -224,11 +224,11 @@ const ConfirmationModal = ({ open, onOpenChange, onConfirm }: ConfirmationModalP
 
           <p className="text-center text-xs text-muted-foreground">
             Em risco imediato de vida, ligue para o{" "}
-            <a href="tel:192" className="font-medium text-primary underline-offset-2 hover:underline">
+            <a href="tel:192" className="font-medium text-primary underline-offset-2">
               SAMU 192
             </a>
             . Para conversar agora com alguém, o{" "}
-            <a href="tel:188" className="font-medium text-primary underline-offset-2 hover:underline">
+            <a href="tel:188" className="font-medium text-primary underline-offset-2">
               CVV 188
             </a>{" "}
             atende 24 horas.
