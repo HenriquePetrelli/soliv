@@ -54,7 +54,7 @@ const HomeHabitsCard = () => {
           .join(' · ');
 
   return (
-    <ExpandableCard className="mb-6" title="Meus hábitos" subtitle={summary}>
+    <ExpandableCard title="Meus hábitos" subtitle={summary}>
       <ul className="space-y-2">
           {shown.map((habit) => {
             const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
