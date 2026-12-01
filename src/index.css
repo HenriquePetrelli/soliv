@@ -808,7 +808,7 @@
 
   /* Enhanced links */
   a {
-    @apply text-primary underline-offset-4 hover:underline focus-ring transition-colors;
+    @apply text-primary underline-offset-4 focus-ring transition-colors;
   }
 
   /* Consistent visible focus for keyboard navigation across the app.

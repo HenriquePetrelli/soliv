@@ -295,7 +295,7 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
           <button
             type="button"
             onClick={onForgotPassword}
-            className="rounded text-sm font-medium text-primary transition-colors hover:text-primary/80 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Esqueceu a senha?
           </button>

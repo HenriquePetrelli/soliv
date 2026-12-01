@@ -121,7 +121,7 @@ const AuthLayout = ({
           {topLink && (
             <p className="truncate text-sm text-muted-foreground">
               <span className="hidden sm:inline">{topLink.text} </span>
-              <Link to={topLink.to} className="font-semibold text-primary hover:underline">
+              <Link to={topLink.to} className="font-semibold text-primary">
                 {topLink.label}
               </Link>
             </p>

@@ -452,7 +452,7 @@ const Plans = () => (
         Todos incluem respiração, sons, diário, hábitos e chat com o psicólogo.{' '}
         <span className="whitespace-nowrap">
           Ou fique no{' '}
-          <Link to="/patient-signup" className="font-semibold text-primary hover:underline">
+          <Link to="/patient-signup" className="font-semibold text-primary">
             plano grátis ({FREE_PLAN.price})
           </Link>
           .
@@ -576,8 +576,8 @@ const CrisisNotice = () => (
       <Phone className="h-4 w-4 text-primary" aria-hidden="true" />
       <span>
         <strong className="font-semibold text-foreground">Em risco imediato?</strong> Ligue para o{' '}
-        <a href="tel:188" className="font-semibold text-primary hover:underline">CVV 188</a> (24 horas, gratuito) ou o{' '}
-        <a href="tel:192" className="font-semibold text-primary hover:underline">SAMU 192</a>.
+        <a href="tel:188" className="font-semibold text-primary">CVV 188</a> (24 horas, gratuito) ou o{' '}
+        <a href="tel:192" className="font-semibold text-primary">SAMU 192</a>.
       </span>
     </p>
   </aside>

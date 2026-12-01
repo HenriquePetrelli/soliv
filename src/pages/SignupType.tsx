@@ -83,7 +83,7 @@ const SignupType = () => (
     </ul>
     <p className="mt-8 text-center text-sm text-muted-foreground">
       Já tem conta?{" "}
-      <Link to={LOGIN_PATH} className="font-semibold text-primary hover:underline">
+      <Link to={LOGIN_PATH} className="font-semibold text-primary">
         Entrar
       </Link>
     </p>

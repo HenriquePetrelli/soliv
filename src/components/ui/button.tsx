@@ -14,7 +14,7 @@ const buttonVariants = cva(
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/85 active:bg-destructive/75 active:scale-[0.98]",
         outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground shadow-sm hover:shadow-md active:scale-[0.98]",
         ghost: "hover:bg-accent hover:text-accent-foreground active:scale-[0.98]",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4",
         
         /* Design System - Feature Variants */
         breathing: "bg-breathing-primary text-primary-foreground shadow-md hover:bg-breathing-primary/85 hover:shadow-lg active:bg-breathing-primary/75 active:scale-[0.98] hover:shadow-breathing-primary/30",
