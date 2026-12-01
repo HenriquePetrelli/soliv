@@ -13,7 +13,7 @@ const longDate = (date: Date) => {
 const HomeGreeting = ({ firstName }: { firstName: string | null }) => {
   const now = new Date();
   return (
-    <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <header className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         <p className="text-sm font-medium text-muted-foreground">{longDate(now)}</p>
         <h1 className="mt-0.5 truncate text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

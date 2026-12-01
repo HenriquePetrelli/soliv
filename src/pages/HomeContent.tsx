@@ -24,9 +24,9 @@ const GoalSelectionModal = lazy(() => import("@/components/goals/GoalSelectionMo
 /*
  * Tela inicial do paciente.
  *
- * Celular: cumprimento e o que o plano oferece, o humor do dia (as opções já
- * à vista), os hábitos de hoje e os atalhos dos recursos numa grade compacta.
- * Computador: o mesmo em duas colunas, com os recursos numa lista à direita.
+ * De cima para baixo: cumprimento e o que o plano oferece, o humor do dia
+ * (as opções já à vista), os hábitos de hoje e os atalhos dos recursos (grade
+ * compacta no celular, cartões com descrição a partir do tablet).
  */
 const HomeContent = () => {
   const navigate = useNavigate();
@@ -188,14 +188,10 @@ const HomeContent = () => {
         </button>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
-        <div className="space-y-6">
-          {moodEnabled && <MoodCheckin currentValue={todayMoodValue} onMoodSelected={setTodayMoodValue} />}
-          {/* Meus hábitos: o dia de hoje num relance (só para quem já tem hábitos) */}
-          <HomeHabitsCard />
-        </div>
-        <HomeResources />
-      </div>
+      {moodEnabled && <MoodCheckin currentValue={todayMoodValue} onMoodSelected={setTodayMoodValue} />}
+      {/* Meus hábitos: o dia de hoje num relance (só para quem já tem hábitos) */}
+      <HomeHabitsCard />
+      <HomeResources />
 
       <Suspense fallback={null}>
         {/* Montadas a partir da primeira vez que vão abrir (e mantidas, para

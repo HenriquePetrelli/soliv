@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { CalendarCheck, Sparkles } from 'lucide-react';
-import LifeRing from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import { useOptionalSubscription } from '@/contexts/SubscriptionContext';
 import { homeAllowance } from '@/lib/homeAllowance';
 import { hasPaidPlan } from '@/lib/plans';
@@ -60,7 +60,7 @@ const HomeAllowanceLine = () => {
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="O que seu plano ainda oferece neste mês">
       <Chip testId="home-allowance" muted={sos === 0}>
-        <LifeRing className="h-4 w-4" />
+        <SosIcon className="h-4 w-4" />
         {sos > 0 ? '1 SOS disponível' : 'SOS do mês usado'}
       </Chip>
       {appointments !== null && (
