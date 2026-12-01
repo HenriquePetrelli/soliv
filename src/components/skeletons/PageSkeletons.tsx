@@ -100,30 +100,30 @@ export const FormCardSkeleton = ({ fields = 2, title = true }: { fields?: number
 
 /** Home: "Registre seu humor" + grade "Seus recursos". */
 export const HomeSkeleton = () => (
-  <div aria-busy="true" aria-label="Carregando" className="space-y-6">
-    {/* Cumprimento e selos do plano */}
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-40" />
-      <Skeleton className="h-8 w-52" />
-    </div>
-    {/* Humor do dia */}
-    <Card className="rounded-3xl border-border/60">
-      <CardContent className="space-y-4 p-4 sm:p-6">
-        <Skeleton className="h-5 w-48" />
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-[4.5rem] rounded-2xl sm:h-24" />
+  <div aria-busy="true" aria-label="Carregando">
+    <div className="space-y-6">
+      <Card className="border-border/60">
+        <CardContent className="p-4 flex items-center justify-between gap-3">
+          <div className="space-y-2 flex-1">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-3 w-56" />
+          </div>
+          <Skeleton className="h-4 w-4 rounded" />
+        </CardContent>
+      </Card>
+      <div className="space-y-3">
+        <Skeleton className="h-5 w-32" />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i} className="border-border/60">
+              <CardContent className="p-4 flex flex-col items-center gap-3">
+                <Skeleton className="h-12 w-12 rounded-xl" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-full" />
+              </CardContent>
+            </Card>
           ))}
         </div>
-      </CardContent>
-    </Card>
-    {/* Recursos */}
-    <div className="space-y-3">
-      <Skeleton className="h-5 w-32" />
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-2xl md:h-40 md:rounded-3xl" />
-        ))}
       </div>
     </div>
   </div>

@@ -32,7 +32,7 @@ const ActiveCallBanner = () => {
   return (
     <div
       role="status"
-      className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+      className="mt-4 mb-4 rounded-xl border border-destructive/30 bg-destructive/10 p-4 flex flex-col sm:flex-row sm:items-center gap-3"
     >
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/15">

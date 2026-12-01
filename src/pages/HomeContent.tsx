@@ -1,5 +1,16 @@
-import { ArrowUpRight, LayoutDashboard } from "lucide-react";
+import {
+  Users2,
+  Activity,
+  Headphones,
+  BookOpen,
+  ShieldCheck,
+  Sprout,
+  ArrowUpRight,
+  LayoutDashboard,
+  type LucideIcon,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import MoodCheckIn from "@/components/home/MoodCheckIn";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useLegalGateStatus } from "@/lib/legalGateStatus";
 import { useIdentityVerification } from "@/contexts/IdentityVerificationContext";
@@ -9,9 +20,7 @@ import { forgetPatientHomeRow, getPatientHomeRow } from '@/lib/patientHomeRow';
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from 'sonner';
 import ActiveCallBanner from "@/components/sos/ActiveCallBanner";
-import HomeGreeting from "@/components/home/HomeGreeting";
-import MoodCheckin from "@/components/home/MoodCheckin";
-import HomeResources from "@/components/home/HomeResources";
+import HomeAllowanceLine from "@/components/home/HomeAllowanceLine";
 import { HomeSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useCompanyBenefit } from "@/hooks/useCompanyBenefit";
 
@@ -21,13 +30,21 @@ import { useCompanyBenefit } from "@/hooks/useCompanyBenefit";
 const WeeklyGoalModal = lazy(() => import("@/components/goals/WeeklyGoalModal").then((m) => ({ default: m.WeeklyGoalModal })));
 const GoalSelectionModal = lazy(() => import("@/components/goals/GoalSelectionModal").then((m) => ({ default: m.GoalSelectionModal })));
 
+
+
 /*
- * Tela inicial do paciente.
- *
- * De cima para baixo: cumprimento e o que o plano oferece, o humor do dia
- * (as opções já à vista), os hábitos de hoje e os atalhos dos recursos (grade
- * compacta no celular, cartões com descrição a partir do tablet).
+ * Atalhos de "Seus recursos". As cores de cada um (fundo, borda, quadrado do
+ * ícone, ícone e título) são variáveis do tema em index.css (--res-*).
  */
+const RESOURCES: { icon: LucideIcon; title: string; subtitle: string; to: string; tone: string }[] = [
+  { icon: Activity, title: "Respiração Guiada", subtitle: "Exercícios de relaxamento", to: "/breathing", tone: "breath" },
+  { icon: Headphones, title: "Sons Terapêuticos", subtitle: "Áudios calmantes", to: "/sounds", tone: "sounds" },
+  { icon: BookOpen, title: "Meu Diário", subtitle: "Registros pessoais", to: "/journal", tone: "journal" },
+  { icon: ShieldCheck, title: "Plano de Segurança", subtitle: "O que ajuda nas crises e quem chamar", to: "/safety-plan", tone: "safety" },
+  { icon: Users2, title: "Grupos de Apoio", subtitle: "Suporte da comunidade", to: "/support-groups", tone: "groups" },
+  { icon: Sprout, title: "Melhorar hábitos", subtitle: "Água, sono, remédio, menos tela e mais", to: "/habitos", tone: "habits" },
+];
+
 const HomeContent = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -57,7 +74,7 @@ const HomeContent = () => {
       await checkTodayMood();
       setIsLoading(false);
     };
-
+    
     loadHomeData();
 
     // Listen for mood toggle changes
@@ -156,7 +173,9 @@ const HomeContent = () => {
     toast.success('Metas da semana escolhidas!');
   };
 
-  const firstName: string | null = userProfile?.user_metadata?.full_name?.trim().split(/\s+/)[0] || null;
+  const handleMoodSelected = (value: number) => {
+    setTodayMoodValue(value);
+  };
 
   // Gestor do RH: atalho para o Portal da empresa no topo da Home.
   const { managedOrganizationIds } = useCompanyBenefit();
@@ -166,53 +185,105 @@ const HomeContent = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <HomeGreeting firstName={firstName} />
-
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 lg:gap-6">
+      <HomeAllowanceLine />
       <ActiveCallBanner />
 
       {managedOrganizationIds.length > 0 && (
         <button
           type="button"
           onClick={() => navigate('/empresa')}
-          className="group flex w-full items-center gap-4 rounded-2xl border border-primary/20 bg-accent/60 p-4 text-left shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
+          className="group flex w-full items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-left shadow-sm transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] lg:p-5"
         >
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <LayoutDashboard className="h-5 w-5" aria-hidden="true" />
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+            <LayoutDashboard className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-foreground sm:text-base">Portal da empresa</span>
-            <span className="block text-xs text-muted-foreground sm:text-sm">Vagas, código de convite e uso geral</span>
+            <span className="block text-sm font-semibold text-primary lg:text-base">Portal da empresa</span>
+            <span className="mt-0.5 block text-xs text-foreground/70 lg:text-sm">Vagas, código de convite e uso geral</span>
           </span>
-          <ArrowUpRight className="h-4 w-4 shrink-0 text-primary opacity-70 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+          <ArrowUpRight className="h-4 w-4 shrink-0 text-primary opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true" />
         </button>
       )}
 
-      {moodEnabled && <MoodCheckin currentValue={todayMoodValue} onMoodSelected={setTodayMoodValue} />}
-      {/* Meus hábitos: o dia de hoje num relance (só para quem já tem hábitos) */}
-      <HomeHabitsCard />
-      <HomeResources />
+      {/* Computador: à esquerda o humor e os recursos; à direita, "Meus hábitos"
+          ocupando a coluna inteira, com todos os hábitos. Celular e tablet: um
+          embaixo do outro (humor, hábitos fechado, recursos).
+          Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-6 lg:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
+        {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
 
-      <Suspense fallback={null}>
-        {/* Montadas a partir da primeira vez que vão abrir (e mantidas, para
-            a animação de fechar). */}
-        {weeklyGoalModalMounted && (
-          <WeeklyGoalModal
-            open={showWeeklyGoalModal && legalGateStatus === "clear" && !identityPromptOpen}
-            onOpenChange={handleCloseWeeklyGoalModal}
-            onAddGoals={handleAddGoals}
-            onDontShowAgain={handleDontShowAgain}
-          />
-        )}
+        <div data-slot="habitos" className="min-w-0 empty:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <HomeHabitsCard panelOnDesktop />
+        </div>
 
-        {goalSelectionMounted && (
-          <GoalSelectionModal
-            open={showGoalSelection}
-            onOpenChange={setShowGoalSelection}
-            onGoalsAdded={handleGoalsAdded}
-          />
-        )}
-      </Suspense>
+        <section aria-labelledby="recursos-titulo" className="min-w-0 self-start">
+          <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:text-lg">
+            Seus recursos
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 lg:gap-4">
+            {RESOURCES.map(({ icon: Icon, title, subtitle, to, tone }) => (
+              <li key={to}>
+                <button
+                  type="button"
+                  onClick={() => navigate(to)}
+                  className={`group flex h-full w-full rounded-2xl border text-left shadow-xs transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+                    min-h-[104px] flex-col items-start gap-2 p-3.5
+                    md:min-h-0 md:flex-row md:items-center md:gap-4 md:p-4 lg:p-5`}
+                  style={{
+                    backgroundColor: `hsl(var(--res-${tone}-bg))`,
+                    borderColor: `hsl(var(--res-${tone}-border))`,
+                  }}
+                >
+                  <span
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl md:h-11 md:w-11 lg:h-12 lg:w-12"
+                    style={{ backgroundColor: `hsl(var(--res-${tone}-tile))`, color: `hsl(var(--res-${tone}-icon))` }}
+                  >
+                    <Icon className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.25} aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className="block text-sm font-semibold leading-tight lg:text-base"
+                      style={{ color: `hsl(var(--res-${tone}-fg))` }}
+                    >
+                      {title}
+                    </span>
+                    <span className="mt-0.5 text-xs leading-snug text-foreground/70 line-clamp-2 lg:mt-1 lg:text-sm">
+                      {subtitle}
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    className="hidden h-4 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 md:block"
+                    style={{ color: `hsl(var(--res-${tone}-fg))` }}
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+        <Suspense fallback={null}>
+          {/* Montadas a partir da primeira vez que vão abrir (e mantidas, para
+              a animação de fechar). */}
+          {weeklyGoalModalMounted && (
+            <WeeklyGoalModal
+              open={showWeeklyGoalModal && legalGateStatus === "clear" && !identityPromptOpen}
+              onOpenChange={handleCloseWeeklyGoalModal}
+              onAddGoals={handleAddGoals}
+              onDontShowAgain={handleDontShowAgain}
+            />
+          )}
+
+          {goalSelectionMounted && (
+            <GoalSelectionModal
+              open={showGoalSelection}
+              onOpenChange={setShowGoalSelection}
+              onGoalsAdded={handleGoalsAdded}
+            />
+          )}
+        </Suspense>
     </div>
   );
 };

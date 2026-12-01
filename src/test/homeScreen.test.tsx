@@ -10,12 +10,12 @@ vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
 let subscription: Record<string, unknown> | null = null;
 vi.mock('@/contexts/SubscriptionContext', () => ({ useOptionalSubscription: () => subscription }));
 
-import MoodCheckin from '@/components/home/MoodCheckin';
+import MoodCheckIn from '@/components/home/MoodCheckIn';
 import HomeAllowanceLine from '@/components/home/HomeAllowanceLine';
 
 const Mood = ({ initial = null }: { initial?: number | null }) => {
   const [value, setValue] = useState<number | null>(initial);
-  return <MoodCheckin currentValue={value} onMoodSelected={setValue} />;
+  return <MoodCheckIn currentValue={value} onMoodSelected={setValue} />;
 };
 
 const renderIn = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -23,36 +23,49 @@ const renderIn = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRoute
 describe('Humor do dia na Home', () => {
   beforeEach(() => logMood.mockClear());
 
-  it('mostra as cinco opções sem precisar abrir nada', () => {
+  it('sem registro hoje: as cinco opções à vista, sem abrir nada', () => {
     renderIn(<Mood />);
-    expect(screen.getByRole('heading', { name: 'Como você está agora?' })).toBeInTheDocument();
-    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getByRole('heading', { name: 'Como você está hoje?' })).toBeInTheDocument();
+    for (const label of ['Muito Bem', 'Bem', 'Neutro', 'Mal', 'Muito Mal']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+    }
   });
 
-  it('num dia pesado, sugere respirar ou escrever e lembra o SOS e o CVV', async () => {
+  it('tem "Ocultar" no canto; ao alterar, dá lugar a "Cancelar"', () => {
+    renderIn(<Mood initial={4} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ocultar' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText(/Hoje:/)).toBeInTheDocument();
+  });
+
+  it('sem registro, mostra o botão "Ocultar"', () => {
     renderIn(<Mood />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Mal' }));
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'Mal' })).toHaveAttribute('aria-checked', 'true'));
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
+  });
+
+  it('um toque registra e vira a linha "Hoje: …", sem caixa de recomendação', async () => {
+    renderIn(<Mood />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mal' }));
+    await waitFor(() => expect(screen.getByText('Mal')).toBeInTheDocument());
     expect(logMood).toHaveBeenCalledWith(2);
-    expect(screen.getByRole('link', { name: /Respirar 1 minuto/ })).toHaveAttribute('href', '/breathing');
-    expect(screen.getByRole('link', { name: /Escrever o que sente/ })).toHaveAttribute('href', '/journal');
-    expect(screen.getByRole('link', { name: '188' })).toHaveAttribute('href', 'tel:188');
+    expect(screen.getByText(/Hoje:/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText(/registrado/i)).not.toBeInTheDocument();
   });
 
-  it('num dia bom, sugere guardar o que foi bom, sem o aviso de crise', () => {
-    renderIn(<Mood initial={5} />);
-    expect(screen.getByRole('heading', { name: 'Seu humor de hoje' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Anotar no diário/ })).toHaveAttribute('href', '/journal');
-    expect(screen.queryByRole('link', { name: '188' })).not.toBeInTheDocument();
-  });
-
-  it('tocar de novo na mesma opção não grava outra vez; outra opção troca', async () => {
+  it('"Alterar" reabre as opções; a mesma opção não grava de novo, outra troca', async () => {
     renderIn(<Mood initial={3} />);
-    fireEvent.click(screen.getByRole('radio', { name: 'Neutro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+    expect(screen.getByRole('button', { name: 'Neutro' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Neutro' }));
     expect(logMood).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('radio', { name: 'Bem' }));
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'Bem' })).toHaveAttribute('aria-checked', 'true'));
-    expect(logMood).toHaveBeenCalledWith(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bem' }));
+    await waitFor(() => expect(logMood).toHaveBeenCalledWith(4));
+    expect(await screen.findByText('Bem')).toBeInTheDocument();
   });
 });
 
@@ -76,11 +89,11 @@ describe('Selos do plano na Home', () => {
   });
 
   it('cota usada e avulsos comprados', () => {
-    subscription = paid({ planCanUseSos: false, planCanScheduleAppointment: false, extraCredits: { sos: 0, appointment: 2 } });
+    subscription = paid({ planCanUseSos: false, planCanScheduleAppointment: false, extraCredits: { sos: 0, appointment: 3 } });
     renderIn(<HomeAllowanceLine />);
     expect(screen.getByText('SOS do mês usado')).toBeInTheDocument();
     expect(screen.getByText('Consulta do mês usada')).toBeInTheDocument();
-    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('+ 2 consultas avulsas');
+    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('+ 3 consultas avulsas');
   });
 
   it('plano Essencial (sem consulta agendada) não mostra o selo de consulta', () => {
@@ -90,9 +103,9 @@ describe('Selos do plano na Home', () => {
     expect(screen.queryByText(/consulta/)).not.toBeInTheDocument();
   });
 
-  it('plano grátis: convite discreto para os planos', () => {
+  it('plano grátis: selo discreto para conhecer os planos', () => {
     subscription = paid({ subscribed: false, subscriptionTier: null });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByRole('link', { name: /Plano grátis/ })).toHaveAttribute('href', '/subscription-plans');
+    expect(screen.getByRole('link', { name: /Conhecer os planos/ })).toHaveAttribute('href', '/subscription-plans');
   });
 });

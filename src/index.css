@@ -1041,3 +1041,76 @@ body {
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(1.25); opacity: 0; }
 }
+
+/* Cartões de "Seus recursos" na tela inicial (src/pages/HomeContent.tsx),
+   em claro e escuro: fundo e borda do cartão, quadrado do ícone (tile), cor
+   do ícone e do título. Tons suaves, uma cor por recurso, ligada ao que ele
+   é: respiração azul-céu (o ar), sons violeta (música, noite), diário
+   dourado-mel (papel, caderno), plano de segurança rosa (cuidado), grupos
+   anil (confiança, comunidade), hábitos verde (crescer). Sem laranja: é a
+   cor exclusiva do SOS. Contraste: título sobre o fundo 6,2:1 ou mais;
+   ícone sobre o quadrado 3,8:1 ou mais, nos dois temas. */
+:root {
+  --res-breath-bg: 205 70% 97.5%;
+  --res-breath-border: 205 55% 88%;
+  --res-breath-tile: 205 75% 91%;
+  --res-breath-icon: 205 75% 38%;
+  --res-breath-fg: 205 70% 29%;
+  --res-sounds-bg: 270 60% 98%;
+  --res-sounds-border: 270 45% 90%;
+  --res-sounds-tile: 270 65% 93%;
+  --res-sounds-icon: 270 50% 48%;
+  --res-sounds-fg: 270 45% 38%;
+  --res-journal-bg: 45 85% 96.5%;
+  --res-journal-border: 44 70% 84%;
+  --res-journal-tile: 45 90% 87%;
+  --res-journal-icon: 40 90% 33%;
+  --res-journal-fg: 36 85% 28%;
+  --res-safety-bg: 345 70% 98%;
+  --res-safety-border: 345 55% 89%;
+  --res-safety-tile: 345 75% 93%;
+  --res-safety-icon: 345 60% 46%;
+  --res-safety-fg: 345 60% 36%;
+  --res-groups-bg: 230 70% 98%;
+  --res-groups-border: 230 50% 89%;
+  --res-groups-tile: 230 70% 93%;
+  --res-groups-icon: 232 55% 50%;
+  --res-groups-fg: 232 50% 38%;
+  --res-habits-bg: 135 45% 96.5%;
+  --res-habits-border: 135 35% 84%;
+  --res-habits-tile: 135 45% 89%;
+  --res-habits-icon: 140 50% 30%;
+  --res-habits-fg: 140 55% 24%;
+}
+.dark {
+  --res-breath-bg: 205 22% 18%;
+  --res-breath-border: 205 20% 27%;
+  --res-breath-tile: 205 30% 27%;
+  --res-breath-icon: 200 75% 70%;
+  --res-breath-fg: 200 75% 80%;
+  --res-sounds-bg: 270 18% 20%;
+  --res-sounds-border: 270 18% 29%;
+  --res-sounds-tile: 270 25% 30%;
+  --res-sounds-icon: 270 70% 76%;
+  --res-sounds-fg: 270 70% 83%;
+  --res-journal-bg: 40 22% 18%;
+  --res-journal-border: 40 22% 27%;
+  --res-journal-tile: 40 30% 27%;
+  --res-journal-icon: 45 85% 65%;
+  --res-journal-fg: 45 85% 75%;
+  --res-safety-bg: 345 20% 19%;
+  --res-safety-border: 345 20% 28%;
+  --res-safety-tile: 345 28% 29%;
+  --res-safety-icon: 345 70% 74%;
+  --res-safety-fg: 345 70% 83%;
+  --res-groups-bg: 232 20% 20%;
+  --res-groups-border: 232 20% 29%;
+  --res-groups-tile: 232 28% 30%;
+  --res-groups-icon: 228 75% 76%;
+  --res-groups-fg: 228 80% 84%;
+  --res-habits-bg: 140 18% 17%;
+  --res-habits-border: 140 18% 26%;
+  --res-habits-tile: 140 25% 26%;
+  --res-habits-icon: 135 50% 62%;
+  --res-habits-fg: 135 50% 75%;
+}
