@@ -17,7 +17,7 @@ import {
   Pill,
   Check,
 } from 'lucide-react';
-import LifeRing from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import { cn } from '@/lib/utils';
 
 /*
@@ -71,7 +71,7 @@ const BottomBar = ({ active = 'home' }: { active?: 'home' | 'progress' }) => {
             strokeWidth={2}
           />
         ) : (
-          <LifeRing key={key} className="h-8 w-8 -mt-1" />
+          <SosIcon key={key} className="h-8 w-8 -mt-1" />
         ),
       )}
     </div>
@@ -189,7 +189,7 @@ export const SosScreen = () => (
         <span className="absolute inset-0 rounded-full border-2 border-primary/15 landing-ripple" />
         <span className="absolute inset-0 rounded-full border-2 border-primary/15 landing-ripple [animation-delay:1.2s]" />
         <span className="grid h-24 w-24 place-items-center rounded-full bg-card shadow-lg">
-          <LifeRing className="h-14 w-14" />
+          <SosIcon className="h-14 w-14" />
         </span>
       </div>
       <p className="mt-6 text-lg font-semibold text-foreground">Buscando um profissional para você agora.</p>

@@ -18,7 +18,7 @@ import {
   sosStatusTone,
   waitSeconds,
 } from '@/lib/sosHistory';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 
 interface SosHistoryPanelProps {
   /** When set, only this patient's requests are listed. */
@@ -86,7 +86,7 @@ export const SosHistoryPanel: React.FC<SosHistoryPanelProps> = ({
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <LifeRingIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+            <SosIcon className="h-4 w-4 text-primary" aria-hidden="true" />
             {title}
           </CardTitle>
         </CardHeader>
@@ -95,7 +95,7 @@ export const SosHistoryPanel: React.FC<SosHistoryPanelProps> = ({
             <SkeletonList count={4} />
           ) : rows.length === 0 ? (
             <EmptyState
-              icon={LifeRingIcon}
+              icon={SosIcon}
               title="Nenhuma solicitação registrada"
               description="As solicitações de atendimento emergencial aparecerão aqui."
             />

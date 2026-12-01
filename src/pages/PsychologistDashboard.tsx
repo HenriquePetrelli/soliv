@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, ChevronRight, Clock, Inbox, Video } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import PageTitle from '@/components/PageTitle';
 import { supabase } from '@/integrations/supabase/client';
 import { getSessionUser } from '@/lib/currentUser';
@@ -177,7 +177,7 @@ const PsychologistDashboard = () => {
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${isOnline ? 'bg-emerald-500/10' : 'bg-muted'}`}
             aria-hidden="true"
           >
-            <LifeRingIcon className="h-8 w-8" />
+            <SosIcon className="h-8 w-8" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-foreground">{isOnline ? 'Você está online para o SOS' : 'Você está offline para o SOS'}</p>

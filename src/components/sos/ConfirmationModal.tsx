@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useEffect, useState } from "react";
 import { MessageSquareText, Phone, ShieldCheck, Video } from "lucide-react";
-import LifeRingIcon from "@/components/icons/LifeRingIcon";
+import SosIcon from "@/components/icons/SosIcon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SOS_TRIAGE_OPTIONS, hasDangerRisk, hasSelfHarmRisk, saveSosTriage, type SosTriageKey } from "@/lib/sosTriage";
@@ -70,7 +70,7 @@ const ConfirmationModal = ({ open, onOpenChange, onConfirm }: ConfirmationModalP
               className="mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-sos-secondary/10 text-sos-secondary ring-8 ring-sos-secondary/5"
               aria-hidden="true"
             >
-              <LifeRingIcon className="h-7 w-7" />
+              <SosIcon className="h-7 w-7" />
             </div>
             <AlertDialogTitle className="text-2xl font-semibold text-foreground">
               Precisa de ajuda agora?

@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import Wordmark from '@/components/Wordmark';
-import LifeRing from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import Reveal from '@/components/landing/Reveal';
 import BreathingTry from '@/components/landing/BreathingTry';
 import { PhoneFrame, SosChatScreen, SosScreen } from '@/components/landing/Illustrations';
@@ -217,7 +217,7 @@ const Hero = () => (
               className="h-[3.25rem] w-full rounded-full px-6 text-base text-primary hover:text-primary sm:w-auto"
             >
               <a href="#sos">
-                <LifeRing className="mr-1 h-5 w-5" />
+                <SosIcon className="mr-1 h-5 w-5" />
                 Como funciona o SOS
               </a>
             </Button>
@@ -257,7 +257,7 @@ const Hero = () => (
 /* ------------------------------------------------------------------ */
 
 const SOS_STEPS = [
-  { Icon: LifeRing, title: 'Toque no SOS', text: 'Um toque já chama ajuda. Não precisa explicar nada antes.' },
+  { Icon: SosIcon, title: 'Toque no SOS', text: 'Um toque já chama ajuda. Não precisa explicar nada antes.' },
   { Icon: MessageCircle, title: 'Escolha como falar', text: 'Por vídeo, ou por mensagem se não dá para falar agora.' },
   { Icon: BadgeCheck, title: 'Um psicólogo atende', text: 'Com CRP verificado, em poucos minutos, por até 25 minutos.' },
 ];
@@ -271,7 +271,7 @@ const SosSection = () => (
           <div>
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full bg-card px-3 py-1 text-sm font-semibold text-primary shadow-sm">
-                <LifeRing className="h-5 w-5" /> SOS emocional
+                <SosIcon className="h-5 w-5" /> SOS emocional
               </span>
               <h2 className="mt-5 text-[2.1rem] font-semibold leading-tight tracking-tight text-foreground text-balance sm:text-5xl">
                 Na hora mais difícil, alguém atende você
