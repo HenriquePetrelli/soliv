@@ -1046,7 +1046,7 @@ body {
    fundo, borda, texto e ícone de cada ferramenta, em claro e escuro. Uma cor
    por recurso, ligada ao que ele é: respiração azul-céu (o ar), sons violeta
    (música, noite), diário âmbar (papel), plano de segurança rosa (cuidado),
-   grupos verde-água (comunidade), hábitos verde (crescer). Sem laranja: é a
+   grupos anil (confiança, comunidade), hábitos verde (crescer). Sem laranja: é a
    cor exclusiva do SOS. Texto sobre o fundo passa o AA (6,4:1 ou mais nos
    dois temas); ícone branco sobre a cor, 3:1 ou mais. */
 :root {
@@ -1066,10 +1066,10 @@ body {
   --res-safety-border: 345 70% 88%;
   --res-safety-fg: 345 70% 38%;
   --res-safety-icon: 345 70% 52%;
-  --res-groups-bg: 172 60% 95%;
-  --res-groups-border: 172 45% 80%;
-  --res-groups-fg: 175 80% 22%;
-  --res-groups-icon: 174 70% 34%;
+  --res-groups-bg: 230 85% 97%;
+  --res-groups-border: 230 60% 88%;
+  --res-groups-fg: 232 55% 38%;
+  --res-groups-icon: 232 62% 55%;
   --res-habits-bg: 135 55% 95%;
   --res-habits-border: 135 40% 80%;
   --res-habits-fg: 140 62% 24%;
@@ -1088,9 +1088,9 @@ body {
   --res-safety-bg: 345 25% 20%;
   --res-safety-border: 345 25% 30%;
   --res-safety-fg: 345 75% 82%;
-  --res-groups-bg: 174 25% 17%;
-  --res-groups-border: 174 25% 27%;
-  --res-groups-fg: 170 55% 72%;
+  --res-groups-bg: 232 22% 21%;
+  --res-groups-border: 232 22% 31%;
+  --res-groups-fg: 228 85% 83%;
   --res-habits-bg: 140 22% 17%;
   --res-habits-border: 140 22% 27%;
   --res-habits-fg: 135 50% 72%;
