@@ -96,7 +96,7 @@
     --sos-primary: 0 84% 48%;         /* Fase 5: escurecido, branco em cima passa AA (era 3,78:1, agora 4,87:1) */
     --sos-secondary: 25 95% 53%;      /* laranja luminoso exclusivo do SOS */
     --sos-secondary-hover: 21 90% 48%;
-    --sos-secondary-active: 17 88% 40%; /* traço fino do LifeRingIcon */
+    --sos-secondary-active: 17 88% 40%; /* traço fino do SosIcon */
     --sos-secondary-foreground: 222 47% 11%;
     --sos-soft: 20 100% 95%;          /* fundo laranja suave, também exclusivo do SOS */
     --calm: 258 30% 96%;              /* fundo do modo crise, Fase 6c */

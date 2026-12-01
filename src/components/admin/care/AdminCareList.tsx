@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
 import { SkeletonList } from '@/components/skeletons/Skeletons';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import { formatDateTime, formatDuration } from '@/lib/sosHistory';
 import {
   CARE_TONE_CLASS,
@@ -74,7 +74,7 @@ const AdminCareList = ({ kind, title, psychologistId, patientId, onSelect, onRow
   }, [load]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const Icon = kind === 'appointment' ? CalendarClock : LifeRingIcon;
+  const Icon = kind === 'appointment' ? CalendarClock : SosIcon;
 
   return (
     <Card>

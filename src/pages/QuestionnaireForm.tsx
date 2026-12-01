@@ -22,7 +22,7 @@ import {
   type Instrument,
   type Screening,
 } from '@/lib/screenings';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 
 const newId = () =>
   typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -153,7 +153,7 @@ const QuestionnaireForm = () => {
                   </p>
                   <HomeCrisisAccess />
                   <Button className="w-full min-h-11 gap-2" variant="destructive" onClick={() => navigate('/sos')}>
-                    <LifeRingIcon className="h-4 w-4" aria-hidden="true" />
+                    <SosIcon className="h-4 w-4" aria-hidden="true" />
                     Abrir o SOS
                   </Button>
                 </section>
@@ -235,7 +235,7 @@ const QuestionnaireForm = () => {
                         </p>
                         <HomeCrisisAccess />
                         <Button className="w-full min-h-11 gap-2" variant="destructive" onClick={() => navigate('/sos')}>
-                          <LifeRingIcon className="h-4 w-4" aria-hidden="true" />
+                          <SosIcon className="h-4 w-4" aria-hidden="true" />
                           Abrir o SOS
                         </Button>
                       </div>

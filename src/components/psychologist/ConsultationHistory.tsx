@@ -33,7 +33,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getSessionUser } from '@/lib/currentUser';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import { loadPrivateNote, savePrivateNote, PRIVATE_NOTE_MAX } from '@/lib/privateNotes';
 import PostCrisisPlanSummary from '@/components/psychologist/PostCrisisPlanSummary';
 import { useToast } from '@/hooks/use-toast';
@@ -232,7 +232,7 @@ const ConsultationHistory = () => {
   const getTypeBadge = (kind: ConsultationKind) =>
     kind === 'emergency' ? (
       <Badge variant="outline" className="gap-1 rounded-full border-destructive/30 bg-destructive/10 text-destructive">
-        <LifeRingIcon className="h-3 w-3" />
+        <SosIcon className="h-3 w-3" />
         Emergencial
       </Badge>
     ) : (

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import { usePsychologistEmergency } from '@/hooks/usePsychologistEmergency';
 import { PSYCHOLOGIST_HOME } from './psychologistNav';
 
@@ -22,7 +22,7 @@ const EmergencyAlertBanner = () => {
       className="flex w-full items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-left transition-colors hover:bg-destructive/15"
       role="alert"
     >
-      <LifeRingIcon className="h-8 w-8 shrink-0" />
+      <SosIcon className="h-8 w-8 shrink-0" />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-foreground">
           {pending === 1 ? '1 pedido de SOS esperando' : `${pending} pedidos de SOS esperando`}

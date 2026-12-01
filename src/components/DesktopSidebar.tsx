@@ -8,7 +8,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 import logoImg from '@/assets/soliv-logo.webp';
 import { useAuth } from '@/contexts/AuthContext';
 import { preloadRoute } from '@/lib/routePreload';
@@ -79,7 +79,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
           onClick={() => (onSOSClick ? onSOSClick() : navigate('/sos'))}
         >
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card shadow-sm">
-            <LifeRingIcon className="h-8 w-8" />
+            <SosIcon className="h-8 w-8" />
           </span>
           <span className="text-base font-semibold leading-tight">Ajuda Emergencial</span>
         </Button>

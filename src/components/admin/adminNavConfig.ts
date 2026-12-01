@@ -12,7 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import LifeRingIcon from '@/components/icons/LifeRingIcon';
+import SosIcon from '@/components/icons/SosIcon';
 
 export type AdminSection =
   | 'overview'
@@ -63,7 +63,7 @@ export const ADMIN_NAV_GROUPS: { title: string; items: AdminNavItem[] }[] = [
         value: 'psychologist_sos',
         label: 'SOS',
         pageTitle: 'SOS por psicólogo',
-        icon: LifeRingIcon,
+        icon: SosIcon,
         parent: 'psychologists',
         description: 'Escolha um psicólogo para ver todos os SOS que ele atendeu',
       },
@@ -80,7 +80,7 @@ export const ADMIN_NAV_GROUPS: { title: string; items: AdminNavItem[] }[] = [
         value: 'patient_sos',
         label: 'SOS',
         pageTitle: 'SOS por paciente',
-        icon: LifeRingIcon,
+        icon: SosIcon,
         parent: 'patients',
         description: 'Escolha um paciente para ver todos os SOS que ele pediu',
       },
@@ -96,7 +96,7 @@ export const ADMIN_NAV_GROUPS: { title: string; items: AdminNavItem[] }[] = [
         icon: CalendarClock,
         description: 'Todas as consultas: quem atendeu, duração, avaliações e transcrição',
       },
-      { value: 'sos', label: 'SOS', icon: LifeRingIcon, description: 'Pedidos de emergência, quem atendeu e como terminaram' },
+      { value: 'sos', label: 'SOS', icon: SosIcon, description: 'Pedidos de emergência, quem atendeu e como terminaram' },
       { value: 'chat', label: 'Chat', icon: MessageSquare, description: 'Volume de conversas, sem ler o conteúdo' },
     ],
   },

@@ -1,6 +1,6 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { Home, Calendar, BarChart3, MessageCircle } from "lucide-react";
-import LifeRingIcon from "@/components/icons/LifeRingIcon";
+import SosIcon from "@/components/icons/SosIcon";
 import { preloadRoute } from '@/lib/routePreload';
 
 interface BottomNavigationProps {
@@ -25,7 +25,7 @@ const BottomNavigation = ({ onSOSClick }: BottomNavigationProps) => {
       isActive: location.pathname === "/appointments",
     },
     {
-      icon: LifeRingIcon,
+      icon: SosIcon,
       label: "SOS",
       path: "/sos",
       isActive: location.pathname === "/sos",
