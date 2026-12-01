@@ -97,8 +97,6 @@
     --sos-secondary: 25 95% 53%;      /* laranja luminoso exclusivo do SOS */
     --sos-secondary-hover: 21 90% 48%;
     --sos-secondary-active: 17 88% 40%;
-    --sos-icon-fill: 44 92% 66%;      /* raio do SosIcon */
-    --sos-icon-stroke: 240 5% 14%;    /* contorno do raio */
     --sos-secondary-foreground: 222 47% 11%;
     --sos-soft: 20 100% 95%;          /* fundo laranja suave, também exclusivo do SOS */
     --calm: 258 30% 96%;              /* fundo do modo crise, Fase 6c */
@@ -216,8 +214,6 @@
     --sos-secondary: 27 96% 61%;
     --sos-secondary-hover: 25 95% 54%;
     --sos-secondary-active: 21 90% 46%;
-    --sos-icon-fill: 44 92% 66%;
-    --sos-icon-stroke: 40 33% 96%;    /* contorno claro para aparecer no fundo escuro */
     --sos-secondary-foreground: 260 44% 10%;
     --sos-soft: 20 45% 20%;
     --calm: 258 20% 16%;
@@ -729,11 +725,12 @@
   }
 
   .sos-button svg {
-    width: 46px;
-    height: 46px;
-    padding: 7px;
+    width: 48px;
+    height: 48px;
+    padding: 10px;
     border-radius: 50%;
     background: linear-gradient(135deg, hsl(var(--sos-secondary)), hsl(var(--sos-secondary-hover)));
+    --sos-icon-color: #fff;
     box-shadow:
       0 -4px 14px -5px hsl(var(--sos-secondary) / 0.55),
       0 6px 14px -6px hsl(var(--foreground) / 0.28);

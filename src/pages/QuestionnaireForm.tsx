@@ -153,7 +153,7 @@ const QuestionnaireForm = () => {
                   </p>
                   <HomeCrisisAccess />
                   <Button className="w-full min-h-11 gap-2" variant="destructive" onClick={() => navigate('/sos')}>
-                    <SosIcon className="h-4 w-4" aria-hidden="true" />
+                    <SosIcon className="h-4 w-4 [--sos-icon-color:currentColor]" aria-hidden="true" />
                     Abrir o SOS
                   </Button>
                 </section>
@@ -235,7 +235,7 @@ const QuestionnaireForm = () => {
                         </p>
                         <HomeCrisisAccess />
                         <Button className="w-full min-h-11 gap-2" variant="destructive" onClick={() => navigate('/sos')}>
-                          <SosIcon className="h-4 w-4" aria-hidden="true" />
+                          <SosIcon className="h-4 w-4 [--sos-icon-color:currentColor]" aria-hidden="true" />
                           Abrir o SOS
                         </Button>
                       </div>
