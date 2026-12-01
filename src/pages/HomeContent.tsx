@@ -185,7 +185,7 @@ const HomeContent = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-5 lg:gap-6">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 lg:gap-6">
       <HomeAllowanceLine />
       <ActiveCallBanner />
 
@@ -206,10 +206,20 @@ const HomeContent = () => {
         </button>
       )}
 
-      {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
-
-      {/* Meus hábitos: o dia de hoje num relance (só para quem já tem hábitos) */}
-      <HomeHabitsCard />
+      {/* Computador: humor à esquerda e "Meus hábitos" aberto na lateral direita.
+          Celular e tablet: um embaixo do outro, hábitos fechado.
+          Sem hábitos, o card some (div vazia escondida) e o humor ocupa a linha;
+          com o humor oculto, os hábitos ocupam a linha sozinhos. */}
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
+        {moodEnabled && (
+          <div className="min-w-0 lg:flex-1">
+            <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />
+          </div>
+        )}
+        <div className="min-w-0 empty:hidden lg:w-[360px] lg:shrink-0 lg:only:w-full lg:only:shrink">
+          <HomeHabitsCard openOnDesktop />
+        </div>
+      </div>
 
       <section aria-labelledby="recursos-titulo">
         <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:text-lg">

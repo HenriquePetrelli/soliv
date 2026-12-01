@@ -26,7 +26,17 @@ import {
 const MAX_ON_HOME = 4;
 
 /** Card "Meus hábitos" da Home: o dia de hoje num relance, com registro rápido. */
-const HomeHabitsCard = () => {
+/** Começa aberto só no computador (largura de 1024px ou mais), onde fica na lateral direita da Home. */
+const openOnWideScreen = () =>
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches;
+
+interface HomeHabitsCardProps {
+  /** Começa aberto no computador (lateral direita da Home). No celular continua fechado. */
+  openOnDesktop?: boolean;
+  className?: string;
+}
+
+const HomeHabitsCard = ({ openOnDesktop = false, className }: HomeHabitsCardProps = {}) => {
   const navigate = useNavigate();
   const { habits, eventsByHabit, loading, error, logIntake, deleteEvent } = useHabits();
   const log = useHabitLogger(logIntake, deleteEvent);
@@ -54,7 +64,7 @@ const HomeHabitsCard = () => {
           .join(' · ');
 
   return (
-    <ExpandableCard title="Meus hábitos" subtitle={summary}>
+    <ExpandableCard title="Meus hábitos" subtitle={summary} defaultOpen={openOnDesktop && openOnWideScreen()} className={className}>
       <ul className="space-y-2">
           {shown.map((habit) => {
             const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
