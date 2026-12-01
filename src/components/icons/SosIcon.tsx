@@ -2,12 +2,14 @@ import { forwardRef } from 'react';
 import type { LucideIcon, LucideProps } from 'lucide-react';
 
 /**
- * Raio do SOS (preenchimento amarelo + contorno arredondado, escuro no tema
- * claro e claro no tema escuro, via --sos-icon-*). É o ícone
- * do SOS em todo o app. Aceita as mesmas props de um ícone do lucide para
- * servir onde ele é esperado (menus, listas); as cores vêm dos tokens do tema, então
- * `color` é ignorado.
+ * Raio do SOS: glifo sólido de uma cor só, cantos levemente arredondados.
+ * A cor padrão é o laranja do SOS; quem precisa de outra (botão vermelho,
+ * botão da barra) define `--sos-icon-color` no próprio elemento ou num pai.
+ * Aceita as mesmas props de um ícone do lucide para servir onde ele é
+ * esperado (menus, listas); `color` é ignorado.
  */
+const SOS_ICON_COLOR = 'var(--sos-icon-color, hsl(var(--sos-secondary)))';
+
 const SosBolt = forwardRef<SVGSVGElement, LucideProps>(({ className, style, ...rest }, ref) => (
   <svg
     ref={ref}
@@ -20,9 +22,8 @@ const SosBolt = forwardRef<SVGSVGElement, LucideProps>(({ className, style, ...r
   >
     <path
       d="M13.6 2.5 5 14.2h6.2l-1.2 7.3 8.9-11.7h-6.2l0.9-7.3z"
-      fill="hsl(var(--sos-icon-fill))"
-      stroke="hsl(var(--sos-icon-stroke))"
-      strokeWidth="1.8"
+      style={{ fill: SOS_ICON_COLOR, stroke: SOS_ICON_COLOR }}
+      strokeWidth="1.5"
       strokeLinejoin="round"
       strokeLinecap="round"
     />
