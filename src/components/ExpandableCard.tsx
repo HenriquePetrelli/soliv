@@ -66,7 +66,7 @@ const ExpandableCard = ({
         </CollapsibleTrigger>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         <CollapsibleTrigger asChild>
-          <button type="button" aria-label={open ? 'Recolher' : 'Expandir'} className="shrink-0 p-1 text-muted-foreground hover:text-foreground">
+          <button type="button" aria-label={open ? 'Recolher' : 'Expandir'} className="-m-1.5 shrink-0 rounded-lg p-2.5 text-muted-foreground hover:text-foreground">
             <ChevronDown className={cn('h-5 w-5 transition-transform', open && 'rotate-180')} />
           </button>
         </CollapsibleTrigger>

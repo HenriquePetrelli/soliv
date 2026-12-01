@@ -1041,3 +1041,57 @@ body {
   0% { transform: scale(0.6); opacity: 0.9; }
   100% { transform: scale(1.25); opacity: 0; }
 }
+
+/* Cartões de "Seus recursos" na tela inicial (src/pages/HomeContent.tsx):
+   fundo, borda, texto e ícone de cada ferramenta, em claro e escuro. Uma cor
+   por recurso, ligada ao que ele é: respiração azul-céu (o ar), sons violeta
+   (música, noite), diário âmbar (papel), plano de segurança rosa (cuidado),
+   grupos verde-água (comunidade), hábitos verde (crescer). Sem laranja: é a
+   cor exclusiva do SOS. Texto sobre o fundo passa o AA (6,4:1 ou mais nos
+   dois temas); ícone branco sobre a cor, 3:1 ou mais. */
+:root {
+  --res-breath-bg: 205 90% 96%;
+  --res-breath-border: 205 70% 85%;
+  --res-breath-fg: 205 85% 28%;
+  --res-breath-icon: 205 80% 44%;
+  --res-sounds-bg: 270 80% 97%;
+  --res-sounds-border: 270 55% 88%;
+  --res-sounds-fg: 270 55% 40%;
+  --res-sounds-icon: 270 58% 56%;
+  --res-journal-bg: 45 100% 95%;
+  --res-journal-border: 42 85% 80%;
+  --res-journal-fg: 30 90% 28%;
+  --res-journal-icon: 38 92% 42%;
+  --res-safety-bg: 345 90% 97%;
+  --res-safety-border: 345 70% 88%;
+  --res-safety-fg: 345 70% 38%;
+  --res-safety-icon: 345 70% 52%;
+  --res-groups-bg: 172 60% 95%;
+  --res-groups-border: 172 45% 80%;
+  --res-groups-fg: 175 80% 22%;
+  --res-groups-icon: 174 70% 34%;
+  --res-habits-bg: 135 55% 95%;
+  --res-habits-border: 135 40% 80%;
+  --res-habits-fg: 140 62% 24%;
+  --res-habits-icon: 140 55% 37%;
+}
+.dark {
+  --res-breath-bg: 205 25% 19%;
+  --res-breath-border: 205 25% 29%;
+  --res-breath-fg: 200 80% 78%;
+  --res-sounds-bg: 270 22% 21%;
+  --res-sounds-border: 270 22% 31%;
+  --res-sounds-fg: 270 75% 82%;
+  --res-journal-bg: 38 28% 19%;
+  --res-journal-border: 38 28% 29%;
+  --res-journal-fg: 45 85% 72%;
+  --res-safety-bg: 345 25% 20%;
+  --res-safety-border: 345 25% 30%;
+  --res-safety-fg: 345 75% 82%;
+  --res-groups-bg: 174 25% 17%;
+  --res-groups-border: 174 25% 27%;
+  --res-groups-fg: 170 55% 72%;
+  --res-habits-bg: 140 22% 17%;
+  --res-habits-border: 140 22% 27%;
+  --res-habits-fg: 135 50% 72%;
+}
