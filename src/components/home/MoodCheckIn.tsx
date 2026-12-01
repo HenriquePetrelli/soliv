@@ -14,8 +14,8 @@ import { MOOD_OPTIONS, getMoodOptionByValue, type MoodOption } from '@/component
  * - sem registro hoje: as cinco opções numa linha, um toque registra;
  * - já registrado: uma linha compacta "Hoje: Bem" com "Alterar", que reabre
  *   as opções no próprio cartão.
- * Sem caixa de recomendação depois da escolha. "Ocultar" fica no rodapé, longe
- * das opções, para não ser tocado sem querer.
+ * Sem caixa de recomendação depois da escolha. "Ocultar" fica no canto do
+ * título (some ao alterar, dando lugar a "Cancelar").
  */
 
 interface MoodCheckInProps {
@@ -94,13 +94,22 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
         <h2 id="humor-titulo" className="text-base font-semibold text-foreground">
           Como você está hoje?
         </h2>
-        {editing && (
+        {editing ? (
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="min-h-9 rounded-lg px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="min-h-9 shrink-0 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             Cancelar
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleHide}
+            disabled={isHiding}
+            className="min-h-9 shrink-0 rounded-md border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50 sm:text-sm"
+          >
+            {isHiding ? 'Ocultando...' : 'Ocultar'}
           </button>
         )}
       </div>
@@ -138,16 +147,6 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
         })}
       </div>
 
-      {!editing && (
-        <button
-          type="button"
-          onClick={handleHide}
-          disabled={isHiding}
-          className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:underline disabled:opacity-50"
-        >
-          {isHiding ? 'Ocultando...' : 'Não quero registrar aqui'}
-        </button>
-      )}
     </section>
   );
 };

@@ -33,8 +33,8 @@ const GoalSelectionModal = lazy(() => import("@/components/goals/GoalSelectionMo
 
 
 /*
- * Atalhos de "Seus recursos". As cores de cada um (fundo, borda, texto e
- * ícone) são variáveis do tema em index.css (--res-*), em claro e escuro.
+ * Atalhos de "Seus recursos". As cores de cada um (fundo, borda, quadrado do
+ * ícone, ícone e título) são variáveis do tema em index.css (--res-*).
  */
 const RESOURCES: { icon: LucideIcon; title: string; subtitle: string; to: string; tone: string }[] = [
   { icon: Activity, title: "Respiração Guiada", subtitle: "Exercícios de relaxamento", to: "/breathing", tone: "breath" },
@@ -206,66 +206,63 @@ const HomeContent = () => {
         </button>
       )}
 
-      {/* Computador: humor à esquerda e "Meus hábitos" aberto na lateral direita.
-          Celular e tablet: um embaixo do outro, hábitos fechado.
-          Sem hábitos, o card some (div vazia escondida) e o humor ocupa a linha;
-          com o humor oculto, os hábitos ocupam a linha sozinhos. */}
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
-        {moodEnabled && (
-          <div className="min-w-0 lg:flex-1">
-            <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />
-          </div>
-        )}
-        <div className="min-w-0 empty:hidden lg:w-[360px] lg:shrink-0 lg:only:w-full lg:only:shrink">
-          <HomeHabitsCard openOnDesktop />
-        </div>
-      </div>
+      {/* Computador: à esquerda o humor e os recursos; à direita, "Meus hábitos"
+          ocupando a coluna inteira, com todos os hábitos. Celular e tablet: um
+          embaixo do outro (humor, hábitos fechado, recursos).
+          Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-6 lg:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
+        {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
 
-      <section aria-labelledby="recursos-titulo">
-        <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:text-lg">
-          Seus recursos
-        </h2>
-        <ul className="grid grid-cols-2 gap-3 lg:gap-4">
-          {RESOURCES.map(({ icon: Icon, title, subtitle, to, tone }) => (
-            <li key={to}>
-              <button
-                type="button"
-                onClick={() => navigate(to)}
-                className={`group flex h-full w-full rounded-2xl border text-left shadow-sm transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
-                  min-h-[104px] flex-col items-start gap-2 p-3.5
-                  md:min-h-0 md:flex-row md:items-center md:gap-4 md:p-4 lg:p-5`}
-                style={{
-                  backgroundColor: `hsl(var(--res-${tone}-bg))`,
-                  borderColor: `hsl(var(--res-${tone}-border))`,
-                }}
-              >
-                <span
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-white shadow-sm md:h-11 md:w-11 lg:h-12 lg:w-12"
-                  style={{ backgroundColor: `hsl(var(--res-${tone}-icon))` }}
+        <div data-slot="habitos" className="min-w-0 empty:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <HomeHabitsCard panelOnDesktop />
+        </div>
+
+        <section aria-labelledby="recursos-titulo" className="min-w-0 self-start">
+          <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:text-lg">
+            Seus recursos
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 lg:gap-4">
+            {RESOURCES.map(({ icon: Icon, title, subtitle, to, tone }) => (
+              <li key={to}>
+                <button
+                  type="button"
+                  onClick={() => navigate(to)}
+                  className={`group flex h-full w-full rounded-2xl border text-left shadow-xs transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+                    min-h-[104px] flex-col items-start gap-2 p-3.5
+                    md:min-h-0 md:flex-row md:items-center md:gap-4 md:p-4 lg:p-5`}
+                  style={{
+                    backgroundColor: `hsl(var(--res-${tone}-bg))`,
+                    borderColor: `hsl(var(--res-${tone}-border))`,
+                  }}
                 >
-                  <Icon className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.25} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1">
                   <span
-                    className="block text-sm font-semibold leading-tight lg:text-base"
-                    style={{ color: `hsl(var(--res-${tone}-fg))` }}
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl md:h-11 md:w-11 lg:h-12 lg:w-12"
+                    style={{ backgroundColor: `hsl(var(--res-${tone}-tile))`, color: `hsl(var(--res-${tone}-icon))` }}
                   >
-                    {title}
+                    <Icon className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.25} aria-hidden="true" />
                   </span>
-                  <span className="mt-0.5 text-xs leading-snug text-foreground/70 line-clamp-2 lg:mt-1 lg:text-sm">
-                    {subtitle}
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className="block text-sm font-semibold leading-tight lg:text-base"
+                      style={{ color: `hsl(var(--res-${tone}-fg))` }}
+                    >
+                      {title}
+                    </span>
+                    <span className="mt-0.5 text-xs leading-snug text-foreground/70 line-clamp-2 lg:mt-1 lg:text-sm">
+                      {subtitle}
+                    </span>
                   </span>
-                </span>
-                <ArrowUpRight
-                  className="hidden h-4 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 md:block"
-                  style={{ color: `hsl(var(--res-${tone}-fg))` }}
-                  aria-hidden="true"
-                />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+                  <ArrowUpRight
+                    className="hidden h-4 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 md:block"
+                    style={{ color: `hsl(var(--res-${tone}-fg))` }}
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
         <Suspense fallback={null}>
           {/* Montadas a partir da primeira vez que vão abrir (e mantidas, para

@@ -31,6 +31,20 @@ describe('Humor do dia na Home', () => {
     }
   });
 
+  it('tem "Ocultar" no canto; ao alterar, dá lugar a "Cancelar"', () => {
+    renderIn(<Mood initial={4} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ocultar' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText(/Hoje:/)).toBeInTheDocument();
+  });
+
+  it('sem registro, mostra o botão "Ocultar"', () => {
+    renderIn(<Mood />);
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
+  });
+
   it('um toque registra e vira a linha "Hoje: …", sem caixa de recomendação', async () => {
     renderIn(<Mood />);
     fireEvent.click(screen.getByRole('button', { name: 'Mal' }));

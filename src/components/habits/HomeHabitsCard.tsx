@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronRight, Plus } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
@@ -25,28 +26,46 @@ import {
 
 const MAX_ON_HOME = 4;
 
-/** Card "Meus hábitos" da Home: o dia de hoje num relance, com registro rápido. */
-/** Começa aberto só no computador (largura de 1024px ou mais), onde fica na lateral direita da Home. */
-const openOnWideScreen = () =>
-  typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 1024px)').matches;
+/** Largura de computador (1024px ou mais), acompanhando mudanças de tamanho da janela. */
+const WIDE = '(min-width: 1024px)';
+const useWideScreen = () => {
+  const [wide, setWide] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(WIDE);
+    const onChange = () => setWide(query.matches);
+    onChange();
+    query.addEventListener?.('change', onChange);
+    return () => query.removeEventListener?.('change', onChange);
+  }, []);
+  return wide;
+};
 
 interface HomeHabitsCardProps {
-  /** Começa aberto no computador (lateral direita da Home). No celular continua fechado. */
-  openOnDesktop?: boolean;
-  className?: string;
+  /**
+   * No computador, vira um painel sempre aberto que ocupa a coluna da direita
+   * da Home, com todos os hábitos. No celular (e sem a prop) continua o bloco
+   * que abre e fecha, fechado de início, com até 4 hábitos.
+   */
+  panelOnDesktop?: boolean;
 }
 
-const HomeHabitsCard = ({ openOnDesktop = false, className }: HomeHabitsCardProps = {}) => {
+/** Card "Meus hábitos" da Home: o dia de hoje num relance, com registro rápido. */
+const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) => {
   const navigate = useNavigate();
   const { habits, eventsByHabit, loading, error, logIntake, deleteEvent } = useHabits();
   const log = useHabitLogger(logIntake, deleteEvent);
   const now = useNow(60_000);
+  const wide = useWideScreen();
+  const asPanel = panelOnDesktop && wide;
 
   // Sem hábitos, nada aqui: o card "Melhorar hábitos" em Seus recursos leva à tela.
   if (loading || error || habits.length === 0) return null;
 
   const today = localDateString();
-  const shown = habits.slice(0, MAX_ON_HOME);
+  const shown = asPanel ? habits : habits.slice(0, MAX_ON_HOME);
 
   // Fechado, o subtítulo já resume o dia (como o "Humor de hoje").
   const summary = shown
@@ -63,9 +82,8 @@ const HomeHabitsCard = ({ openOnDesktop = false, className }: HomeHabitsCardProp
           })
           .join(' · ');
 
-  return (
-    <ExpandableCard title="Meus hábitos" subtitle={summary} defaultOpen={openOnDesktop && openOnWideScreen()} className={className}>
-      <ul className="space-y-2">
+  const list = (
+    <ul className={asPanel ? 'divide-y divide-border/60' : 'space-y-2'}>
           {shown.map((habit) => {
             const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
             const events = eventsByHabit.get(habit.id) ?? [];
@@ -73,7 +91,7 @@ const HomeHabitsCard = ({ openOnDesktop = false, className }: HomeHabitsCardProp
             if (isQuitHabit(habit.kind)) {
               const stats = quitStats(habit, now);
               return (
-                <li key={habit.id}>
+                <li key={habit.id} className={asPanel ? 'py-1' : undefined}>
                   <button
                     type="button"
                     onClick={() => navigate(`/habitos/${habit.id}`)}
@@ -102,7 +120,7 @@ const HomeHabitsCard = ({ openOnDesktop = false, className }: HomeHabitsCardProp
             const quick = items.find((item) => !onceEventFor(events, item, today));
             const over = isLimitHabit(habit.kind) && total > goal;
             return (
-              <li key={habit.id} className="flex items-center gap-3 rounded-xl p-2">
+              <li key={habit.id} className={`flex items-center gap-3 rounded-xl p-2 ${asPanel ? 'py-3' : ''}`}>
                 <button type="button" onClick={() => navigate(`/habitos/${habit.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <ProgressRing value={total / goal} color={over ? 'hsl(0 72% 46%)' : color} size={40} stroke={4} label={`${habitTitle(habit)}: ${Math.round((total / goal) * 100)}%`}>
                     <Icon className="h-4 w-4" style={{ color }} aria-hidden="true" />
@@ -128,10 +146,37 @@ const HomeHabitsCard = ({ openOnDesktop = false, className }: HomeHabitsCardProp
             );
           })}
         </ul>
-      <Button variant="ghost" size="sm" className="mt-2 w-full gap-1 text-primary" onClick={() => navigate('/habitos')}>
-        Ver todos os hábitos
-        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </Button>
+  );
+
+  const seeAll = (
+    <Button variant="ghost" size="sm" className="mt-2 w-full gap-1 text-primary" onClick={() => navigate('/habitos')}>
+      Ver todos os hábitos
+      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+    </Button>
+  );
+
+  if (asPanel) {
+    return (
+      <section
+        aria-labelledby="habitos-titulo"
+        className="flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm lg:p-5"
+      >
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <h2 id="habitos-titulo" className="text-base font-semibold text-foreground">
+            Meus hábitos
+          </h2>
+          <span className="text-xs text-muted-foreground">Hoje</span>
+        </div>
+        {list}
+        <div className="mt-auto pt-2">{seeAll}</div>
+      </section>
+    );
+  }
+
+  return (
+    <ExpandableCard title="Meus hábitos" subtitle={summary}>
+      {list}
+      {seeAll}
     </ExpandableCard>
   );
 };
