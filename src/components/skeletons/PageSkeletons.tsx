@@ -106,26 +106,24 @@ export const HomeSkeleton = () => (
       <Skeleton className="h-4 w-40" />
       <Skeleton className="h-8 w-52" />
     </div>
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
-      {/* Humor do dia */}
-      <Card className="rounded-3xl border-border/60">
-        <CardContent className="space-y-4 p-4 sm:p-6">
-          <Skeleton className="h-5 w-48" />
-          <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Skeleton key={i} className="h-[4.5rem] rounded-2xl sm:h-24" />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-      {/* Recursos */}
-      <div className="space-y-3">
-        <Skeleton className="h-5 w-32" />
-        <div className="grid grid-cols-3 gap-2.5 lg:grid-cols-1">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 rounded-2xl lg:h-14" />
+    {/* Humor do dia */}
+    <Card className="rounded-3xl border-border/60">
+      <CardContent className="space-y-4 p-4 sm:p-6">
+        <Skeleton className="h-5 w-48" />
+        <div className="grid grid-cols-5 gap-1.5 sm:gap-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-[4.5rem] rounded-2xl sm:h-24" />
           ))}
         </div>
+      </CardContent>
+    </Card>
+    {/* Recursos */}
+    <div className="space-y-3">
+      <Skeleton className="h-5 w-32" />
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 md:gap-4">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <Skeleton key={i} className="h-24 rounded-2xl md:h-40 md:rounded-3xl" />
+        ))}
       </div>
     </div>
   </div>
