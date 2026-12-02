@@ -206,14 +206,15 @@ const HomeContent = () => {
         </button>
       )}
 
-      {/* Computador: à esquerda o humor e os recursos; à direita, "Meus hábitos"
-          ocupando a coluna inteira, com todos os hábitos. Celular e tablet: um
-          embaixo do outro (humor, hábitos fechado, recursos).
+      {/* Tela larga (1280px+): à esquerda o humor e os recursos; à direita,
+          "Meus hábitos" ocupando a coluna inteira, com todos os hábitos. Abaixo
+          disso (a nav lateral já ocupa 256px): um embaixo do outro (humor,
+          hábitos fechado, recursos).
           Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] lg:gap-6 lg:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
+      <div className="grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
         {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
 
-        <div data-slot="habitos" className="min-w-0 empty:hidden lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div data-slot="habitos" className="min-w-0 empty:hidden xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <HomeHabitsCard panelOnDesktop />
         </div>
 
@@ -229,14 +230,14 @@ const HomeContent = () => {
                   onClick={() => navigate(to)}
                   className={`group flex h-full w-full rounded-2xl border text-left shadow-xs transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
                     min-h-[104px] flex-col items-start gap-2 p-3.5
-                    md:min-h-0 md:flex-row md:items-center md:gap-4 md:p-4 lg:p-5`}
+                    lg:min-h-0 lg:flex-row lg:items-center lg:gap-4 lg:p-5`}
                   style={{
                     backgroundColor: `hsl(var(--res-${tone}-bg))`,
                     borderColor: `hsl(var(--res-${tone}-border))`,
                   }}
                 >
                   <span
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl md:h-11 md:w-11 lg:h-12 lg:w-12"
+                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl lg:h-12 lg:w-12"
                     style={{ backgroundColor: `hsl(var(--res-${tone}-tile))`, color: `hsl(var(--res-${tone}-icon))` }}
                   >
                     <Icon className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.25} aria-hidden="true" />
@@ -253,7 +254,7 @@ const HomeContent = () => {
                     </span>
                   </span>
                   <ArrowUpRight
-                    className="hidden h-4 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 md:block"
+                    className="hidden h-4 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 lg:block"
                     style={{ color: `hsl(var(--res-${tone}-fg))` }}
                     aria-hidden="true"
                   />

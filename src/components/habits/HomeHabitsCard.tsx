@@ -26,8 +26,9 @@ import {
 
 const MAX_ON_HOME = 4;
 
-/** Largura de computador (1024px ou mais), acompanhando mudanças de tamanho da janela. */
-const WIDE = '(min-width: 1024px)';
+/** Tela larga (1280px ou mais): só aí sobra espaço para a coluna lateral de
+ * hábitos ao lado da nav lateral. Acompanha mudanças de tamanho da janela. */
+const WIDE = '(min-width: 1280px)';
 const useWideScreen = () => {
   const [wide, setWide] = useState(
     () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches,
@@ -126,15 +127,16 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
                     <Icon className="h-4 w-4" style={{ color }} aria-hidden="true" />
                   </ProgressRing>
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold text-foreground">{habitTitle(habit)}</span>
-                    <span className={`block truncate text-xs ${over ? 'text-destructive' : 'text-muted-foreground'}`}>{dailySummary(habit, total)}</span>
+                    {/* Na coluna lateral (estreita) o nome quebra em até 2 linhas em vez de cortar. */}
+                    <span className={`block font-semibold leading-snug text-foreground ${asPanel ? 'line-clamp-2' : 'truncate'}`}>{habitTitle(habit)}</span>
+                    <span className={`block text-xs ${asPanel ? 'line-clamp-2' : 'truncate'} ${over ? 'text-destructive' : 'text-muted-foreground'}`}>{dailySummary(habit, total)}</span>
                   </span>
                 </button>
                 {quick && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    className="max-w-[45%] shrink-0 gap-1 rounded-full"
+                    className={`shrink-0 gap-1 rounded-full ${asPanel ? 'max-w-[40%]' : 'max-w-[45%]'}`}
                     onClick={() => log(habit, events, quick)}
                     aria-label={`Registrar ${quick.label} em ${habitTitle(habit)}`}
                   >

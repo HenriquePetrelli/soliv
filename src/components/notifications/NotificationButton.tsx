@@ -1,6 +1,5 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -17,23 +16,23 @@ export const NotificationButton: React.FC = () => {
 
   return (
     <Button
-      size="sm"
       variant="ghost"
-      className={`relative p-2 rounded-full transition-colors ${
+      className={`relative h-10 w-10 rounded-full p-0 transition-colors ${
         isActive
-          ? 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
-          : 'text-muted-foreground hover:text-foreground'
+          ? 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground'
+          : 'bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary'
       }`}
       onClick={handleClick}
-      aria-label="Notificações"
+      aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : 'Notificações'}
     >
-      <Bell size={18} fill={isActive ? 'currentColor' : 'none'} />
+      <Bell className="!h-5 !w-5" fill={isActive ? 'currentColor' : 'none'} />
       {unreadCount > 0 && (
-        <Badge
-          className="absolute -top-1 -right-1 bg-destructive text-destructive-foreground min-w-[20px] h-5 flex items-center justify-center text-xs"
+        <span
+          aria-hidden="true"
+          className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold leading-none text-destructive-foreground ring-2 ring-card"
         >
           {unreadCount > 99 ? '99+' : unreadCount}
-        </Badge>
+        </span>
       )}
     </Button>
   );
