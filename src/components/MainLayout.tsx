@@ -123,10 +123,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 {firstName.charAt(0).toUpperCase()}
               </button>
               
-              {/* SOLIV CENTRALIZADO - Tablet/Mobile */}
-              <div className="flex items-center space-x-2 absolute left-1/2 transform -translate-x-1/2">
-                <img src={logoImg} alt="Soliv" className="h-8 w-auto select-none" width={74} height={32} draggable={false} />
-                <Wordmark className="h-[34px] text-primary" />
+              {/* LOGO CENTRALIZADA - Tablet/Mobile (só a logo, sem o nome "soliv") */}
+              <div className="absolute left-1/2 -translate-x-1/2">
+                <img src={logoImg} alt="Soliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
               </div>
               
               {/* NOTIFICAÇÕES À DIREITA */}
