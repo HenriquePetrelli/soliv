@@ -22,6 +22,7 @@ interface MainLayoutProps {
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const location = useLocation();
+  const isProfileRoute = location.pathname === '/profile';
   const navigate = useNavigate();
   const { user, userType } = useAuth();
   const isPatient = userType === 'patient';
@@ -107,15 +108,20 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           <header className="md:hidden fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md shadow-sm border-b border-border">
             <div className="container mx-auto px-4 h-16 flex items-center justify-between">
               
-              {/* PERFIL À ESQUERDA */}
-              <div 
-                className="w-8 h-8 rounded-full bg-primary flex items-center justify-center cursor-pointer" 
+              {/* PERFIL À ESQUERDA (mesmo comportamento do sino: cheio na tela de perfil) */}
+              <button
+                type="button"
                 onClick={() => navigate('/profile')}
+                aria-label="Perfil"
+                aria-current={isProfileRoute ? 'page' : undefined}
+                className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold transition-colors ${
+                  isProfileRoute
+                    ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
+                    : 'bg-primary/10 text-primary hover:bg-primary/20'
+                }`}
               >
-                <span className="text-primary-foreground text-sm font-medium">
-                  {firstName.charAt(0).toUpperCase()}
-                </span>
-              </div>
+                {firstName.charAt(0).toUpperCase()}
+              </button>
               
               {/* SOLIV CENTRALIZADO - Tablet/Mobile */}
               <div className="flex items-center space-x-2 absolute left-1/2 transform -translate-x-1/2">
