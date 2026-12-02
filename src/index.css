@@ -652,17 +652,18 @@
     padding-bottom: calc(var(--tab-height) + 32px + env(safe-area-inset-bottom));
   }
 
-  /* barra de tabs fixa no rodapé, sem bordas arredondadas e colada no bottom */
+  /* barra de tabs fixa no rodapé, sem bordas arredondadas e colada no bottom.
+     A área segura do iPhone (indicador de início) soma à altura em vez de
+     sair de dentro dela. */
   .tabs {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: var(--tab-height);
+    height: calc(var(--tab-height) + env(safe-area-inset-bottom));
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: center;
-    justify-items: center;
+    align-items: stretch;
     z-index: 1000;
     background: hsl(var(--sidebar-background) / 0.98);
     border-radius: 0;
@@ -675,16 +676,40 @@
   .tabs .tab-item {
     width: 100%;
     height: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    padding: 4px 8px;
+    padding: 4px 2px;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
     transition: color 0.2s ease;
+  }
+
+  /* Ícone de cada item numa pílula, preenchida no item ativo. */
+  .tabs .tab-item > :first-child {
+    box-sizing: content-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 16px;
+    border-radius: 9999px;
+    transition: background-color 0.2s ease;
+  }
+
+  .tabs .tab-item.is-active > :first-child {
+    background: hsl(var(--primary) / 0.12);
+  }
+
+  .tabs .tab-item > :last-child:not(:first-child) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1rem;
   }
 
   .tabs .tab-item:hover,
@@ -695,66 +720,63 @@
   }
 
   .tabs .tab-item:focus-visible {
+    outline: none;
     color: hsl(var(--primary));
-    box-shadow: inset 0 3px 0 hsl(var(--primary));
+  }
+
+  .tabs .tab-item:focus-visible > :first-child {
+    box-shadow: 0 0 0 2px hsl(var(--primary));
   }
 
   .tabs .tab-item.is-active {
     color: hsl(var(--primary));
   }
 
-  /* O SOS permanece destacado, mas ocupa a mesma coluna dos demais itens. */
+  /* SOS: botão redondo que sobe acima da barra, com o nome "SOS" na mesma
+     linha dos outros nomes. */
   .tabs .tab-item.sos {
     position: relative;
     z-index: 1001;
-    will-change: transform;
+    justify-content: flex-end;
+    padding-bottom: 5px; /* mesma linha de base dos nomes dos outros itens */
+    color: hsl(var(--sos-secondary-hover));
   }
 
-  .sos-button {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 8px;
-    border-radius: 0;
-    background: transparent;
-    color: hsl(var(--sos-secondary-foreground));
-    box-shadow: none;
-    transition: color 0.2s ease;
-  }
-
-  .sos-button svg {
-    width: 48px;
-    height: 48px;
-    padding: 10px;
-    border-radius: 50%;
+  .tabs .tab-item.sos > .sos-circle {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: 52px;
+    height: 52px;
+    margin-left: -26px;
+    padding: 0;
+    box-sizing: border-box;
+    border-radius: 9999px;
     background: linear-gradient(135deg, hsl(var(--sos-secondary)), hsl(var(--sos-secondary-hover)));
     --sos-icon-color: #fff;
+    /* anel da cor da barra: separa o botão do conteúdo que passa por trás */
     box-shadow:
-      0 -4px 14px -5px hsl(var(--sos-secondary) / 0.55),
-      0 6px 14px -6px hsl(var(--foreground) / 0.28);
+      0 0 0 4px hsl(var(--sidebar-background)),
+      0 6px 16px -4px hsl(var(--sos-secondary) / 0.6);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .sos-button:hover {
-    background: transparent;
-  }
-
-  .sos-button:hover svg {
+  .tabs .tab-item.sos:hover > .sos-circle {
     transform: translateY(-1px);
-    box-shadow:
-      0 -5px 16px -5px hsl(var(--sos-secondary) / 0.6),
-      0 8px 16px -6px hsl(var(--foreground) / 0.32);
   }
 
-  .sos-button:focus-visible {
-    color: hsl(var(--primary));
-    box-shadow: inset 0 3px 0 hsl(var(--primary));
-  }
-
-  .sos-button:active svg {
+  .tabs .tab-item.sos:active > .sos-circle {
     transform: translateY(1px) scale(0.96);
+  }
+
+  .tabs .tab-item.sos:focus-visible > .sos-circle {
+    box-shadow:
+      0 0 0 4px hsl(var(--sidebar-background)),
+      0 0 0 6px hsl(var(--primary));
+  }
+
+  .tabs .tab-item.sos > :last-child {
+    font-weight: 600;
   }
 
   /* z-index das modals deve ser maior que das tabs */

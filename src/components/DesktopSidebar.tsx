@@ -39,7 +39,7 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
     <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:bg-sidebar md:text-sidebar-foreground md:border-r md:border-sidebar-border">
       {/* Nome "soliv" (a logo fica no cabeçalho, ao centro) */}
       <div className="flex items-center justify-center p-6 border-b border-secondary-foreground/15">
-        <Wordmark className="h-[45px] text-primary" />
+        <Wordmark className="h-9 text-primary" />
       </div>
 
       {/* Navigation */}
