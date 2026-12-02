@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SosIcon from '@/components/icons/SosIcon';
-import logoImg from '@/assets/soliv-logo.svg';
+import Wordmark from '@/components/Wordmark';
 import { useAuth } from '@/contexts/AuthContext';
 import { preloadRoute } from '@/lib/routePreload';
 
@@ -37,16 +37,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
 
   return (
     <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:bg-sidebar md:text-sidebar-foreground md:border-r md:border-sidebar-border">
-      {/* Logo Section */}
+      {/* Nome "soliv" (a logo fica no cabeçalho, ao centro) */}
       <div className="flex items-center justify-center p-6 border-b border-secondary-foreground/15">
-        <img
-          src={logoImg}
-          alt="Soliv"
-          width={128}
-          height={55}
-          className="h-auto w-32 select-none"
-          draggable={false}
-        />
+        <Wordmark className="h-[45px] text-primary" />
       </div>
 
       {/* Navigation */}
@@ -76,13 +69,13 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
       <div className="px-4 pb-4">
         <Button
           variant="ghost"
-          className="w-full h-16 justify-start gap-3 px-3 text-left rounded-xl bg-sos-secondary text-white transition-colors duration-200 hover:bg-sos-secondary-hover hover:text-white whitespace-normal [&_svg]:!size-8"
+          className="w-full h-12 justify-start gap-3 px-2 text-left rounded-xl bg-sos-secondary text-white transition-colors duration-200 hover:bg-sos-secondary-hover hover:text-white whitespace-normal [&_svg]:!size-5"
           onClick={() => (onSOSClick ? onSOSClick() : navigate('/sos'))}
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card shadow-sm">
-            <SosIcon className="h-8 w-8" />
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-card shadow-sm">
+            <SosIcon className="h-5 w-5" />
           </span>
-          <span className="text-base font-semibold leading-tight">Ajuda Emergencial</span>
+          <span className="font-semibold leading-tight">Ajuda Emergencial</span>
         </Button>
       </div>
 

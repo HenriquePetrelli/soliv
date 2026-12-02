@@ -1,6 +1,5 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, User } from "lucide-react";
 import logoImg from '@/assets/soliv-logo.svg';
 import Wordmark from '@/components/Wordmark';
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useIdentityVerification } from "@/contexts/IdentityVerificationContext";
 import { supabase } from "@/integrations/supabase/client";
 import { getPatientHomeRow } from "@/lib/patientHomeRow";
-import { useNotifications } from "@/hooks/useNotifications";
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 
 // Só o psicólogo usa (no /chat): fora do pacote do paciente.
@@ -29,14 +27,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const isPatient = userType === 'patient';
   const [showSOSModal, setShowSOSModal] = useState(false);
   const [moodEnabled, setMoodEnabled] = useState(true);
-  const { unreadCount } = useNotifications();
   const { requireVerified } = useIdentityVerification();
   // SOS sem identidade confirmada: abre a modal de identidade no lugar da confirmação.
   const openSos = () => {
     if (!requireVerified('sos')) return;
     setShowSOSModal(true);
   };
-  const isNotificationsRoute = location.pathname === '/notifications';
 
   useEffect(() => {
     let cancelled = false;
@@ -128,22 +124,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               </div>
               
               {/* NOTIFICAÇÕES À DIREITA */}
-              <button 
-                className={`relative p-2 rounded-full transition-colors ${
-                  isNotificationsRoute
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-                onClick={() => navigate('/notifications')}
-                aria-label="Notificações"
-              >
-                <Bell className="w-5 h-5" fill={isNotificationsRoute ? 'currentColor' : 'none'} />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-destructive rounded-full text-xs leading-none font-semibold text-destructive-foreground flex items-center justify-center">
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                  </span>
-                )}
-              </button>
+              <NotificationButton />
             </div>
           </header>
 
@@ -157,9 +138,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 <Wordmark className="h-[34px]" />
               </div>
 
-              {/* SOLIV CENTRALIZADO - Desktop */}
+              {/* LOGO CENTRALIZADA - Desktop (o nome "soliv" fica na nav lateral) */}
               <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <Wordmark className="h-[34px] text-primary" />
+                <img src={logoImg} alt="Soliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
               </div>
               
               <div className="flex items-center gap-4">
