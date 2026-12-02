@@ -1,4 +1,4 @@
-import logoImg from '@/assets/soliv-logo.webp';
+import logoImg from '@/assets/soliv-logo.svg';
 import { cn } from '@/lib/utils';
 
 type LogoVariant = 'full' | 'icon' | 'compact';
@@ -13,9 +13,9 @@ interface LogoProps {
 }
 
 const sizeByVariant: Record<LogoVariant, string> = {
-  full: 'h-16',
-  compact: 'h-10',
-  icon: 'h-8 w-8',
+  full: 'h-14',
+  compact: 'h-9',
+  icon: 'h-auto w-10',
 };
 
 const Logo = ({

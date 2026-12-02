@@ -1,7 +1,7 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, User } from "lucide-react";
-import logoImg from '@/assets/soliv-logo.webp';
+import logoImg from '@/assets/soliv-logo.svg';
 import Wordmark from '@/components/Wordmark';
 import { Button } from "@/components/ui/button";
 import { NotificationButton } from "@/components/notifications/NotificationButton";
@@ -123,7 +123,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               
               {/* SOLIV CENTRALIZADO - Tablet/Mobile */}
               <div className="flex items-center space-x-2 absolute left-1/2 transform -translate-x-1/2">
-                <img src={logoImg} alt="Soliv" className="w-10 h-10 object-contain select-none" draggable={false} />
+                <img src={logoImg} alt="Soliv" className="h-8 w-auto select-none" width={74} height={32} draggable={false} />
                 <Wordmark className="h-[34px] text-primary" />
               </div>
               
@@ -153,7 +153,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             <div className="max-w-6xl mx-auto flex items-center justify-between relative h-16">
               {/* SPACER ESQUERDO */}
               <div className="flex items-center gap-3 opacity-0 pointer-events-none select-none">
-                <img src={logoImg} alt="" className="w-12 h-12 object-contain" draggable={false} />
+                <img src={logoImg} alt="" className="h-8 w-auto" width={74} height={32} draggable={false} />
                 <Wordmark className="h-[34px]" />
               </div>
 

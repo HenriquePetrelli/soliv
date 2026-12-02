@@ -26,7 +26,7 @@
          usadas já começam a baixar junto com o HTML. -->
     <link rel="preload" href="/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/poppins-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/soliv-logo.webp" as="image" type="image/webp">
+    <link rel="preload" href="/soliv-logo.svg" as="image" type="image/svg+xml">
     <style>
       @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 300; font-display: swap; src: url(/fonts/poppins-300-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
       @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/poppins-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -39,16 +39,17 @@
          segundos para baixar e rodar). O React substitui este conteúdo ao
          montar o app. Mesmas cores e logo da SplashScreen. */
       #app-shell { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #F9FAFB; }
-      #app-shell img { height: 96px; width: auto; }
-      #app-shell .bar { height: 4px; width: 96px; overflow: hidden; border-radius: 9999px; background: #E5E7EB; }
-      #app-shell .bar::after { content: ''; display: block; height: 100%; width: 50%; border-radius: 9999px; background: #7C3BED; animation: app-shell-bar 1.2s ease-in-out infinite; }
-      @keyframes app-shell-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+      /* Logo que se desenha da esquerda para a direita — mesma animação do
+         componente LogoLoader (src/components/LogoLoader.tsx). */
+      #app-shell svg { width: 160px; height: auto; }
+      #app-shell .wind { stroke: #FB6902; }
+      #app-shell .pulse { stroke: #501892; }
+      #app-shell path { stroke-dasharray: 1 1; animation: app-shell-draw 2.6s cubic-bezier(.65,0,.35,1) infinite both; }
+      @keyframes app-shell-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 50% { stroke-dashoffset: 0; opacity: 1; } 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
       @media (prefers-color-scheme: dark) {
         #app-shell { background: #2A2537; }
-        #app-shell .bar { background: #3A3449; }
-        #app-shell .bar::after { background: #A78BFA; }
       }
-      @media (prefers-reduced-motion: reduce) { #app-shell .bar::after { animation: none; transform: translateX(50%); } }
+      @media (prefers-reduced-motion: reduce) { #app-shell path { animation: none; stroke-dashoffset: 0; } }
     </style>
 
     <!-- SEO: o endereço oficial é solivsaude.com.br (as cópias em lovable.app
@@ -113,7 +114,7 @@
   </head>
 
   <body>
-    <div id="root"><div id="app-shell" role="status" aria-label="Carregando o Soliv"><img src="/soliv-logo.webp" alt="Soliv" width="108" height="96"><div class="bar"></div></div></div>
+    <div id="root"><div id="app-shell" role="status" aria-label="Carregando o Soliv"><svg viewBox="40 410 1186 516" width="160" height="70" fill="none" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="wind"><path pathLength="1" style="animation-delay:.1s" d="M155 619H350C385 619 412 594 412 563C412 533 388 510 360 510C335 510 315 525 310 550"/><path pathLength="1" d="M70 690H540C580 690 615 655 615 615C615 575 585 545 548 545C512 545 487 572 485 605"/><path pathLength="1" style="animation-delay:.15s" d="M207 768H540C575 768 600 795 600 830C600 865 573 895 540 895C510 895 490 870 487 845"/></g><path class="pulse" pathLength="1" style="animation-delay:.55s" d="M676 690H728L762 630L812 735L860 440L913 858L955 690H1000L1040 588L1090 735L1125 690H1196"/></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
