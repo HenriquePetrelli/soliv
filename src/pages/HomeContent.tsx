@@ -222,7 +222,7 @@ const HomeContent = () => {
           <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:text-lg">
             Seus recursos
           </h2>
-          <ul className="grid grid-cols-2 gap-3 lg:gap-4">
+          <ul className="grid auto-rows-fr grid-cols-2 gap-3 lg:gap-4">
             {RESOURCES.map(({ icon: Icon, title, subtitle, to, tone }) => (
               <li key={to}>
                 <button
