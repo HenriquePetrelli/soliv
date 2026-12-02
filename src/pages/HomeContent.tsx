@@ -207,11 +207,12 @@ const HomeContent = () => {
       )}
 
       {/* Tela larga (1280px+): à esquerda o humor e os recursos; à direita,
-          "Meus hábitos" ocupando a coluna inteira, com todos os hábitos. Abaixo
+          "Meus hábitos": fechado é uma faixa estreita com botão; aberto, um
+          painel de 340px com todos os hábitos. Abaixo
           disso (a nav lateral já ocupa 256px): um embaixo do outro (humor,
           hábitos fechado, recursos).
           Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
-      <div className="grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:grid-rows-[auto_1fr] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
+      <div className="grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:grid-rows-[auto_1fr] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
         {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
 
         <div data-slot="habitos" className="min-w-0 empty:hidden xl:col-start-2 xl:row-span-2 xl:row-start-1">

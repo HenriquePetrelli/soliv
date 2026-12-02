@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Plus } from 'lucide-react';
+import { ChevronRight, PanelRightClose, PanelRightOpen, Plus, Sprout } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
 import ProgressRing from '@/components/habits/ProgressRing';
@@ -46,9 +46,10 @@ const useWideScreen = () => {
 
 interface HomeHabitsCardProps {
   /**
-   * No computador, vira um painel sempre aberto que ocupa a coluna da direita
-   * da Home, com todos os hábitos. No celular (e sem a prop) continua o bloco
-   * que abre e fecha, fechado de início, com até 4 hábitos.
+   * Na tela larga, vira um painel na coluna da direita da Home, com todos os
+   * hábitos. Começa fechado, como uma faixa estreita com um botão que abre o
+   * painel (assim os recursos ocupam a largura toda). No celular (e sem a
+   * prop) continua o bloco que abre e fecha, fechado de início, com até 4.
    */
   panelOnDesktop?: boolean;
 }
@@ -61,6 +62,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
   const now = useNow(60_000);
   const wide = useWideScreen();
   const asPanel = panelOnDesktop && wide;
+  const [panelOpen, setPanelOpen] = useState(false);
 
   // Sem hábitos, nada aqui: o card "Melhorar hábitos" em Seus recursos leva à tela.
   if (loading || error || habits.length === 0) return null;
@@ -157,17 +159,52 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
     </Button>
   );
 
+  if (asPanel && !panelOpen) {
+    return (
+      <button
+        type="button"
+        onClick={() => setPanelOpen(true)}
+        aria-expanded={false}
+        aria-controls="habitos-painel"
+        aria-label={`Abrir Meus hábitos (${habits.length})`}
+        title="Abrir Meus hábitos"
+        className="group flex w-14 flex-col items-center gap-3 rounded-2xl border border-border bg-card px-2 py-4 text-primary shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <PanelRightOpen className="h-5 w-5" aria-hidden="true" />
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10">
+          <Sprout className="h-5 w-5" aria-hidden="true" />
+        </span>
+        <span className="text-sm font-semibold text-foreground [writing-mode:vertical-rl]">Meus hábitos</span>
+        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+          {habits.length}
+        </span>
+      </button>
+    );
+  }
+
   if (asPanel) {
     return (
       <section
+        id="habitos-painel"
         aria-labelledby="habitos-titulo"
-        className="flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm lg:p-5"
+        className="flex h-full w-[340px] flex-col rounded-2xl border border-border bg-card p-4 shadow-sm animate-fade-in lg:p-5"
       >
-        <div className="mb-2 flex items-baseline justify-between gap-2">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <h2 id="habitos-titulo" className="text-base font-semibold text-foreground">
-            Meus hábitos
+            Meus hábitos <span className="ml-1 text-xs font-normal text-muted-foreground">Hoje</span>
           </h2>
-          <span className="text-xs text-muted-foreground">Hoje</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+            onClick={() => setPanelOpen(false)}
+            aria-expanded={true}
+            aria-controls="habitos-painel"
+            aria-label="Fechar Meus hábitos"
+            title="Fechar"
+          >
+            <PanelRightClose className="h-4 w-4" aria-hidden="true" />
+          </Button>
         </div>
         {list}
         <div className="mt-auto pt-2">{seeAll}</div>
