@@ -29,6 +29,7 @@ interface DesktopSidebarProps {
 export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const isProfileRoute = location.pathname === '/profile';
   const { user } = useAuth();
 
   const fullName = user?.user_metadata?.full_name || 'Paciente';
@@ -81,15 +82,25 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
 
       {/* Profile Card */}
       <div className="p-4 border-t border-sidebar-border">
+        {/* Mesmo comportamento do sino de notificações: cheio na tela de perfil. */}
         <button
           onClick={() => navigate('/profile')}
-          className="w-full flex items-center gap-3 p-3 rounded-xl bg-sidebar-accent/60 hover:bg-sidebar-accent transition-colors text-left"
+          aria-current={isProfileRoute ? 'page' : undefined}
+          className={`w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left ${
+            isProfileRoute
+              ? 'bg-sidebar-accent ring-1 ring-primary/30'
+              : 'bg-sidebar-accent/60 hover:bg-sidebar-accent'
+          }`}
         >
-          <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-            <span className="text-primary-foreground font-semibold">{initial}</span>
+          <div
+            className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-semibold transition-colors ${
+              isProfileRoute ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
+            }`}
+          >
+            {initial}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-sidebar-foreground truncate">{firstName}</p>
+            <p className={`font-semibold truncate ${isProfileRoute ? 'text-primary' : 'text-sidebar-foreground'}`}>{firstName}</p>
             <p className="text-xs text-muted-foreground">Ver perfil</p>
           </div>
           <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
