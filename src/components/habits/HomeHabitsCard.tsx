@@ -168,16 +168,20 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
         aria-controls="habitos-painel"
         aria-label={`Abrir Meus hábitos (${habits.length})`}
         title="Abrir Meus hábitos"
-        className="group flex w-14 flex-col items-center gap-3 rounded-2xl border border-border bg-card px-2 py-4 text-primary shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex w-16 flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1.5 py-4 text-primary shadow-sm transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <PanelRightOpen className="h-5 w-5" aria-hidden="true" />
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary/10">
+        <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-primary/10">
           <Sprout className="h-5 w-5" aria-hidden="true" />
+          <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground ring-2 ring-card">
+            {habits.length}
+          </span>
         </span>
-        <span className="text-sm font-semibold text-foreground [writing-mode:vertical-rl]">Meus hábitos</span>
-        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
-          {habits.length}
+        <span className="text-center text-[11px] font-semibold leading-tight text-foreground">
+          Meus
+          <br />
+          hábitos
         </span>
+        <PanelRightOpen className="mt-1 h-4 w-4 opacity-70 transition-opacity group-hover:opacity-100" aria-hidden="true" />
       </button>
     );
   }
