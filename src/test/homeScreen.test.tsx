@@ -80,32 +80,44 @@ const paid = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-describe('Selos do plano na Home', () => {
-  it('plano com SOS e consulta: diz o que ainda está disponível no mês', () => {
-    subscription = paid();
+describe('Resumo do plano na Home', () => {
+  it('plano com SOS e consulta: nome do plano, renovação e o que está disponível no mês', () => {
+    subscription = paid({ subscriptionEnd: '2026-12-30T12:00:00Z' });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('1 SOS disponível')).toBeInTheDocument();
-    expect(screen.getByText('1 consulta disponível')).toBeInTheDocument();
+    expect(screen.getByText('Plano Flex')).toBeInTheDocument();
+    expect(screen.getByText(/Renova em 30 de dez/)).toBeInTheDocument();
+    expect(screen.getByTestId('home-allowance')).toHaveTextContent('1SOS');
+    expect(screen.getByText('consulta')).toBeInTheDocument();
+    expect(screen.getAllByText('disponível este mês')).toHaveLength(2);
+    expect(screen.getByRole('link', { name: /Plano Flex/ })).toHaveAttribute('href', '/subscription-plans');
   });
 
   it('cota usada e avulsos comprados', () => {
     subscription = paid({ planCanUseSos: false, planCanScheduleAppointment: false, extraCredits: { sos: 0, appointment: 3 } });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('SOS do mês usado')).toBeInTheDocument();
-    expect(screen.getByText('Consulta do mês usada')).toBeInTheDocument();
-    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('+ 3 consultas avulsas');
+    expect(screen.getByTestId('home-allowance')).toHaveTextContent('0SOS');
+    expect(screen.getAllByText('cota do mês já usada')).toHaveLength(2);
+    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('3avulsos');
+    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('consultas compradas');
   });
 
-  it('plano Essencial (sem consulta agendada) não mostra o selo de consulta', () => {
+  it('plano Essencial (sem consulta agendada) não mostra a consulta', () => {
     subscription = paid({ subscriptionTier: 'Essencial', planLimits: { appointments: 0, sos_uses: 1 } });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('1 SOS disponível')).toBeInTheDocument();
-    expect(screen.queryByText(/consulta/)).not.toBeInTheDocument();
+    expect(screen.getByText('Plano Essencial')).toBeInTheDocument();
+    expect(screen.queryByText('consulta')).not.toBeInTheDocument();
   });
 
-  it('plano grátis: selo discreto para conhecer os planos', () => {
+  it('plano da empresa: diz de qual empresa vem', () => {
+    subscription = paid({ entitlementSource: 'organization', organizationName: 'Acme' });
+    renderIn(<HomeAllowanceLine />);
+    expect(screen.getByText('Benefício da Acme')).toBeInTheDocument();
+  });
+
+  it('plano grátis: convite para conhecer os planos', () => {
     subscription = paid({ subscribed: false, subscriptionTier: null });
     renderIn(<HomeAllowanceLine />);
+    expect(screen.getByText('Plano grátis')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Conhecer os planos/ })).toHaveAttribute('href', '/subscription-plans');
   });
 });
