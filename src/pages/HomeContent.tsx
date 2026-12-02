@@ -208,19 +208,27 @@ const HomeContent = () => {
 
       {/* Tela larga (1280px+): à esquerda o humor e os recursos; à direita,
           "Meus hábitos": fechado é uma faixa estreita com botão; aberto, um
-          painel de 340px com todos os hábitos. Abaixo
+          painel de 340px com todos os hábitos. A coluna dos hábitos fica na
+          linha dos recursos e começa no topo dos cards (pt-10 = altura do
+          título "Seus recursos", fixo em 28px, + margem de 12px), com ou sem o humor acima. Abaixo
           disso (a nav lateral já ocupa 256px): um embaixo do outro (humor,
           hábitos fechado, recursos).
           Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
-      <div className="grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:grid-rows-[auto_1fr] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
+      <div className="grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1">
         {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
 
-        <div data-slot="habitos" className="min-w-0 empty:hidden xl:col-start-2 xl:row-span-2 xl:row-start-1">
+        <div
+          data-slot="habitos"
+          className={`min-w-0 empty:hidden xl:col-start-2 xl:pt-10 ${moodEnabled ? 'xl:row-start-2' : 'xl:row-start-1'}`}
+        >
           <HomeHabitsCard panelOnDesktop />
         </div>
 
-        <section aria-labelledby="recursos-titulo" className="min-w-0 self-start">
-          <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:text-lg">
+        <section
+          aria-labelledby="recursos-titulo"
+          className={`min-w-0 self-start xl:col-start-1 ${moodEnabled ? 'xl:row-start-2' : 'xl:row-start-1'}`}
+        >
+          <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:h-7 lg:text-lg lg:leading-7">
             Seus recursos
           </h2>
           <ul className="grid auto-rows-fr grid-cols-2 gap-3 lg:gap-4">
