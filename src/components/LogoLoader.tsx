@@ -35,7 +35,7 @@ const LogoLoader = ({ className, label = 'Carregando' }: { className?: string; l
       d="M676 690H728L762 630L812 735L860 440L913 858L955 690H1000L1040 588L1090 735L1125 690H1196"
     />
     <style>{`
-      .logo-loader-wind { stroke: #F97316; }
+      .logo-loader-wind { stroke: hsl(var(--sos-secondary)); } /* laranja do raio do SOS */
       .logo-loader-pulse { stroke: hsl(var(--primary)); }
       .logo-loader path {
         stroke-dasharray: 1 1;

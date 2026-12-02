@@ -29,8 +29,8 @@ const ACTIVITY_VISUALS: Record<string, { icon: LucideIcon; color: string; soft: 
   mindful: { icon: Leaf, ...PRIMARY },
   challenge: { icon: Flag, ...PRIMARY },
   questionnaire: { icon: ClipboardList, ...PRIMARY },
-  craving: { icon: Wind, color: 'hsl(25 90% 45%)', soft: 'hsl(25 90% 45% / 0.12)' },
-  relapse: { icon: RotateCcw, color: 'hsl(25 90% 45%)', soft: 'hsl(25 90% 45% / 0.12)' },
+  craving: { icon: Wind, color: 'hsl(var(--sos-secondary))', soft: 'hsl(var(--sos-secondary) / 0.12)' },
+  relapse: { icon: RotateCcw, color: 'hsl(var(--sos-secondary))', soft: 'hsl(var(--sos-secondary) / 0.12)' },
   other: { icon: Activity, ...PRIMARY },
 };
 

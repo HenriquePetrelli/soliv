@@ -42,12 +42,13 @@
       /* Logo que se desenha da esquerda para a direita — mesma animação do
          componente LogoLoader (src/components/LogoLoader.tsx). */
       #app-shell svg { width: 160px; height: auto; }
-      #app-shell .wind { stroke: #F97316; }
-      #app-shell .pulse { stroke: #7C3AED; }
+      #app-shell .wind { stroke: #F97316; } /* --sos-secondary (laranja do raio) */
+      #app-shell .pulse { stroke: #7C3AED; } /* --primary */
       #app-shell path { stroke-dasharray: 1 1; animation: app-shell-draw 2.6s cubic-bezier(.65,0,.35,1) infinite both; }
       @keyframes app-shell-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 50% { stroke-dashoffset: 0; opacity: 1; } 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
       @media (prefers-color-scheme: dark) {
         #app-shell { background: #2A2537; }
+        #app-shell .wind { stroke: #FB923C; } /* --sos-secondary do tema escuro */
         #app-shell .pulse { stroke: #A480FA; } /* --primary do tema escuro */
       }
       @media (prefers-reduced-motion: reduce) { #app-shell path { animation: none; stroke-dashoffset: 0; } }

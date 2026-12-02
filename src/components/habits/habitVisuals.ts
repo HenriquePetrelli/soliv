@@ -12,7 +12,7 @@ export const HABIT_VISUALS: Record<HabitKind, { icon: LucideIcon; color: string;
   medication: { icon: Pill, color: 'hsl(190 70% 34%)', soft: 'hsl(190 70% 34% / 0.12)' },
   screen_time: { icon: Smartphone, color: 'hsl(215 30% 40%)', soft: 'hsl(215 30% 40% / 0.12)' },
   joy: { icon: Smile, color: 'hsl(320 60% 46%)', soft: 'hsl(320 60% 46% / 0.12)' },
-  quit_smoking: { icon: CigaretteOff, color: 'hsl(25 90% 45%)', soft: 'hsl(25 90% 45% / 0.12)' },
+  quit_smoking: { icon: CigaretteOff, color: 'hsl(var(--sos-secondary))', soft: 'hsl(var(--sos-secondary) / 0.12)' },
   quit_alcohol: { icon: WineOff, color: 'hsl(340 70% 48%)', soft: 'hsl(340 70% 48% / 0.12)' },
   quit_custom: { icon: Ban, color: 'hsl(262 60% 52%)', soft: 'hsl(262 60% 52% / 0.12)' },
 };
