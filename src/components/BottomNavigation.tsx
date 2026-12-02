@@ -53,18 +53,21 @@ const BottomNavigation = ({ onSOSClick }: BottomNavigationProps) => {
 
         if (isSpecial) {
           return (
-            <div key={item.path} className="tab-item sos">
-              <button
-                onClick={() => {
-                  if (onSOSClick) onSOSClick();
-                  else navigate(item.path);
-                }}
-                aria-label="Pedir ajuda emergencial agora"
-                className="sos-button"
-              >
-                <Icon className="h-8 w-8" />
-              </button>
-            </div>
+            <button
+              key={item.path}
+              type="button"
+              onClick={() => {
+                if (onSOSClick) onSOSClick();
+                else navigate(item.path);
+              }}
+              aria-label="Pedir ajuda emergencial agora"
+              className="tab-item sos"
+            >
+              <span className="sos-circle" aria-hidden="true">
+                <Icon className="h-6 w-6" />
+              </span>
+              <span className="text-xs">SOS</span>
+            </button>
           );
         }
 
@@ -81,7 +84,9 @@ const BottomNavigation = ({ onSOSClick }: BottomNavigationProps) => {
                 : "text-muted-foreground hover:text-foreground focus-visible:text-primary"
             }`}
           >
-            <Icon className="h-5 w-5 transition-colors duration-200" />
+            <span>
+              <Icon className="h-5 w-5 transition-colors duration-200" />
+            </span>
             <span className="text-xs transition-colors duration-200">{item.label}</span>
           </button>
         );
