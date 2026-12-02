@@ -113,7 +113,7 @@ const Header = () => {
           className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Soliv, voltar ao início"
         >
-          <img src="/soliv-logo.webp" alt="" className="h-9 w-auto" width={36} height={36} />
+          <img src="/soliv-logo.svg" alt="" className="h-7 w-auto" width={65} height={28} />
           <Wordmark className="h-[24px] text-primary" />
         </a>
 
@@ -588,7 +588,7 @@ const Footer = () => (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
       <div className="max-w-xs">
         <div className="flex items-center gap-2">
-          <img src="/soliv-logo.webp" alt="" className="h-8 w-auto" width={32} height={32} />
+          <img src="/soliv-logo.svg" alt="" className="h-6 w-auto" width={56} height={24} />
           <Wordmark className="h-[24px] text-primary" />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">Conectando pessoas em busca de bem-estar emocional.</p>

@@ -67,7 +67,7 @@ const AuthLayout = ({
             aria-label="Soliv, página inicial"
           >
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-white shadow-lg">
-              <img src="/soliv-logo.webp" alt="" className="h-8 w-auto" width={32} height={32} />
+              <img src="/soliv-logo.svg" alt="" className="h-auto w-9" width={36} height={15} />
             </span>
             <Wordmark className="h-[26px] text-white" />
           </Link>
@@ -132,7 +132,7 @@ const AuthLayout = ({
           <div className={cn('w-full animate-fade-in', WIDTHS[width])}>
             {/* Marca no celular (no computador ela está no painel) */}
             <div className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
-              <img src="/soliv-logo.webp" alt="" className="h-11 w-auto" width={44} height={44} />
+              <img src="/soliv-logo.svg" alt="" className="h-9 w-auto" width={84} height={36} />
               <Wordmark className="h-[28px] text-primary" />
             </div>
             {children}

@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SosIcon from '@/components/icons/SosIcon';
-import logoImg from '@/assets/soliv-logo.webp';
+import logoImg from '@/assets/soliv-logo.svg';
 import { useAuth } from '@/contexts/AuthContext';
 import { preloadRoute } from '@/lib/routePreload';
 
@@ -42,8 +42,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
         <img
           src={logoImg}
           alt="Soliv"
-          style={{ width: '80px', height: '80px' }}
-          className="object-contain select-none"
+          width={128}
+          height={55}
+          className="h-auto w-32 select-none"
           draggable={false}
         />
       </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
-import logoImg from '@/assets/soliv-logo.webp';
+import logoImg from '@/assets/soliv-logo.svg';
 import Wordmark from '@/components/Wordmark';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -77,7 +77,7 @@ const PsychologistLayout = ({ children }: { children: ReactNode }) => {
               onClick={() => navigate(PSYCHOLOGIST_HOME)}
               aria-label="Início"
             >
-              <img src={logoImg} alt="" className="h-9 w-9 select-none object-contain" draggable={false} />
+              <img src={logoImg} alt="" className="h-7 w-auto select-none" width={65} height={28} draggable={false} />
               <Wordmark className="h-[30px] text-primary" />
             </button>
             <NotificationBell />
