@@ -35,8 +35,8 @@ const LogoLoader = ({ className, label = 'Carregando' }: { className?: string; l
       d="M676 690H728L762 630L812 735L860 440L913 858L955 690H1000L1040 588L1090 735L1125 690H1196"
     />
     <style>{`
-      .logo-loader-wind { stroke: #FB6902; }
-      .logo-loader-pulse { stroke: #501892; }
+      .logo-loader-wind { stroke: #F97316; }
+      .logo-loader-pulse { stroke: hsl(var(--primary)); }
       .logo-loader path {
         stroke-dasharray: 1 1;
         animation: logo-loader-draw 2.6s cubic-bezier(.65,0,.35,1) infinite both;
