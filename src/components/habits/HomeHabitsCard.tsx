@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, PanelRightClose, PanelRightOpen, Plus, Sprout } from 'lucide-react';
+import { ChevronRight, ChevronsLeft, ChevronsRight, Plus, Sprout } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
 import ProgressRing from '@/components/habits/ProgressRing';
@@ -161,7 +161,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
 
   if (asPanel) {
     // A faixa (fechado) e o painel (aberto) ficam na mesma célula da grade e
-    // trocam por fade, enquanto a caixa cresce: a largura vai de 64 a 340px e
+    // trocam por fade, enquanto a caixa cresce: a largura vai de 88 a 340px e
     // a lista abre de altura 0 até a dela (grid-rows 0fr → 1fr). O painel tem
     // largura fixa de 340px por dentro, então o texto não se rearruma durante
     // a animação; a caixa só recorta.
@@ -169,7 +169,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
     return (
       <div
         className={`grid overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[width] ${ease} ${
-          panelOpen ? 'w-[340px]' : 'w-16'
+          panelOpen ? 'w-[340px]' : 'w-[88px]'
         }`}
       >
         <button
@@ -181,21 +181,20 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           title="Abrir Meus hábitos"
           tabIndex={panelOpen ? -1 : 0}
           aria-hidden={panelOpen}
-          className={`group flex w-16 flex-col items-center gap-2 self-start px-1.5 py-4 text-primary transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
+          className={`group flex w-[88px] items-center justify-center gap-1 self-start px-2 py-4 text-[hsl(var(--res-habits-icon))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-[hsl(var(--res-habits-tile)/0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
             panelOpen ? 'invisible opacity-0' : 'visible opacity-100 delay-100'
           }`}
         >
-          <PanelRightOpen className="mb-1 h-4 w-4 opacity-70 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-          <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-primary/10">
+          {/* Flecha à esquerda do ícone, na mesma linha: o painel abre para a esquerda. */}
+          <ChevronsLeft
+            className="h-5 w-5 shrink-0 opacity-80 transition-[opacity,transform] group-hover:-translate-x-0.5 group-hover:opacity-100"
+            aria-hidden="true"
+          />
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--res-habits-tile))]">
             <Sprout className="h-5 w-5" aria-hidden="true" />
             <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground ring-2 ring-card">
               {habits.length}
             </span>
-          </span>
-          <span className="text-center text-[11px] font-semibold leading-tight text-foreground">
-            Meus
-            <br />
-            hábitos
           </span>
         </button>
 
@@ -214,7 +213,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:text-foreground"
+              className="h-8 w-8 shrink-0 rounded-full text-[hsl(var(--res-habits-icon))] hover:bg-[hsl(var(--res-habits-tile)/0.45)] hover:text-[hsl(var(--res-habits-icon))]"
               onClick={() => setPanelOpen(false)}
               aria-expanded={true}
               aria-controls="habitos-painel"
@@ -222,7 +221,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
               title="Fechar"
               tabIndex={panelOpen ? 0 : -1}
             >
-              <PanelRightClose className="h-4 w-4" aria-hidden="true" />
+              <ChevronsRight className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
           <div className={`grid transition-[grid-template-rows] ${ease} ${panelOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
