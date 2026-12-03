@@ -181,7 +181,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           title="Abrir Meus hábitos"
           tabIndex={panelOpen ? -1 : 0}
           aria-hidden={panelOpen}
-          className={`group flex w-[88px] items-center justify-center gap-1 self-start px-2 py-4 text-[hsl(var(--res-habits-icon))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-[hsl(var(--res-habits-tile)/0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
+          className={`group flex w-[88px] items-center justify-center gap-1 self-stretch px-2 py-4 text-[hsl(var(--res-habits-icon))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-[hsl(var(--res-habits-tile)/0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
             panelOpen ? 'invisible opacity-0' : 'visible opacity-100 delay-100'
           }`}
         >
