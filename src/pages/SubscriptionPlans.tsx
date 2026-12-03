@@ -1,12 +1,10 @@
-import { EXTRA_NAMES, EXTRA_PRICES_CENTS, PLAN_LIST, formatCents, planTierRank as tierRank } from "@/lib/plans";
+import { EXTRA_NAMES, EXTRA_PRICES_CENTS, PAID_EXTRAS, PLAN_LIST, formatCents, planTierRank as tierRank } from "@/lib/plans";
 import { canSellSubscriptionsHere } from '@/lib/storePolicy';
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Check, AlertTriangle, Crown, CreditCard } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Building2, Check, CreditCard, Loader2, Lock, RefreshCw } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -299,280 +297,353 @@ const SubscriptionPlans = () => {
   // App instalado (Android/iOS): sem venda nem troca de plano (ver storePolicy).
   const inStoreApp = !canSellSubscriptionsHere();
 
+  const planEnd = formatDay(subscriptionEnd);
+
   return (
     <div className="min-h-screen bg-background">
       <PageHeader title="Planos de Assinatura" backTo="/home" />
-      <div className="max-w-4xl mx-auto p-4">
-
-
-
-        <div className="text-center mb-16">
-          <div className="mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold mb-4 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-              Escolha seu Plano
-            </h1>
-            <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Acesso completo aos nossos serviços de bem-estar mental com profissionais qualificados
+      <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+        {/* Título */}
+        <header className="mx-auto max-w-2xl text-center">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Escolha seu plano</h1>
+          <p className="mt-3 text-base text-muted-foreground text-pretty">
+            Atendimento com psicólogos de verdade e as ferramentas do app para o dia a dia.
+          </p>
+          {!inStoreApp && (
+            <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
+              <li className="flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> Sem fidelidade
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> Cancele quando quiser
+              </li>
+              <li className="flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> 7 dias para desistir com reembolso
+              </li>
+            </ul>
+          )}
+          {inStoreApp && (
+            <p role="note" className="mx-auto mt-4 max-w-md rounded-xl border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+              A contratação e a troca de planos não estão disponíveis neste app. Se você já tem um plano, ele vale aqui normalmente.
             </p>
-            {inStoreApp && (
-              <p role="note" className="mx-auto mt-4 max-w-md rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-                A contratação e a troca de planos não estão disponíveis neste app. Se você já tem um plano, ele vale aqui normalmente.
-              </p>
-            )}
-          </div>
-          
-          {fromCompany && (
-            <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-6 border border-primary/20">
-              <div className="flex flex-col items-center gap-3">
-                <Badge variant="secondary" className="text-base px-5 py-2 bg-primary/10 text-primary border border-primary/20">
-                  <Crown className="w-5 h-5 mr-2" />
-                  Plano {subscriptionTier} pela {organizationName}
-                </Badge>
-                {personalSubscriptionTier ? (
-                  <div role="note" className="max-w-md rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
-                    Você ainda paga uma assinatura própria ({personalSubscriptionTier}). Como a empresa já cobre o seu plano,
-                    você pode cancelá-la e parar de ser cobrado.
-                    <Button variant="outline" size="sm" className="mt-2 w-full bg-background" onClick={() => setShowCancelModal(true)}>
-                      Cancelar minha assinatura própria
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground">Sua empresa paga o plano. Não há cobrança para você.</p>
-                )}
-                <Button variant="outline" className="bg-background" onClick={() => navigate('/beneficio-empresa')}>
-                  Ver benefício da empresa
+          )}
+        </header>
+
+        {/* Plano vindo da empresa */}
+        {fromCompany && (
+          <section
+            aria-label="Seu plano"
+            className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <Building2 className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground">Seu plano</p>
+                  <p className="text-lg font-semibold text-foreground">
+                    Plano {subscriptionTier} pela {organizationName}
+                  </p>
+                  {!personalSubscriptionTier && (
+                    <p className="text-sm text-muted-foreground">Sua empresa paga o plano. Não há cobrança para você.</p>
+                  )}
+                </div>
+              </div>
+              <Button variant="outline" className="shrink-0" onClick={() => navigate('/beneficio-empresa')}>
+                Ver benefício da empresa
+              </Button>
+            </div>
+            {personalSubscriptionTier && (
+              <div role="note" className="mt-4 flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  Você ainda paga uma assinatura própria ({personalSubscriptionTier}). Como a empresa já cobre o seu plano,
+                  você pode cancelá-la e parar de ser cobrado.
+                </span>
+                <Button variant="outline" size="sm" className="shrink-0 bg-background" onClick={() => setShowCancelModal(true)}>
+                  Cancelar minha assinatura própria
                 </Button>
               </div>
-            </div>
-          )}
+            )}
+          </section>
+        )}
 
-          {subscribed && !fromCompany && (
-            <div className="bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-6 sm:p-8 border border-primary/20">
-              <div className="flex flex-col items-center gap-4">
-                <Badge
-                  variant="secondary"
-                  className="text-lg px-6 py-3 bg-primary/10 text-primary border border-primary/20"
-                >
-                  <Crown className="w-5 h-5 mr-2" />
-                  {cancelledPlanLabel(subscriptionTier, cancelAtPeriodEnd, subscriptionEnd) ?? `Plano Atual: ${subscriptionTier}`}
-                </Badge>
-
-                {paymentIssue ? (
-                  <div role="alert" className="w-full max-w-md rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-left text-sm text-foreground">
-                    {inStoreApp
-                      ? 'Não conseguimos cobrar a renovação do seu plano. Vamos tentar de novo nos próximos dias; se precisar de ajuda, fale com o suporte.'
-                      : 'Não conseguimos cobrar a renovação. Atualize o cartão para não perder o plano — vamos tentar cobrar de novo nos próximos dias.'}
-                  </div>
-                ) : cancelAtPeriodEnd ? (
-                  <div role="note" className="w-full max-w-md rounded-lg border border-warning/40 bg-warning/10 p-3 text-left text-sm text-foreground">
-                    Você não será cobrado de novo. Até {formatBrazilDate(subscriptionEnd ?? "")}, tudo do {subscriptionTier} continua liberado; depois, sua conta passa para o plano grátis.
-                    {!inStoreApp && <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-2 w-full bg-background"
-                      disabled={loading === "resume"}
-                      onClick={() => undo("resume", "Pronto! Sua assinatura continua.")}
-                    >
-                      {loading === "resume" ? "Reativando..." : "Manter minha assinatura"}
-                    </Button>}
-                  </div>
-                ) : pendingTier ? (
-                  <div role="note" className="w-full max-w-md rounded-lg border border-primary/30 bg-background p-3 text-left text-sm text-foreground">
-                    A partir de {formatDay(pendingFrom)}, seu plano passa a ser {pendingTier}.
-                    {!inStoreApp && <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-2 w-full"
-                      disabled={loading === "keep_current"}
-                      onClick={() => undo("keep_current", `Pronto! Você continua no ${subscriptionTier}.`)}
-                    >
-                      {loading === "keep_current" ? "Salvando..." : `Continuar no ${subscriptionTier}`}
-                    </Button>}
-                  </div>
-                ) : (
-                  subscriptionEnd && <p className="text-sm text-muted-foreground">Renova em {formatDay(subscriptionEnd)}.</p>
-                )}
-
-                {extraSubscriptions > 0 && !inStoreApp && (
-                  <div role="alert" className="w-full max-w-md rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-left text-sm text-foreground">
-                    Você tem mais de uma assinatura ativa e está sendo cobrado em dobro. Cancele a que sobrou em "Gerenciar
-                    pagamento" ou fale com o suporte para receber a diferença de volta.
-                  </div>
-                )}
-
-                <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md">
-                  {!inStoreApp && <Button
+        {/* Assinatura própria */}
+        {subscribed && !fromCompany && (
+          <section
+            aria-label="Seu plano"
+            className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                  <BadgeCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground">Seu plano</p>
+                  <p className="text-lg font-semibold text-foreground">
+                    {cancelledPlanLabel(subscriptionTier, cancelAtPeriodEnd, subscriptionEnd) ?? `Plano ${subscriptionTier}`}
+                  </p>
+                  {!paymentIssue && !cancelAtPeriodEnd && !pendingTier && planEnd && (
+                    <p className="text-sm text-muted-foreground">Renova em {planEnd}.</p>
+                  )}
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+                {!inStoreApp && (
+                  <Button
                     onClick={handleManagePayment}
                     disabled={loading === "portal"}
                     variant={paymentIssue ? "default" : "outline"}
-                    className={paymentIssue ? "flex-1 gap-2" : "flex-1 gap-2 bg-background hover:bg-muted"}
+                    className="gap-2"
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
                     {loading === "portal" ? "Abrindo..." : paymentIssue ? "Atualizar pagamento" : "Gerenciar pagamento"}
-                  </Button>}
-                  {!cancelAtPeriodEnd && (
-                    <Button
-                      onClick={() => setShowCancelModal(true)}
-                      variant="outline"
-                      className="flex-1 bg-background hover:bg-muted"
-                    >
-                      Cancelar assinatura
-                    </Button>
-                  )}
-                </div>
-                {!inStoreApp && <p className="text-xs text-muted-foreground">Cartão, faturas e recibos ficam em "Gerenciar pagamento".</p>}
+                  </Button>
+                )}
+                {!cancelAtPeriodEnd && (
+                  <Button
+                    onClick={() => setShowCancelModal(true)}
+                    variant="ghost"
+                    className="text-muted-foreground hover:text-foreground"
+                  >
+                    Cancelar assinatura
+                  </Button>
+                )}
               </div>
             </div>
-          )}
-        </div>
 
-        <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {plans.map((plan) => (
-            <Card 
-              key={plan.id} 
-              className={`relative transition-all duration-300 ${
-                plan.popular 
-                  ? 'border-primary shadow-2xl scale-105 bg-gradient-to-b from-primary/5 to-accent/5' 
-                  : 'border-border hover:border-primary/50'
-              } ${
-                subscriptionTier === plan.name ? 'ring-2 ring-primary shadow-primary/25' : ''
-              }`}
-            >
-              {plan.popular && (
-                <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg">
-                  <Crown className="w-4 h-4 mr-1" />
-                  Mais Popular
-                </Badge>
-              )}
-              
-              <CardHeader className="text-center pb-8">
-                <CardTitle className="text-2xl mb-2">{plan.name}</CardTitle>
+            {paymentIssue ? (
+              <div role="alert" className="mt-4 flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-foreground">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+                <span>
+                  {inStoreApp
+                    ? 'Não conseguimos cobrar a renovação do seu plano. Vamos tentar de novo nos próximos dias; se precisar de ajuda, fale com o suporte.'
+                    : 'Não conseguimos cobrar a renovação. Atualize o cartão para não perder o plano — vamos tentar cobrar de novo nos próximos dias.'}
+                </span>
+              </div>
+            ) : cancelAtPeriodEnd ? (
+              <div role="note" className="mt-4 flex flex-col gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  Você não será cobrado de novo. Até {formatBrazilDate(subscriptionEnd ?? "")}, tudo do {subscriptionTier} continua liberado; depois, sua conta passa para o plano grátis.
+                </span>
                 {!inStoreApp && (
-                  <div className="mb-4">
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className="text-4xl font-bold text-foreground">{plan.price}</span>
-                      <span className="text-lg text-muted-foreground">{plan.period}</span>
-                    </div>
-                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 bg-background"
+                    disabled={loading === "resume"}
+                    onClick={() => undo("resume", "Pronto! Sua assinatura continua.")}
+                  >
+                    {loading === "resume" ? "Reativando..." : "Manter minha assinatura"}
+                  </Button>
                 )}
-              </CardHeader>
-              
-              <CardContent className="space-y-8">
-                <ul className="space-y-4">
-                  {plan.features.map((feature, index) => (
-                    <li key={index} className="flex items-start gap-3">
-                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <Check className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="text-sm leading-relaxed">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                {(() => {
-                  const includedByCompany = fromCompany && tierRank(plan.name) <= tierRank(subscriptionTier);
-                  const isCurrent = subscribed && !fromCompany && subscriptionTier === plan.name;
-                  const isScheduled = !fromCompany && pendingTier === plan.name;
-                  // Quem já paga troca de plano na mesma assinatura (nunca um
-                  // segundo checkout, que cobraria as duas).
-                  const switchesPlan = subscribed && !fromCompany && !isCurrent;
-                  if (inStoreApp) {
-                    // Sem venda no app: só mostra qual é o plano da pessoa.
-                    if (!isCurrent && !includedByCompany && !isScheduled) return null;
-                    return (
-                      <Badge variant="secondary" className="flex w-full justify-center gap-2 py-3 text-base">
-                        <Crown className="w-5 h-5" />
-                        {includedByCompany ? 'Incluído no plano da empresa' : isScheduled ? `Começa em ${formatDay(pendingFrom)}` : 'Plano Atual'}
-                      </Badge>
-                    );
-                  }
-                  const label = loading === plan.id
-                    ? null
-                    : includedByCompany
-                      ? "Incluído no plano da empresa"
-                      : isCurrent
-                        ? "Plano Atual"
-                        : isScheduled
-                          ? `Começa em ${formatDay(pendingFrom)}`
-                          : switchesPlan
-                            ? `Mudar para ${plan.name}`
-                            : "Assinar Agora";
-                  return (
-                    <Button
-                      onClick={() => (switchesPlan ? openChange(plan.name) : handleSubscribe(plan))}
-                      disabled={loading === plan.id || includedByCompany || isCurrent || isScheduled || (switchesPlan && paymentIssue)}
-                      className={`w-full py-6 text-lg font-semibold ${
-                        plan.popular ? 'bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90' : ''
-                      }`}
-                      variant={isCurrent ? "secondary" : "default"}
-                      size="lg"
-                    >
-                      {label === null ? (
-                        <div className="flex items-center gap-2">
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                          Processando...
-                        </div>
-                      ) : isCurrent ? (
-                        <div className="flex items-center gap-2">
-                          <Crown className="w-5 h-5" />
-                          {label}
-                        </div>
-                      ) : (
-                        label
-                      )}
-                    </Button>
-                  );
-                })()}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+              </div>
+            ) : pendingTier ? (
+              <div role="note" className="mt-4 flex flex-col gap-3 rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between">
+                <span>A partir de {formatDay(pendingFrom)}, seu plano passa a ser {pendingTier}.</span>
+                {!inStoreApp && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 bg-background"
+                    disabled={loading === "keep_current"}
+                    onClick={() => undo("keep_current", `Pronto! Você continua no ${subscriptionTier}.`)}
+                  >
+                    {loading === "keep_current" ? "Salvando..." : `Continuar no ${subscriptionTier}`}
+                  </Button>
+                )}
+              </div>
+            ) : null}
 
-        <section aria-labelledby="avulsos" className="mx-auto mt-10 max-w-3xl rounded-2xl border border-border bg-card p-5">
-          <h2 id="avulsos" className="text-lg font-semibold text-foreground">Atendimentos avulsos</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Precisa de mais um atendimento no mês, ou não quer assinar? Compre só o que usar, cobrado na hora no cartão.
-          </p>
-          <table className="mt-4 w-full text-sm">
-            <thead>
-              <tr className="text-left text-muted-foreground">
-                <th className="py-1 font-medium"></th>
-                <th className="py-1 font-medium">Sem plano</th>
-                <th className="py-1 font-medium">Com plano</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(['sos', 'appointment'] as const).map((kind) => (
-                <tr key={kind} className="border-t border-border">
-                  <td className="py-2 text-foreground">{EXTRA_NAMES[kind]}</td>
-                  <td className="py-2">{formatCents(EXTRA_PRICES_CENTS.free[kind])}</td>
-                  <td className="py-2 font-medium text-primary">{formatCents(EXTRA_PRICES_CENTS.plan[kind])}</td>
+            {extraSubscriptions > 0 && !inStoreApp && (
+              <div role="alert" className="mt-4 flex gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-foreground">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+                <span>
+                  Você tem mais de uma assinatura ativa e está sendo cobrado em dobro. Cancele a que sobrou em "Gerenciar
+                  pagamento" ou fale com o suporte para receber a diferença de volta.
+                </span>
+              </div>
+            )}
+
+            {!inStoreApp && (
+              <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
+                Cartão, faturas e recibos ficam em "Gerenciar pagamento".
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* Planos */}
+        <ul className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+          {plans.map((plan) => {
+            const includedByCompany = fromCompany && tierRank(plan.name) <= tierRank(subscriptionTier);
+            const isCurrent = subscribed && !fromCompany && subscriptionTier === plan.name;
+            const isScheduled = !fromCompany && pendingTier === plan.name;
+            // Quem já paga troca de plano na mesma assinatura (nunca um
+            // segundo checkout, que cobraria as duas).
+            const switchesPlan = subscribed && !fromCompany && !isCurrent;
+            const highlight = isCurrent || includedByCompany;
+            // Só o que muda de um plano para outro fica em destaque; o resto vem depois, mais leve.
+            const own = plan.features.filter((f) => !PAID_EXTRAS.includes(f));
+            const common = plan.features.filter((f) => PAID_EXTRAS.includes(f));
+
+            let action: React.ReactNode = null;
+            if (inStoreApp) {
+              // Sem venda no app: só mostra qual é o plano da pessoa.
+              if (isCurrent || includedByCompany || isScheduled) {
+                action = (
+                  <div className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-muted text-sm font-medium text-foreground">
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                    {includedByCompany ? 'Incluído no plano da empresa' : isScheduled ? `Começa em ${formatDay(pendingFrom)}` : 'Plano Atual'}
+                  </div>
+                );
+              }
+            } else {
+              const label = loading === plan.id
+                ? null
+                : includedByCompany
+                  ? "Incluído no plano da empresa"
+                  : isCurrent
+                    ? "Plano Atual"
+                    : isScheduled
+                      ? `Começa em ${formatDay(pendingFrom)}`
+                      : switchesPlan
+                        ? `Mudar para ${plan.name}`
+                        : "Assinar Agora";
+              action = (
+                <Button
+                  onClick={() => (switchesPlan ? openChange(plan.name) : handleSubscribe(plan))}
+                  disabled={loading === plan.id || includedByCompany || isCurrent || isScheduled || (switchesPlan && paymentIssue)}
+                  className="h-11 w-full text-base font-semibold"
+                  variant={isCurrent || includedByCompany || isScheduled ? "secondary" : plan.popular ? "default" : "outline"}
+                >
+                  {label === null ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      Processando...
+                    </span>
+                  ) : isCurrent ? (
+                    <span className="flex items-center gap-2">
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      {label}
+                    </span>
+                  ) : (
+                    label
+                  )}
+                </Button>
+              );
+            }
+
+            return (
+              <li
+                key={plan.id}
+                className={`relative flex flex-col rounded-2xl border bg-card p-6 shadow-sm ${
+                  highlight
+                    ? 'border-primary ring-1 ring-primary'
+                    : plan.popular
+                      ? 'border-primary/50'
+                      : 'border-border'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold text-foreground">{plan.name}</h2>
+                  {highlight ? (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                      {includedByCompany ? 'Da empresa' : 'Seu plano'}
+                    </span>
+                  ) : plan.popular ? (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+                      Mais escolhido
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">Atendimento: {plan.consultation}</p>
+
+                {!inStoreApp && (
+                  <p className="mt-5 flex items-baseline gap-1">
+                    <span className="text-4xl font-semibold tracking-tight tabular-nums text-foreground">{plan.price}</span>
+                    <span className="text-sm text-muted-foreground">{plan.period}</span>
+                  </p>
+                )}
+
+                {action && <div className="mt-5">{action}</div>}
+
+                <div className="mt-6 border-t border-border pt-5">
+                  <ul className="space-y-3">
+                    {own.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-sm font-medium text-foreground">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                    {common.map((feature) => (
+                      <li key={feature} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/70" aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Avulsos */}
+        <section aria-labelledby="avulsos" className="mt-10 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
+          <div className="sm:flex sm:items-start sm:justify-between sm:gap-8">
+            <div className="max-w-md">
+              <h2 id="avulsos" className="text-base font-semibold text-foreground">Atendimentos avulsos</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Precisa de mais um atendimento no mês, ou não quer assinar? Compre só o que usar, cobrado na hora no cartão.
+              </p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Para comprar, toque em SOS ou em Agendar consulta quando o seu plano não tiver mais o atendimento do mês.
+              </p>
+            </div>
+            <table className="mt-5 w-full text-sm sm:mt-0 sm:max-w-sm">
+              <thead>
+                <tr className="text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <th className="pb-2 font-medium"><span className="sr-only">Atendimento</span></th>
+                  <th className="pb-2 text-right font-medium">Sem plano</th>
+                  <th className="pb-2 text-right font-medium">Com plano</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Para comprar, toque em SOS ou em Agendar consulta quando o seu plano não tiver mais o atendimento do mês.
-          </p>
+              </thead>
+              <tbody>
+                {(['sos', 'appointment'] as const).map((kind) => (
+                  <tr key={kind} className="border-t border-border">
+                    <td className="py-3 text-foreground">{EXTRA_NAMES[kind]}</td>
+                    <td className="py-3 text-right tabular-nums text-muted-foreground">{formatCents(EXTRA_PRICES_CENTS.free[kind])}</td>
+                    <td className="py-3 text-right font-semibold tabular-nums text-primary">{formatCents(EXTRA_PRICES_CENTS.plan[kind])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
 
-        <div className="mt-12 text-center">
+        {/* Rodapé */}
+        <footer className="mt-10 flex flex-col items-center gap-3 text-center text-sm text-muted-foreground">
+          {!inStoreApp && (
+            <p className="flex items-center gap-1.5">
+              <Lock className="h-4 w-4" aria-hidden="true" />
+              Pagamento seguro pelo Stripe. O Soliv não guarda os dados do seu cartão.
+            </p>
+          )}
           {!fromCompany && (
-            <p className="mb-4 text-sm text-muted-foreground">
+            <p>
               Sua empresa oferece o Soliv?{' '}
-              <button type="button" className="font-medium text-primary underline underline-offset-2" onClick={() => navigate('/beneficio-empresa')}>
+              <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={() => navigate('/beneficio-empresa')}>
                 Usar o código da empresa
               </button>
             </p>
           )}
-          <Button 
-            onClick={() => checkSubscription({ force: true })}
-            variant="ghost"
-            size="sm"
-          >
+          <Button onClick={() => checkSubscription({ force: true })} variant="ghost" size="sm" className="gap-1.5 text-muted-foreground">
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Atualizar Status da Assinatura
           </Button>
-        </div>
+        </footer>
       </div>
 
       {/* Cancel Confirmation Modal */}
