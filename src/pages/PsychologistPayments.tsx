@@ -8,6 +8,7 @@ import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import PageTitle from '@/components/PageTitle';
 import PayoutHistory from '@/components/payments/PayoutHistory';
 import StripePayoutSetupCard from '@/components/payments/StripePayoutSetupCard';
+import { formatIsoDate, nextPayout, payoutForServiceDate, todayInBrasilia } from '@/lib/payoutCalendar';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import {
   CreditCard,
@@ -58,6 +59,7 @@ const PsychologistPayments = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [payment, setPayment] = useState<PaymentRow | null>(null);
   const [psychologistId, setPsychologistId] = useState<string | null>(null);
+  const [currentMonth, setCurrentMonth] = useState<{ scheduled_count: number; emergency_count: number; total_amount: number } | null>(null);
 
   useEffect(() => {
     document.title = 'Meus Pagamentos | Soliv';
@@ -94,6 +96,10 @@ const PsychologistPayments = () => {
 
       if (error) throw error;
       setPayment(data as PaymentRow | null);
+
+      // Mês em andamento: entra no fechamento do dia 1º do mês que vem.
+      const { data: preview } = await supabase.rpc('get_my_current_month_payout_preview');
+      setCurrentMonth(preview?.[0] ?? null);
     } catch (e: unknown) {
       toast({
         title: 'Erro ao carregar pagamentos',
@@ -122,6 +128,9 @@ const PsychologistPayments = () => {
   const emergencyPending = payment?.emergency_pending_count ?? 0;
   const scheduledPaid = payment?.scheduled_paid_count ?? 0;
   const emergencyPaid = payment?.emergency_paid_count ?? 0;
+  const today = todayInBrasilia();
+  const upcoming = nextPayout(today);
+  const currentMonthPayout = payoutForServiceDate(today);
 
   return (
     <div className="w-full space-y-6">
@@ -148,7 +157,10 @@ const PsychologistPayments = () => {
                     {formatCurrency(totalPending)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {scheduledPending + emergencyPending} consulta(s) pendente(s)
+                    {scheduledPending + emergencyPending} atendimento(s) de meses encerrados
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Próximo repasse: <span className="font-medium text-foreground">{formatIsoDate(upcoming.payoutDate)}</span>
                   </p>
                 </div>
                 <div className="rounded-lg bg-primary/10 p-2.5">
@@ -179,6 +191,33 @@ const PsychologistPayments = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* Mês em andamento */}
+        <Card className="border-border/60">
+          <CardContent className="p-5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  Mês em andamento
+                </p>
+                <p className="text-2xl font-bold mt-1">{formatCurrency(currentMonth?.total_amount ?? 0)}</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {(currentMonth?.scheduled_count ?? 0) + (currentMonth?.emergency_count ?? 0)} atendimento(s) desde{' '}
+                  {formatIsoDate(currentMonthPayout.periodStart)} · entra no repasse de{' '}
+                  {formatIsoDate(currentMonthPayout.payoutDate)}
+                </p>
+              </div>
+              <div className="rounded-lg bg-muted p-2.5">
+                <Calendar className="w-5 h-5 text-muted-foreground" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <p className="text-xs text-muted-foreground -mt-2">
+          Os atendimentos de 1º ao último dia de cada mês são pagos no 5º dia útil do mês seguinte.
+          O que você atende a partir do dia 1º já conta para o mês novo.
+        </p>
 
         {/* Breakdown */}
         <Card>
@@ -260,7 +299,7 @@ const PsychologistPayments = () => {
               <CreditCard className="w-4 h-4" /> Chave PIX para recebimento
             </CardTitle>
             <CardDescription>
-              Os repasses são feitos semanalmente para a chave cadastrada.
+              Usada quando sua conta de recebimento no Stripe ainda não está ativa.
             </CardDescription>
           </CardHeader>
           <CardContent>

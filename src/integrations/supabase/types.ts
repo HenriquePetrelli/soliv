@@ -3570,6 +3570,14 @@ export type Database = {
         }[]
       }
       get_login_state: { Args: never; Returns: Json }
+      get_my_current_month_payout_preview: {
+        Args: never
+        Returns: {
+          emergency_count: number
+          scheduled_count: number
+          total_amount: number
+        }[]
+      }
       get_my_psychologist_private: {
         Args: never
         Returns: {

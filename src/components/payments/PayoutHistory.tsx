@@ -10,7 +10,7 @@ interface PayoutLog {
   amount_paid: number | null;
   scheduled_count: number | null;
   emergency_count: number | null;
-  details: { pix_e2e_id?: string; receipt_path?: string | null } | null;
+  details: { pix_e2e_id?: string; receipt_path?: string | null; stripe_transfer_id?: string } | null;
 }
 
 const formatCurrency = (v: number) =>
@@ -57,7 +57,7 @@ export const PayoutHistory = ({ psychologistId }: { psychologistId: string }) =>
         <CardTitle className="flex items-center gap-2 text-base">
           <Receipt className="w-4 h-4" /> Repasses recebidos
         </CardTitle>
-        <CardDescription>Cada repasse traz o código E2E do PIX para você conferir no extrato do banco.</CardDescription>
+        <CardDescription>Repasse no 5º dia útil de cada mês. Pelo Stripe, aparece no painel de recebimentos; por Pix, com o código E2E para conferir no extrato.</CardDescription>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -77,6 +77,11 @@ export const PayoutHistory = ({ psychologistId }: { psychologistId: string }) =>
                 <p className="text-xs text-muted-foreground">
                   {log.scheduled_count ?? 0} agendada(s) · {log.emergency_count ?? 0} emergência(s)
                 </p>
+                {log.details?.stripe_transfer_id && (
+                  <p className="mt-1 break-all text-xs text-foreground">
+                    Enviado pelo Stripe <span className="font-mono text-muted-foreground">{log.details.stripe_transfer_id}</span>
+                  </p>
+                )}
                 {log.details?.pix_e2e_id && (
                   <p className="mt-1 break-all font-mono text-xs text-foreground">E2E {log.details.pix_e2e_id}</p>
                 )}

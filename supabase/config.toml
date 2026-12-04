@@ -89,6 +89,9 @@ verify_jwt = true
 [functions.psychologist-stripe-connect]
 verify_jwt = true
 
+[functions.stripe-monthly-payout]
+verify_jwt = true
+
 [functions.admin-psychologist-management]
 verify_jwt = false
 

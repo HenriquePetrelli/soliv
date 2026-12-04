@@ -26,7 +26,8 @@
 | `purge-old-notifications` | Todo dia, 4h50 | Apaga avisos lidos com mais de 90 dias, qualquer aviso com mais de 180 dias e registros de envio com mais de 30 dias | 07 |
 | `chat-photos-cleanup` | Todo dia, 4h40 | Chat: apaga do storage as fotos de conversas que já foram apagadas (função `chat-cleanup`) | 06 |
 | `reset-weekly-goals-sunday` | Domingo, 3h05 (0h05 em Brasília) | Convida a revisar as metas da semana; não apaga nada (as escolhidas continuam). Semanas com mais de 6 meses saem do banco | 12 |
-| `weekly-payment-sync` | Segunda, 9h | Atualiza os valores de repasse | 09 |
+| `monthly-payment-close` | Dia 1º, 3h10 (0h10 em Brasília) | Fecha o mês: leva ao repasse os atendimentos do mês que terminou (substituiu a `weekly-payment-sync`) | 09 |
+| `monthly-stripe-payout` | Dias úteis, 12h17 (9h17 em Brasília) | Do 5º ao 8º dia útil, chama `stripe-monthly-payout` (repasse pelo Stripe); fora disso não faz nada | 09 |
 | `cleanup-quarterly-activities-weekly` | Domingo, 3h15 | Apaga atividades com mais de 3 meses do histórico | 12 |
 | `purge-cron-history` | Todo dia, 5h20 | Apaga o histórico de execuções das rotinas (`cron.job_run_details`) com mais de 14 dias; antes crescia para sempre (milhares de linhas por dia) | 21 |
 | `warn-appointments-before-plan-end` | Todo dia, 12h12 (9h12 em Brasília) | Avisa, 3 dias antes, quem tem plano que não vai renovar e consulta marcada para depois do fim (uma vez por consulta) | 08 |

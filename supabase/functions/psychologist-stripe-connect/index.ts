@@ -16,8 +16,9 @@ import { accountRow, buildIndividualPrefill, connectStatus } from "../_shared/co
 //               bancária, termos, data de nascimento, documento se pedido);
 //   "dashboard" link para o painel Express (saldo, repasses, trocar o banco).
 //
-// Repasse manual: o Stripe não paga sozinho; o Soliv decide quando (ver
-// docs/guia-configuracoes-externas.md, "Stripe Connect").
+// Depósito diário no banco do psicólogo: o dinheiro só chega à conta dele no
+// Stripe no 5º dia útil de cada mês (stripe-monthly-payout), então o depósito
+// sai logo depois dessa transferência.
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -113,7 +114,7 @@ serve(monitored("psychologist-stripe-connect", async (req) => {
           url: Deno.env.get("APP_ORIGIN") ?? "https://solivsaude.com.br",
         },
         capabilities: { transfers: { requested: true } },
-        settings: { payouts: { schedule: { interval: "manual" } } },
+        settings: { payouts: { schedule: { interval: "daily" } } },
         metadata: { psychologist_id: psych.id, user_id: user.id, origin: "soliv" },
       };
       const individual = buildIndividualPrefill(psych);

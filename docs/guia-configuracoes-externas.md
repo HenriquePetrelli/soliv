@@ -188,14 +188,16 @@ Para conferir no banco: `select title, push_attempts, push_sent_at from notifica
 
 ## 7. Stripe Connect (conta de recebimento do psicólogo)
 
-**Por quê:** o psicólogo cadastra a conta bancária dele direto no Stripe (tela **Pagamentos → Conta para recebimento**). Nome, CPF, e-mail, telefone e cidade vão pré-preenchidos com o cadastro do Soliv; ele completa o banco, a data de nascimento e aceita os termos do Stripe. A conta é criada com **repasse manual**: o Stripe não paga sozinho, o Soliv decide quando (por exemplo, a cada 20 dias).
+**Por quê:** o psicólogo cadastra a conta bancária dele direto no Stripe (tela **Pagamentos → Conta para recebimento**). Nome, CPF, e-mail, telefone e cidade vão pré-preenchidos com o cadastro do Soliv; ele completa o banco, a data de nascimento e aceita os termos do Stripe. O Soliv transfere o valor do mês para a conta dele no 5º dia útil (função `stripe-monthly-payout`) e o Stripe deposita no banco dele em seguida (depósito diário).
 
 1. [dashboard.stripe.com](https://dashboard.stripe.com) → **Connect → Get started**. Escolha plataforma/marketplace, contas **Express**, e confirme que o Brasil está disponível para contas conectadas de pessoa física. Faça primeiro no modo de teste.
 2. **Connect → Settings → Branding:** nome "Soliv", ícone e cor, para o formulário aparecer com a marca do Soliv.
 3. **Connect → Settings → Express dashboard:** deixe ligado o acesso ao painel Express (o botão "Ver painel de recebimentos" usa ele).
 4. **Developers → Webhooks → Add destination:** em **Events from**, escolha **Connected accounts**. Mesma URL do passo 6 (`https://ihrrgmmsfuvlasmzdmwf.supabase.co/functions/v1/stripe-webhook`), evento `account.updated`.
 5. Copie o **Signing secret** desse novo destino e cadastre como secret `STRIPE_CONNECT_WEBHOOK_SECRET` (é diferente do `STRIPE_WEBHOOK_SECRET`).
-6. Aplique a migração `20261204120000_stripe_connect_psicologos.sql` e publique as funções `psychologist-stripe-connect` e `stripe-webhook`.
+6. Aplique as migrações `20261204120000_stripe_connect_psicologos.sql` e `20261204130000_repasse_mensal_quinto_dia_util.sql` e publique as funções `psychologist-stripe-connect`, `stripe-monthly-payout` e `stripe-webhook`.
+7. **Saldo:** a transferência sai do saldo **disponível** do Soliv no Stripe. Confira em **Balances** que, no 5º dia útil, o disponível cobre o total dos repasses (pagamentos de cartão levam alguns dias para ficar disponíveis). Se faltar, a transferência é recusada e a rotina tenta de novo nos 3 dias úteis seguintes.
+8. Só depois de testar, cadastre o secret `STRIPE_AUTO_PAYOUTS` com o valor `on`. Sem ele, a função não transfere nada e todos continuam no Pix.
 
 **Teste (modo de teste):**
 1. Entre como psicólogo aprovado → **Pagamentos** → **Configurar recebimentos** → abre o Stripe com nome, CPF e e-mail já preenchidos.
@@ -203,7 +205,9 @@ Para conferir no banco: `select title, push_attempts, push_sent_at from notifica
 3. Ao voltar para o Soliv, o cartão mostra **Ativo** (ou **Em verificação** por alguns instantes).
 4. Stripe → no destino de Connected accounts → a entrega de `account.updated` deve ter resposta **200**.
 
-**Ainda não feito:** o repasse automático (transferir o valor de cada psicólogo para a conta Stripe dele a cada fechamento). Por enquanto, o fechamento e o pagamento por Pix continuam como antes.
+5. Repasse (modo de teste, com `STRIPE_AUTO_PAYOUTS = on`): com um atendimento do mês passado no pendente, chame a função `stripe-monthly-payout` como admin (ou espere o 5º dia útil) → o pendente zera, o psicólogo vê "Enviado pelo Stripe" em Repasses recebidos e a transferência aparece no Stripe em **Connect → Transfers**.
+
+**Atenção no dia do repasse:** não pague por Pix (fora do app) quem tem a conta do Stripe ativa. O painel não deixa confirmar o mesmo valor duas vezes, mas um Pix feito fora do app sem confirmar no painel seria pago de novo pelo Stripe.
 
 ---
 

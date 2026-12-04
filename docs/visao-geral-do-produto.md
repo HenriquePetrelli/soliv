@@ -133,7 +133,7 @@ Status possíveis do chamado: `pending`, `accepted`, `in_progress`, `completed`,
 - O plano define o limite de uso de SOS (contabilizado no banco a cada atendimento consumido) e, para Flex e Completo, uma cota mensal de consultas agendadas (no Flex, a mesma cota do SOS) (`appointments_used_this_month`/`appointments_last_used`, mesma lógica de reset por mês corrido do SOS). A cota é aplicada tanto na UI (aviso antes de abrir o agendamento) quanto no backend (edge function `appointments` recusa o agendamento se o plano não for Flex ou Completo ou a cota já tiver sido usada no mês — antes só a UI bloqueava, e a função aceitava qualquer chamada autenticada).
 - Bloqueios esperados do SOS (sem assinatura, sem cota ou conta bloqueada) são exibidos como aviso de negócio e não interrompem o app com erro de execução.
 - `check-subscription` sincroniza o estado da assinatura com o app.
-- Repasses aos psicólogos: valor fixo por atendimento (consulta agendada R$ 85,00; SOS R$ 40,00, desde 2026-11-07); admin acompanha atendimentos realizados e o sistema processa o fechamento semanal (segundas, 9h).
+- Repasses aos psicólogos: valor fixo por atendimento (consulta agendada R$ 85,00; SOS R$ 40,00, desde 2026-11-07); atendimentos de 1º ao último dia do mês pagos no 5º dia útil do mês seguinte, pelo Stripe Connect (quem tem a conta de recebimento ativa) ou por Pix confirmado pelo admin.
 - Psicólogo acompanha os próprios ganhos em `/psychologist-payments`.
 
 ---
@@ -172,7 +172,8 @@ Navegação do paciente: menus lateral e inferior persistem entre Home, Chat, Co
 |---|---|
 | Finalização de sessões SOS travadas | a cada minuto |
 | Limpeza de cadastros de psicólogos rejeitados | diária (03h) |
-| Fechamento/pagamentos semanais | segundas, 09h |
+| Fechamento mensal dos repasses | dia 1º, 0h10 |
+| Repasse pelo Stripe | 5º dia útil (e até o 8º para o que falhou), 9h17 |
 | Reset de metas semanais | segundas (madrugada) |
 | Limpeza de atividades trimestrais | semanal |
 

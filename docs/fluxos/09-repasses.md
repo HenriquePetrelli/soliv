@@ -1,7 +1,7 @@
 # 09. Repasses aos psicólogos
 
 > **Status:** Pronto, com decisão pendente (SOS atendidos antes de 2026-10-04).
-> **Última verificação:** 2026-11-02 (SOS por mensagem: 5 min entre a 1ª resposta e o fim, com 3 respostas do psicólogo). Antes: 2026-10-28 (decisões de produto: SOS só com 5 minutos de chamada; repasses de psicólogo excluído arquivados por 5 anos; SOS antigos sem repasse apagados do livro). Antes: 2026-10-19 (varredura de funcionamento: cada item sabe se foi pago, pendente calculado a partir do livro, consulta interrompida sai do repasse enquanto não paga, confirmação numa operação só com E2E único, semana fechada no horário de Brasília). Antes: 2026-10-04 (só entram chamadas que conectaram; chave Pix sempre atual).
+> **Última verificação:** 2026-12-04 (repasse mensal no 5º dia útil; pagamento pelo Stripe Connect para quem tem a conta de recebimento ativa, Pix para os demais). Antes: 2026-11-02 (SOS por mensagem: 5 min entre a 1ª resposta e o fim, com 3 respostas do psicólogo). Antes: 2026-10-28 (decisões de produto: SOS só com 5 minutos de chamada; repasses de psicólogo excluído arquivados por 5 anos; SOS antigos sem repasse apagados do livro). Antes: 2026-10-19 (varredura de funcionamento: cada item sabe se foi pago, pendente calculado a partir do livro, consulta interrompida sai do repasse enquanto não paga, confirmação numa operação só com E2E único, semana fechada no horário de Brasília). Antes: 2026-10-04 (só entram chamadas que conectaram; chave Pix sempre atual).
 > **Quem usa:** admin (paga) e psicólogo (acompanha).
 
 ## Resumo
@@ -17,7 +17,13 @@ Valores fixos, iguais para todos os planos (Essencial, Flex, Completo e empresa)
 
 Atendimentos avulsos (ficha 08) entram no repasse do mesmo jeito e pelos mesmos valores.
 
-O admin paga por PIX fora do app e registra no painel com o **código E2E do PIX**. O psicólogo vê o pendente, o pago e os comprovantes.
+**Quando paga:** os atendimentos de 1º ao último dia do mês (horário de Brasília) são pagos no **5º dia útil do mês seguinte**. O que acontece a partir do dia 1º, mesmo antes do 5º dia útil, já é do mês novo e vai para o repasse seguinte. Dia útil: segunda a sexta, fora feriados nacionais e dias sem expediente bancário (Carnaval, Sexta-feira Santa, Corpus Christi); feriados estaduais e municipais não contam.
+
+**Como paga:**
+- **Pelo Stripe** (psicólogo com a conta de recebimento ativa, ficha "Conta para recebimento" em Pagamentos): transferência automática no 5º dia útil; o Stripe deposita no banco dele em seguida.
+- **Por Pix** (os demais): o admin paga fora do app e registra no painel com o **código E2E do PIX**, como antes.
+
+O psicólogo vê o pendente, a prévia do mês em andamento, o pago e os comprovantes.
 
 ## Telas
 
@@ -28,8 +34,9 @@ O admin paga por PIX fora do app e registra no painel com o **código E2E do PIX
 
 ## Como funciona
 
-1. **Contagem** (`sync_psychologist_payments`): cada consulta ou SOS concluído, em que a chamada conectou (`webrtc_sessions.connected_at`), entra **uma única vez** num livro de itens (`payout_items`, chave única por origem). O valor pendente é **a soma dos itens ainda não pagos** (`recompute_psychologist_pending`), recalculada a cada sincronização e a cada ajuste. Rodar várias vezes não duplica. Entram as semanas fechadas até a última segunda-feira, 0h no horário de Brasília.
-2. **Quando roda**: toda segunda às 9h (rotina `weekly-payment-sync`, que chama a edge function `payment-sync`) e quando o admin toca em "Sincronizar".
+1. **Fechamento** (`sync_psychologist_payments`): cada consulta ou SOS concluído, em que a chamada conectou (`webrtc_sessions.connected_at`), entra **uma única vez** num livro de itens (`payout_items`, chave única por origem). O valor pendente é **a soma dos itens ainda não pagos** (`recompute_psychologist_pending`), recalculada a cada fechamento e a cada ajuste. Rodar várias vezes não duplica. Entram só os **meses encerrados** (até o dia 1º do mês atual, 0h em Brasília); o mês em andamento aparece para o psicólogo como prévia (`get_my_current_month_payout_preview`).
+2. **Quando roda**: dia 1º de cada mês, 0h10 em Brasília (rotina `monthly-payment-close`), quando o admin toca em "Sincronizar" e no começo do pagamento pelo Stripe.
+2b. **Pagamento pelo Stripe** (`stripe-monthly-payout`, rotina `monthly-stripe-payout`, dias úteis às 9h17, só do 5º ao 8º dia útil — `is_payout_window`): para cada psicólogo com pendente e conta ativa, `reserve_stripe_payout` separa os itens num registro "em envio" (`stripe_transfer_processing`; saem do pendente, o admin não consegue pagá-los por Pix), cria a transferência no Stripe (`transfer_group` = id do registro) e `finalize_stripe_payout` marca como pago (`payment_confirmed`, com `stripe_transfer_id`). Recusa do Stripe (ex.: saldo insuficiente) → `revert_stripe_payout` devolve ao pendente e a rotina tenta de novo no dia útil seguinte. Erro de rede fica "em envio" e é conferido pelo `transfer_group` na próxima execução (nunca transfere duas vezes). Sem conta ativa: aviso ao psicólogo e fica para o Pix. Desligado enquanto o secret `STRIPE_AUTO_PAYOUTS` não for `on`.
 3. **Pagar**: o admin faz o PIX e, no painel, toca em "Confirmar". Informa o **E2E** (32 caracteres, obrigatório) e, se quiser, o comprovante (imagem ou PDF até 5 MB).
 4. **Confirmar** (`confirm-payment` → `confirm_psychologist_payout`, numa operação só no banco): só confirma se o valor pendente ainda for o que o admin viu. Marca cada item como pago (`paid_at`, `payment_log_id`), atualiza os totais e grava o registro com o E2E, tudo junto. Assim, dois cliques ou duas abas não pagam duas vezes, atendimentos novos no meio do caminho não entram sem ser vistos, e o repasse nunca fica pago sem o E2E registrado. E2E já usado é recusado (índice único).
 5. **Psicólogo** vê em "Repasses recebidos" o E2E para conferir no extrato e o comprovante (link temporário).
@@ -49,7 +56,8 @@ O admin paga por PIX fora do app e registra no painel com o **código E2E do PIX
 
 - **Telas e componentes**: `src/pages/PsychologistPayments.tsx`; em `src/components/payments/`: `PaymentsPanel`, `ConfirmPayoutDialog`, `PaymentDetailsModal`, `PayoutHistory`.
 - **Hooks**: `usePayments`.
-- **Edge functions**: `payment-sync` (admin ou rotina agendada), `confirm-payment`.
+- **Edge functions**: `payment-sync` (admin), `confirm-payment`, `stripe-monthly-payout` (rotina ou admin), `psychologist-stripe-connect` (cadastro da conta).
+- **Calendário**: `src/lib/payoutCalendar.ts` (tela) e, no banco, `fifth_business_day`, `is_business_day`, `is_bank_holiday`, `is_payout_window` (migração `20261204130000_repasse_mensal_quinto_dia_util.sql`).
 - **Banco**: `payout_items` (com `paid_at` e `payment_log_id`), `psychologist_payments`, `payment_logs` (E2E único); bucket `payment-receipts`. Funções: `sync_psychologist_payments`, `recompute_psychologist_pending`, `confirm_psychologist_payout`, `report_consultation_problem`, `appointment_call_connected`, `sos_call_connected`; gatilho `sync_payment_pix_key`. Migração mais recente: `20261010211027_982927ac-d7c2-4159-82ba-63c00c401de7.sql`.
 
 ## Como validar
@@ -94,4 +102,6 @@ where psychologist_id = '<id>' order by created_at desc;
 | SOS ou consulta concluída não entrou | A chamada não chegou a conectar os dois lados | `connected_at` da sessão em `webrtc_sessions` |
 | Valor dobrado | Não deve acontecer (chave única no livro) | `payout_items` com o mesmo `source_id` |
 | "O valor pendente mudou" ao confirmar | Entrou atendimento novo depois que o admin abriu a tela | Esperado; reabrir e conferir |
-| Rotina semanal não roda | Rotina sem o cabeçalho do segredo | `cron.job_run_details` do `weekly-payment-sync` (ficha 21) |
+| Atendimento do mês atual não aparece em "A receber" | Esperado: só entra no fechamento do dia 1º | "Mês em andamento" na tela do psicólogo |
+| Repasse pelo Stripe não saiu | `STRIPE_AUTO_PAYOUTS` desligado, conta sem `payouts_enabled` ou saldo do Stripe insuficiente | Logs da função `stripe-monthly-payout`; `payment_logs` com `stripe_transfer_failed` |
+| Rotina mensal não roda | Rotina sem o cabeçalho do segredo | `cron.job_run_details` de `monthly-payment-close` e `monthly-stripe-payout` (ficha 21) |
