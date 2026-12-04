@@ -164,3 +164,34 @@ describe('CRP: atalho do navegador na página do CFP', () => {
     Object.defineProperty(window, 'opener', { value: null, configurable: true });
   });
 });
+
+describe('máscara e formato do CRP', () => {
+  it('aplica a máscara RR/NNNNNN enquanto digita', async () => {
+    const { formatCrpInput } = await import('@/lib/crpVerification');
+    expect(formatCrpInput('0')).toBe('0');
+    expect(formatCrpInput('08')).toBe('08');
+    expect(formatCrpInput('080')).toBe('08/0');
+    expect(formatCrpInput('CRP 08/09958')).toBe('08/09958');
+    expect(formatCrpInput('061234567890')).toBe('06/123456');
+  });
+
+  it('aceita região de 01 a 24 com número de inscrição', async () => {
+    const { isValidCrpFormat } = await import('@/lib/crpVerification');
+    expect(isValidCrpFormat('08/09958')).toBe(true);
+    expect(isValidCrpFormat('CRP 06/123456')).toBe(true);
+    expect(isValidCrpFormat('CRP-24/1234')).toBe(true);
+    expect(isValidCrpFormat('06-123456')).toBe(true);
+  });
+
+  it('recusa região inexistente, número zerado ou fora do formato', async () => {
+    const { isValidCrpFormat } = await import('@/lib/crpVerification');
+    expect(isValidCrpFormat('')).toBe(false);
+    expect(isValidCrpFormat(null)).toBe(false);
+    expect(isValidCrpFormat('00/12345')).toBe(false);
+    expect(isValidCrpFormat('25/12345')).toBe(false);
+    expect(isValidCrpFormat('06/0000')).toBe(false);
+    expect(isValidCrpFormat('06/')).toBe(false);
+    expect(isValidCrpFormat('06/1234567')).toBe(false);
+    expect(isValidCrpFormat('0612345')).toBe(false);
+  });
+});

@@ -13,6 +13,7 @@ import { Eye, EyeOff, FileText, Loader2, Upload } from 'lucide-react';
 import { passwordProblem } from '@/lib/password';
 import { openStorageDocument } from '@/lib/storageDocument';
 import type { PsychologistData } from '@/hooks/usePsychologistManagement';
+import { formatCrpInput, isValidCrpFormat } from '@/lib/crpVerification';
 
 interface EditablePsychologist {
   id: string;
@@ -114,6 +115,7 @@ export const EditPsychologistModal = ({
     if (!form.full_name?.trim()) return toast.error('Nome completo é obrigatório');
     if (!form.email?.trim()) return toast.error('Email é obrigatório');
     if (!form.crp_number?.trim()) return toast.error('CRP é obrigatório');
+    if (!isValidCrpFormat(form.crp_number)) return toast.error('CRP inválido: use região de 01 a 24 e o número (ex.: 06/123456)');
     if (password && passwordProblem(password)) return toast.error(passwordProblem(password)!);
 
     setSaving(true);
@@ -203,7 +205,7 @@ export const EditPsychologistModal = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="crp">CRP</Label>
-                <Input id="crp" value={form.crp_number || ''} onChange={(e) => set('crp_number', e.target.value)} />
+                <Input id="crp" inputMode="numeric" maxLength={9} placeholder="06/123456" value={form.crp_number || ''} onChange={(e) => set('crp_number', formatCrpInput(e.target.value))} />
               </div>
               <div className="space-y-2">
                 <Label>Especialização</Label>

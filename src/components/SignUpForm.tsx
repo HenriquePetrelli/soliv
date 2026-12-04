@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { validateCPF } from "@/utils/cpf";
+import { formatCrpInput, isValidCrpFormat } from "@/lib/crpVerification";
 import LegalConsents from "@/components/legal/LegalConsents";
 import { EMPTY_CONSENTS, allConsentsGiven, consentKeysFor } from "@/components/legal/consents";
 import { signupAcceptanceMetadata } from "@/lib/legal";
@@ -213,6 +214,8 @@ const [formData, setFormData] = useState({
         value = formatCPF(value);
       } else if (field === 'phone') {
         value = formatPhone(value);
+      } else if (field === 'crp') {
+        value = formatCrpInput(value);
       }
     }
     
@@ -264,7 +267,7 @@ const [formData, setFormData] = useState({
         }
       } else {
         if (!formData.cpf) newErrors.cpf = true;
-        if (!formData.crp) newErrors.crp = true;
+        if (!isValidCrpFormat(formData.crp)) newErrors.crp = true;
         if (!formData.specialty) newErrors.specialty = true;
       }
 
@@ -632,11 +635,18 @@ const { error: profileError } = await supabase
                 id="crp"
                 type="text"
                 value={formData.crp}
+                inputMode="numeric"
+                maxLength={9}
                 onChange={(e) => handleInputChange("crp", e.target.value)}
-                placeholder="Ex: CRP 01/12345"
+                placeholder="Ex: 06/123456"
                 required
+                aria-invalid={Boolean(errors.crp)}
+                aria-describedby="crp-hint"
                 className={fieldClass(errors.crp)}
               />
+              <p id="crp-hint" className={`text-xs ${errors.crp ? "text-destructive" : "text-muted-foreground"}`}>
+                Região (01 a 24) e número de inscrição, como no seu documento do CRP.
+              </p>
             </div>
 
             <div className="space-y-2">

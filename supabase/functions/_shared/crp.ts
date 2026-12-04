@@ -63,6 +63,33 @@ export const parseCrp = (crp: string | null | undefined): { region: number | nul
   return { region: Number.isFinite(region) && region > 0 ? region : null, registration };
 };
 
+/** O CFP tem 24 conselhos regionais (CRP-01 a CRP-24). */
+export const CRP_REGION_COUNT = 24;
+
+/** Máximo de dígitos do número de inscrição no CRP. */
+export const CRP_REGISTRATION_MAX_DIGITS = 6;
+
+/**
+ * Máscara do campo de CRP: "0809958" → "08/09958". Os dois primeiros dígitos
+ * são a região; o resto, o número de inscrição (até 6 dígitos).
+ */
+export const formatCrpInput = (value: string): string => {
+  const d = digits(value ?? '').slice(0, 2 + CRP_REGISTRATION_MAX_DIGITS);
+  return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+};
+
+/**
+ * O CRP tem formato válido? Região de 01 a 24 e número de inscrição com até
+ * 6 dígitos, não zerado. O CRP não tem dígito verificador: isto só barra
+ * erros de digitação; se o registro existe, só a consulta ao CFP diz.
+ */
+export const isValidCrpFormat = (crp: string | null | undefined): boolean => {
+  const match = (crp ?? '').trim().match(/^(?:CRP\s*-?\s*)?(\d{2})\s*[/-]\s*(\d{1,6})$/i);
+  if (!match) return false;
+  const region = Number.parseInt(match[1], 10);
+  return region >= 1 && region <= CRP_REGION_COUNT && /[1-9]/.test(match[2]);
+};
+
 /** Região da coluna do CFP: "08ª Região - PR" → 8. */
 export const parseCfpRegion = (regiao: string): number | null => {
   const match = (regiao ?? '').match(/\d+/);
