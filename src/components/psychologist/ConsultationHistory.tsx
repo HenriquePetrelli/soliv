@@ -3,6 +3,7 @@ import { SkeletonSectionCard } from '@/components/skeletons/Skeletons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { VOIDED_FILTER, matchesStatusFilter } from '@/lib/careStatusFilter';
 import VoidedBadge, { VOIDED_PSYCHOLOGIST_NOTE } from '@/components/care/VoidedBadge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -252,7 +253,7 @@ const ConsultationHistory = () => {
       rows.filter((row) => {
         const matchesSearch =
           searchTerm === '' || row.patient_name.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesStatus = statusFilter === 'all' || row.status === statusFilter;
+        const matchesStatus = matchesStatusFilter(row, statusFilter);
         const matchesType = typeFilter === 'all' || row.kind === typeFilter;
         return matchesSearch && matchesStatus && matchesType;
       }),
@@ -392,6 +393,7 @@ const ConsultationHistory = () => {
                   <SelectItem value="no_show">Não realizada</SelectItem>
                   <SelectItem value="reschedule_proposed">Reagendamento proposto</SelectItem>
                   <SelectItem value="expired">Expirada</SelectItem>
+                  <SelectItem value={VOIDED_FILTER}>Anulado</SelectItem>
                 </SelectContent>
               </Select>
             </div>
