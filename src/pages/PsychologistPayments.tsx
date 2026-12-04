@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import PageTitle from '@/components/PageTitle';
 import PayoutHistory from '@/components/payments/PayoutHistory';
+import StripePayoutSetupCard from '@/components/payments/StripePayoutSetupCard';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import {
   CreditCard,
@@ -56,6 +57,7 @@ const PsychologistPayments = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [payment, setPayment] = useState<PaymentRow | null>(null);
+  const [psychologistId, setPsychologistId] = useState<string | null>(null);
 
   useEffect(() => {
     document.title = 'Meus Pagamentos | Soliv';
@@ -82,6 +84,7 @@ const PsychologistPayments = () => {
         setLoading(false);
         return;
       }
+      setPsychologistId(psych.id);
 
       const { data, error } = await supabase
         .from('psychologist_payments')
@@ -245,6 +248,8 @@ const PsychologistPayments = () => {
             </div>
           </CardContent>
         </Card>
+
+        {psychologistId && <StripePayoutSetupCard psychologistId={psychologistId} />}
 
         {payment?.psychologist_id && <PayoutHistory psychologistId={payment.psychologist_id} />}
 

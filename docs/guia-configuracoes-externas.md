@@ -17,6 +17,7 @@ Passo a passo do que precisa ser feito **fora do código** (nos painéis da Supa
 | 4 | Firebase (push) | 30 min | nada | nenhum aviso chega com o app fechado, inclusive o SOS para o psicólogo |
 | 5 | TURN (vídeo) | 15 min | nada | 10% a 20% das chamadas não conectam (4G e redes de empresa) |
 | 6 | Webhook do Stripe | 10 min | nada | cancelamento, troca de plano e cobrança recusada feitos fora do app só aparecem quando o paciente abre o app |
+| 7 | Stripe Connect (conta do psicólogo) | 20 min | passo 6 | o botão "Configurar recebimentos" em Pagamentos dá erro |
 
 ---
 
@@ -182,6 +183,27 @@ Para conferir no banco: `select title, push_attempts, push_sent_at from notifica
 1. Stripe → no endpoint → **Send test event** → `customer.subscription.updated` → a resposta deve ser **200**. Se for 400, o `STRIPE_WEBHOOK_SECRET` está errado.
 2. Assine um plano de teste no app (cartão `4242 4242 4242 4242`), depois cancele pelo **painel do Stripe** (não pelo app) → abra o app → aparece "Plano cancelado - Essencial disponível até DD/MM/AAAA" (ou Flex, ou Completo).
 3. Cartão de teste que recusa na renovação (`4000 0000 0000 0341`) → chega o aviso "Pagamento não aprovado".
+
+---
+
+## 7. Stripe Connect (conta de recebimento do psicólogo)
+
+**Por quê:** o psicólogo cadastra a conta bancária dele direto no Stripe (tela **Pagamentos → Conta para recebimento**). Nome, CPF, e-mail, telefone e cidade vão pré-preenchidos com o cadastro do Soliv; ele completa o banco, a data de nascimento e aceita os termos do Stripe. A conta é criada com **repasse manual**: o Stripe não paga sozinho, o Soliv decide quando (por exemplo, a cada 20 dias).
+
+1. [dashboard.stripe.com](https://dashboard.stripe.com) → **Connect → Get started**. Escolha plataforma/marketplace, contas **Express**, e confirme que o Brasil está disponível para contas conectadas de pessoa física. Faça primeiro no modo de teste.
+2. **Connect → Settings → Branding:** nome "Soliv", ícone e cor, para o formulário aparecer com a marca do Soliv.
+3. **Connect → Settings → Express dashboard:** deixe ligado o acesso ao painel Express (o botão "Ver painel de recebimentos" usa ele).
+4. **Developers → Webhooks → Add destination:** em **Events from**, escolha **Connected accounts**. Mesma URL do passo 6 (`https://ihrrgmmsfuvlasmzdmwf.supabase.co/functions/v1/stripe-webhook`), evento `account.updated`.
+5. Copie o **Signing secret** desse novo destino e cadastre como secret `STRIPE_CONNECT_WEBHOOK_SECRET` (é diferente do `STRIPE_WEBHOOK_SECRET`).
+6. Aplique a migração `20261204120000_stripe_connect_psicologos.sql` e publique as funções `psychologist-stripe-connect` e `stripe-webhook`.
+
+**Teste (modo de teste):**
+1. Entre como psicólogo aprovado → **Pagamentos** → **Configurar recebimentos** → abre o Stripe com nome, CPF e e-mail já preenchidos.
+2. No modo de teste, o código SMS é `000000`. Para banco e documento, use os dados de teste que o próprio formulário oferece (botão "Use test data" ou similar).
+3. Ao voltar para o Soliv, o cartão mostra **Ativo** (ou **Em verificação** por alguns instantes).
+4. Stripe → no destino de Connected accounts → a entrega de `account.updated` deve ter resposta **200**.
+
+**Ainda não feito:** o repasse automático (transferir o valor de cada psicólogo para a conta Stripe dele a cada fechamento). Por enquanto, o fechamento e o pagamento por Pix continuam como antes.
 
 ---
 

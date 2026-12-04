@@ -4,6 +4,7 @@ import { PLAN_LIMITS, stripeState } from "../_shared/billing.ts";
 import { PLAN_PRICES, listSubscriptions, newStripe } from "../_shared/stripe.ts";
 import { grantFromPaymentIntent } from "../_shared/extras.ts";
 import { monitored } from "../_shared/monitoring.ts";
+import { accountRow } from "../_shared/connect.ts";
 
 // Mantém `subscribers` em dia com o Stripe sem depender de a pessoa abrir o
 // app (check-subscription): cancelamento, renovação recusada, troca de plano
@@ -15,6 +16,10 @@ import { monitored } from "../_shared/monitoring.ts";
 //   customer.subscription.updated, customer.subscription.deleted,
 //   invoice.paid, invoice.payment_failed
 // e grave o signing secret como STRIPE_WEBHOOK_SECRET.
+//
+// Contas dos psicólogos (Stripe Connect): crie um segundo destino na mesma URL,
+// em "Events from: Connected accounts", com o evento account.updated, e grave
+// o signing secret dele como STRIPE_CONNECT_WEBHOOK_SECRET.
 //
 // Cada evento sincroniza o CLIENTE inteiro, lendo as assinaturas direto do
 // Stripe: os eventos podem chegar fora de ordem (um "updated" antigo depois do
@@ -153,16 +158,26 @@ const notifyPaymentFailed = async (customerId: string) => {
 Deno.serve(monitored("stripe-webhook", async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
-  const secret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+  // Um segredo para os eventos da conta do Soliv e outro para os das contas
+  // conectadas (psicólogos): vale o que conferir.
+  const secrets = [Deno.env.get("STRIPE_WEBHOOK_SECRET"), Deno.env.get("STRIPE_CONNECT_WEBHOOK_SECRET")]
+    .filter((s): s is string => !!s);
   const signature = req.headers.get("stripe-signature");
-  if (!secret || !signature) return new Response("Missing signature", { status: 400 });
+  if (secrets.length === 0 || !signature) return new Response("Missing signature", { status: 400 });
 
-  let event: Stripe.Event;
-  try {
-    const body = await req.text();
-    event = await stripe.webhooks.constructEventAsync(body, signature, secret, undefined, cryptoProvider);
-  } catch (err) {
-    log("Invalid signature", { message: err instanceof Error ? err.message : String(err) });
+  const body = await req.text();
+  let event: Stripe.Event | null = null;
+  let lastError: unknown = null;
+  for (const secret of secrets) {
+    try {
+      event = await stripe.webhooks.constructEventAsync(body, signature, secret, undefined, cryptoProvider);
+      break;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  if (!event) {
+    log("Invalid signature", { message: lastError instanceof Error ? lastError.message : String(lastError) });
     return new Response("Invalid signature", { status: 400 });
   }
 
@@ -202,6 +217,19 @@ Deno.serve(monitored("stripe-webhook", async (req) => {
           log("Payment failed", { invoice: invoice.id, attempt: invoice.attempt_count });
           await notifyPaymentFailed(customerId);
         }
+        break;
+      }
+      case "account.updated": {
+        // Conta de recebimento de um psicólogo: cadastro concluído, verificação
+        // aprovada, dado novo pedido pelo Stripe ou conta restrita.
+        const account = event.data.object as Stripe.Account;
+        const { data: updated, error } = await supabase
+          .from("psychologist_stripe_accounts")
+          .update({ ...accountRow(account), updated_at: new Date().toISOString() })
+          .eq("stripe_account_id", account.id)
+          .select("psychologist_id");
+        if (error) throw error;
+        log("Connected account synced", { account: account.id, known: (updated?.length ?? 0) > 0, payouts: account.payouts_enabled });
         break;
       }
       default:

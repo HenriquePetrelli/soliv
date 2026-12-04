@@ -86,6 +86,9 @@ verify_jwt = true
 [functions.customer-portal]
 verify_jwt = true
 
+[functions.psychologist-stripe-connect]
+verify_jwt = true
+
 [functions.admin-psychologist-management]
 verify_jwt = false
 
