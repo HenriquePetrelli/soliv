@@ -17,6 +17,8 @@ export interface CareListRow {
   /** Consulta: horário marcado; SOS: quando foi pedido. */
   at: string;
   status: string;
+  /** Anulado pela auditoria (admin_void_care). */
+  voided_at: string | null;
   psychologist_id: string | null;
   psychologist_name: string | null;
   patient_id: string;
@@ -40,6 +42,7 @@ interface RawRow {
   scheduled_at?: string;
   created_at?: string;
   status: string;
+  voided_at?: string | null;
   psychologist_id: string | null;
   psychologist_name: string | null;
   patient_id: string;
@@ -57,6 +60,7 @@ const toRow = (kind: CareKind, r: RawRow): CareListRow => ({
   id: r.id,
   at: (kind === 'appointment' ? r.scheduled_at : r.created_at) ?? '',
   status: r.status,
+  voided_at: r.voided_at ?? null,
   psychologist_id: r.psychologist_id,
   psychologist_name: r.psychologist_name,
   patient_id: r.patient_id,

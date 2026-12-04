@@ -81,7 +81,7 @@ Toda devolução da consulta do mês (cancelar, recusar, expirar, não realizada
 
 - **Plano que não vai renovar**: a consulta precisa ser marcada antes do fim do plano ("Seu plano termina em DD/MM. Agende até essa data ou renove o plano."). As que já estavam marcadas para depois são canceladas quando o plano termina (ficha 08).
 
-- **Anulada pela auditoria**: consulta concluída em que o paciente não foi atendido pode ser anulada pelo admin (ficha 19): sai do repasse (ou vira desconto, se já paga) e volta para o paciente. Continua com status `completed`, marcada com `voided_at`; depois disso não muda mais de status (nem por "Consulta interrompida").
+- **Anulada pela auditoria**: consulta concluída em que o paciente não foi atendido pode ser anulada pelo admin (ficha 19): sai do repasse (ou vira desconto, se já paga) e volta para o paciente. Continua com status `completed`, marcada com `voided_at`; depois disso não muda mais de status (nem por "Consulta interrompida"). No histórico do paciente e do psicólogo aparece com o selo **Anulado** (e "Anulada" no CSV/PDF); o motivo só o admin vê.
 
 - Status: `pending`, `scheduled`/`confirmed`, `reschedule_proposed`, `in_progress`, `completed`, `declined`, `cancelled`, `no_show`.
 - O paciente **não** altera a consulta direto: tudo passa por funções do banco ou pela edge function, com transições permitidas definidas (`PSYCHOLOGIST_TRANSITIONS` em `psychologist-schedule`).

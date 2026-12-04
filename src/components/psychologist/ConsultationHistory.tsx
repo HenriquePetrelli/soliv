@@ -3,6 +3,7 @@ import { SkeletonSectionCard } from '@/components/skeletons/Skeletons';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import VoidedBadge, { VOIDED_PSYCHOLOGIST_NOTE } from '@/components/care/VoidedBadge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -46,6 +47,8 @@ interface ConsultationRow {
   /** ISO date used for ordering and display. */
   occurred_at: string;
   status: string;
+  /** Anulado pela auditoria: não entra no repasse. */
+  voided_at?: string | null;
   patient_name: string;
   notes?: string | null;
   session_summary?: string | null;
@@ -111,6 +114,7 @@ const ConsultationHistory = () => {
         kind: 'scheduled',
         occurred_at: apt.scheduled_at,
         status: apt.status,
+        voided_at: apt.voided_at ?? null,
         patient_name: apt.patient?.full_name || 'Paciente',
         notes: apt.notes,
         session_summary: apt.session_summary,
@@ -136,7 +140,7 @@ const ConsultationHistory = () => {
 
     const { data: requests, error } = await supabase
       .from('emergency_requests')
-      .select('id, created_at, started_at, ended_at, status, patient_details')
+      .select('id, created_at, started_at, ended_at, status, patient_details, voided_at')
       .eq('accepted_by', user.id)
       .order('created_at', { ascending: false })
       .limit(200);
@@ -159,6 +163,7 @@ const ConsultationHistory = () => {
         kind: 'emergency' as const,
         occurred_at: r.started_at || r.created_at,
         status: r.status,
+        voided_at: r.voided_at ?? null,
         patient_name: details.full_name || details.name || 'Paciente',
         symptoms: feedback?.symptoms ?? [],
         clinical_notes: feedback?.clinical_notes ?? null,
@@ -302,7 +307,7 @@ const ConsultationHistory = () => {
           format(new Date(row.occurred_at), 'dd/MM/yyyy HH:mm', { locale: ptBR }),
           row.patient_name,
           row.kind === 'emergency' ? 'Emergencial' : 'Agendada',
-          row.status,
+          row.voided_at ? 'anulado' : row.status,
           (row.symptoms ?? []).join(' | '),
           row.clinical_notes || '',
           row.session_summary || '',
@@ -434,7 +439,7 @@ const ConsultationHistory = () => {
                       </div>
                     </TableCell>
                     <TableCell>{getTypeBadge(row.kind)}</TableCell>
-                    <TableCell>{getStatusBadge(row.status)}</TableCell>
+                    <TableCell>{row.voided_at ? <VoidedBadge /> : getStatusBadge(row.status)}</TableCell>
                     <TableCell>
                       <Button
                         variant="outline"
@@ -534,7 +539,10 @@ const ConsultationHistory = () => {
                 </div>
                 <div>
                   <Label className="font-medium">Status</Label>
-                  <div className="mt-1 text-sm">{getStatusBadge(selected.status)}</div>
+                  <div className="mt-1 text-sm">{selected.voided_at ? <VoidedBadge /> : getStatusBadge(selected.status)}</div>
+                  {selected.voided_at && (
+                    <p className="mt-2 text-sm text-muted-foreground" data-testid="voided-note">{VOIDED_PSYCHOLOGIST_NOTE}</p>
+                  )}
                 </div>
               </div>
 
@@ -622,7 +630,7 @@ const ConsultationHistory = () => {
                     </p>
                   </div>
 
-                  {canReportConsultationProblem({ status: selected.status, scheduled_at: selected.occurred_at }) && (
+                  {!selected.voided_at && canReportConsultationProblem({ status: selected.status, scheduled_at: selected.occurred_at }) && (
                     <div className="rounded-lg border p-3 space-y-2">
                       <p className="text-sm text-muted-foreground">
                         A consulta não pôde acontecer ou foi interrompida por falha de conexão? Marque como

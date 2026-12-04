@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import VoidedBadge, { VOIDED_APPOINTMENT_NOTE } from '@/components/care/VoidedBadge';
 import { Button } from '@/components/ui/button';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -134,10 +135,17 @@ export const AppointmentDetailsModal: React.FC<AppointmentDetailsModalProps> = (
           {/* Status */}
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-muted-foreground">Status</span>
-            <Badge className={getStatusColor(appointment.status)}>
-              {getStatusText(appointment.status)}
-            </Badge>
+            {appointment.voided_at ? (
+              <VoidedBadge />
+            ) : (
+              <Badge className={getStatusColor(appointment.status)}>
+                {getStatusText(appointment.status)}
+              </Badge>
+            )}
           </div>
+          {appointment.voided_at && (
+            <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">{VOIDED_APPOINTMENT_NOTE}</p>
+          )}
 
           {/* Date and Time */}
           <div className="grid grid-cols-2 gap-4">

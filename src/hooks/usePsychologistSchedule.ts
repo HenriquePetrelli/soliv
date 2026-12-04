@@ -20,6 +20,8 @@ export interface Appointment {
   session_summary?: string;
   created_at: string;
   updated_at: string;
+  /** Anulada pela auditoria: não entra no repasse. */
+  voided_at?: string | null;
   patient: PatientInfo;
 }
 

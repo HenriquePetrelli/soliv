@@ -83,10 +83,12 @@ export interface SosHistoryRow {
   end_reason: string | null;
   ended_by_type: string | null;
   crisis_resolved: boolean | null;
+  /** Anulado pela auditoria: não conta e voltou para o paciente. */
+  voided_at?: string | null;
 }
 
 export const SOS_HISTORY_SELECT =
-  'id, created_at, accepted_at, ended_at, status, duration, end_reason, ended_by_type, crisis_resolved';
+  'id, created_at, accepted_at, ended_at, status, duration, end_reason, ended_by_type, crisis_resolved, voided_at';
 
 /** Seconds between request creation and acceptance, when both are known. */
 export const waitSeconds = (row: SosHistoryRow): number | null => {

@@ -241,6 +241,7 @@ export type Database = {
           transcription_consent_version: string | null
           updated_at: string
           video_room_id: string | null
+          voided_at: string | null
         }
         Insert: {
           appointment_type?: string
@@ -264,6 +265,7 @@ export type Database = {
           transcription_consent_version?: string | null
           updated_at?: string
           video_room_id?: string | null
+          voided_at?: string | null
         }
         Update: {
           appointment_type?: string
@@ -287,6 +289,7 @@ export type Database = {
           transcription_consent_version?: string | null
           updated_at?: string
           video_room_id?: string | null
+          voided_at?: string | null
         }
         Relationships: [
           {
@@ -658,6 +661,7 @@ export type Database = {
           triage: string[]
           updated_at: string
           video_room_id: string | null
+          voided_at: string | null
         }
         Insert: {
           accepted_at?: string | null
@@ -687,6 +691,7 @@ export type Database = {
           triage?: string[]
           updated_at?: string
           video_room_id?: string | null
+          voided_at?: string | null
         }
         Update: {
           accepted_at?: string | null
@@ -716,6 +721,7 @@ export type Database = {
           triage?: string[]
           updated_at?: string
           video_room_id?: string | null
+          voided_at?: string | null
         }
         Relationships: [
           {

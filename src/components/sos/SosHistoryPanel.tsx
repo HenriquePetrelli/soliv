@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import VoidedBadge from '@/components/care/VoidedBadge';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
@@ -111,9 +112,13 @@ export const SosHistoryPanel: React.FC<SosHistoryPanelProps> = ({
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-sm font-medium text-foreground">{formatDateTime(row.created_at)}</span>
-                        <Badge variant="outline" className={SOS_TONE_CLASS[sosStatusTone(row.status)]}>
-                          {sosStatusLabel(row.status)}
-                        </Badge>
+                        {row.voided_at ? (
+                          <VoidedBadge />
+                        ) : (
+                          <Badge variant="outline" className={SOS_TONE_CLASS[sosStatusTone(row.status)]}>
+                            {sosStatusLabel(row.status)}
+                          </Badge>
+                        )}
                       </div>
                       <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground md:grid-cols-4">
                         <span>Espera: {wait == null ? '—' : formatDuration(wait)}</span>

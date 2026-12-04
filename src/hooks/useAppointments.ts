@@ -17,6 +17,8 @@ export interface Appointment {
   proposal_notes?: string;
   /** Sala de vídeo da consulta (também é o id da avaliação em session_feedback). */
   video_room_id?: string | null;
+  /** Anulada pela auditoria: não contou e voltou para o paciente. */
+  voided_at?: string | null;
   psychologist: {
     full_name: string;
     specialty?: string;

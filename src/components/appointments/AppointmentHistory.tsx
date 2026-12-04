@@ -9,6 +9,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import VoidedBadge, { VOIDED_APPOINTMENT_NOTE } from '@/components/care/VoidedBadge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -197,7 +198,7 @@ export const AppointmentHistory = () => {
         format(new Date(a.scheduled_at), 'HH:mm'),
         a.psychologist?.full_name || 'Não identificado',
         a.psychologist?.specialty || '',
-        getStatusText(a.status),
+        a.voided_at ? 'Anulada' : getStatusText(a.status),
       ]),
     ];
     const csv = rows
@@ -231,7 +232,7 @@ export const AppointmentHistory = () => {
       doc.setFontSize(11);
       doc.text(`${i + 1}. ${name}`, 20, y);
       doc.setFontSize(9);
-      doc.text(`${date}  -  ${getStatusText(a.status)}`, 25, y + 5);
+      doc.text(`${date}  -  ${a.voided_at ? 'Anulada' : getStatusText(a.status)}`, 25, y + 5);
       if (a.psychologist?.specialty) {
         doc.text(`Especialidade: ${a.psychologist.specialty}`, 25, y + 10);
         y += 5;
@@ -344,9 +345,13 @@ export const AppointmentHistory = () => {
                           </div>
                         )}
                       </div>
-                      <Badge className={`${getStatusColor(appointment.status)} flex-shrink-0`}>
-                        {getStatusText(appointment.status)}
-                      </Badge>
+                      {appointment.voided_at ? (
+                        <VoidedBadge className="flex-shrink-0" />
+                      ) : (
+                        <Badge className={`${getStatusColor(appointment.status)} flex-shrink-0`}>
+                          {getStatusText(appointment.status)}
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1.5">
@@ -401,9 +406,13 @@ export const AppointmentHistory = () => {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col items-start gap-1.5">
-                            <Badge className={getStatusColor(appointment.status)}>
-                              {getStatusText(appointment.status)}
-                            </Badge>
+                            {appointment.voided_at ? (
+                              <VoidedBadge />
+                            ) : (
+                              <Badge className={getStatusColor(appointment.status)}>
+                                {getStatusText(appointment.status)}
+                              </Badge>
+                            )}
                             {renderRating(appointment, true)}
                           </div>
                         </TableCell>
@@ -481,12 +490,22 @@ export const AppointmentHistory = () => {
                     Status
                   </label>
                   <p className="text-sm">
-                    <Badge className={getStatusColor(selectedAppointment.status)}>
-                      {getStatusText(selectedAppointment.status)}
-                    </Badge>
+                    {selectedAppointment.voided_at ? (
+                      <VoidedBadge />
+                    ) : (
+                      <Badge className={getStatusColor(selectedAppointment.status)}>
+                        {getStatusText(selectedAppointment.status)}
+                      </Badge>
+                    )}
                   </p>
                 </div>
               </div>
+
+              {selectedAppointment.voided_at && (
+                <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm" data-testid="voided-note">
+                  {VOIDED_APPOINTMENT_NOTE}
+                </p>
+              )}
 
               <div>
                 <label className="text-sm font-medium text-muted-foreground">
@@ -511,7 +530,7 @@ export const AppointmentHistory = () => {
                 </div>
               )}
 
-              {canReportConsultationProblem(selectedAppointment) && (
+              {!selectedAppointment.voided_at && canReportConsultationProblem(selectedAppointment) && (
                 <div className="rounded-lg border p-3 space-y-2">
                   <p className="text-sm text-muted-foreground">
                     A chamada caiu ou a consulta não aconteceu direito? Conte para o psicólogo: se a consulta não

@@ -1,0 +1,28 @@
+import { Ban } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+
+/**
+ * Selo "Anulado": o atendimento foi anulado pela auditoria (admin_void_care).
+ * Não conta para o repasse e voltou para o paciente. O motivo só o admin vê.
+ */
+/** Explicação para o paciente no detalhe de uma consulta anulada. */
+export const VOIDED_APPOINTMENT_NOTE =
+  'A auditoria da Soliv viu que esta consulta não aconteceu como deveria. Ela não contou e voltou para você agendar de novo, se quiser com outro psicólogo.';
+
+/** Explicação para o psicólogo no detalhe de um atendimento anulado. */
+export const VOIDED_PSYCHOLOGIST_NOTE =
+  'A auditoria da Soliv anulou este atendimento: ele não entra no repasse (se já foi pago, o valor é descontado do próximo). Dúvidas, fale com o suporte.';
+
+const VoidedBadge = ({ className }: { className?: string }) => (
+  <Badge
+    variant="outline"
+    className={cn('gap-1 border-destructive/40 bg-destructive/10 text-destructive', className)}
+    title="Anulado pela auditoria: não conta e voltou para o paciente"
+    data-testid="voided-badge"
+  >
+    <Ban className="h-3 w-3" aria-hidden="true" /> Anulado
+  </Badge>
+);
+
+export default VoidedBadge;

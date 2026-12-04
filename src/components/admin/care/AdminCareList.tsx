@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, ChevronLeft, ChevronRight, FileText, Star } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import VoidedBadge from '@/components/care/VoidedBadge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/EmptyState';
 import { ErrorState } from '@/components/ErrorState';
@@ -114,9 +115,13 @@ const AdminCareList = ({ kind, title, psychologistId, patientId, onSelect, onRow
                             <FileText className="h-3 w-3" aria-hidden="true" /> Transcrição
                           </Badge>
                         )}
-                        <Badge variant="outline" className={CARE_TONE_CLASS[careStatusTone(row.status)]}>
-                          {careStatusLabel(kind, row.status)}
-                        </Badge>
+                        {row.voided_at ? (
+                          <VoidedBadge />
+                        ) : (
+                          <Badge variant="outline" className={CARE_TONE_CLASS[careStatusTone(row.status)]}>
+                            {careStatusLabel(kind, row.status)}
+                          </Badge>
+                        )}
                       </div>
                     </div>
                     <div className="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4">
