@@ -273,3 +273,55 @@ export const careKindLabel = (kind: CareKind) => (kind === 'appointment' ? 'Cons
 
 /** Rótulo de quem fala na transcrição, do ponto de vista do admin. */
 export const adminSpeakerLabel = (role: TranscriptSegment['speaker_role']) => (role === 'patient' ? 'Paciente' : 'Psicólogo');
+
+// ---------------------------------------------------------------------------
+// Anulação pela auditoria (admin_void_care)
+// ---------------------------------------------------------------------------
+
+export interface CareVoidStatus {
+  kind: CareKind;
+  status: string;
+  can_void: boolean;
+  voided_at: string | null;
+  void_reason: string | null;
+  voided_by_email: string | null;
+  /** not_counted: fora do repasse ainda; pending: no repasse, a pagar; paid: já pago (vira desconto). */
+  payout: 'not_counted' | 'pending' | 'paid';
+  payout_amount: number | null;
+  /** Como o paciente recebe o atendimento de volta. */
+  restore: 'extra_credit' | 'quota' | 'courtesy_credit' | 'already_returned';
+}
+
+export const VOID_REASON_MIN_LENGTH = 10;
+
+export const fetchCareVoidStatus = async (kind: CareKind, id: string): Promise<CareVoidStatus> => {
+  const { data, error } = await supabase.rpc('admin_care_void_status', { p_kind: kind, p_id: id });
+  if (error) throw error;
+  return data as unknown as CareVoidStatus;
+};
+
+export const voidCare = async (kind: CareKind, id: string, reason: string): Promise<CareVoidStatus> => {
+  const { data, error } = await supabase.rpc('admin_void_care', { p_kind: kind, p_id: id, p_reason: reason.trim() });
+  if (error) throw error;
+  return data as unknown as CareVoidStatus;
+};
+
+const brl = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+/** O que a anulação faz, em frases para o admin conferir antes de confirmar. */
+export const describeVoidEffects = (s: CareVoidStatus): { payout: string; patient: string } => {
+  const what = s.kind === 'appointment' ? 'a consulta' : 'o SOS';
+  const amount = s.payout_amount != null ? brl(Number(s.payout_amount)) : null;
+  const payout = {
+    not_counted: `Repasse: ${what} ainda não entrou no repasse do psicólogo e não vai entrar.`,
+    pending: `Repasse: ${what} sai do repasse do psicólogo${amount ? ` (${amount})` : ''}, que ainda não foi pago.`,
+    paid: `Repasse: já foi pago ao psicólogo; ${amount ?? 'o valor'} será descontado do próximo repasse dele.`,
+  }[s.payout];
+  const patient = {
+    extra_credit: `Paciente: o atendimento avulso que ele comprou volta para ele usar de novo.`,
+    quota: `Paciente: ${what} do mês volta para ele agendar de novo.`,
+    courtesy_credit: `Paciente: como a cota era de um mês que já passou, ele ganha ${s.kind === 'appointment' ? 'uma consulta' : 'um SOS'} de cortesia, sem cobrança.`,
+    already_returned: `Paciente: o SOS já tinha voltado para ele quando o atendimento terminou; nada muda para ele.`,
+  }[s.restore];
+  return { payout, patient };
+};

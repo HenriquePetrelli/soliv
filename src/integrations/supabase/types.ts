@@ -3570,6 +3570,14 @@ export type Database = {
         }[]
       }
       get_login_state: { Args: never; Returns: Json }
+      admin_care_void_status: {
+        Args: { p_id: string; p_kind: string }
+        Returns: Json
+      }
+      admin_void_care: {
+        Args: { p_id: string; p_kind: string; p_reason: string }
+        Returns: Json
+      }
       get_my_current_month_payout_preview: {
         Args: never
         Returns: {

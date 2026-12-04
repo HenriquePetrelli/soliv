@@ -154,11 +154,17 @@ const PsychologistPayments = () => {
                     A receber
                   </p>
                   <p className="text-3xl font-bold text-primary mt-1">
-                    {formatCurrency(totalPending)}
+                    {formatCurrency(Math.max(0, totalPending))}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {scheduledPending + emergencyPending} atendimento(s) de meses encerrados
                   </p>
+                  {totalPending < 0 && (
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Desconto de {formatCurrency(-totalPending)} (atendimento anulado pela auditoria) será abatido
+                      dos próximos repasses.
+                    </p>
+                  )}
                   <p className="text-xs text-muted-foreground mt-1">
                     Próximo repasse: <span className="font-medium text-foreground">{formatIsoDate(upcoming.payoutDate)}</span>
                   </p>

@@ -83,7 +83,8 @@ export const PaymentsPanel = () => {
     return types[type || ''] || type || 'N/A';
   };
 
-  const totalPending = payments.reduce((sum, payment) => sum + payment.total_pending_amount, 0);
+  // Saldo negativo = desconto de atendimento anulado, abatido no próximo repasse.
+  const totalPending = payments.reduce((sum, payment) => sum + Math.max(0, payment.total_pending_amount), 0);
   const totalPaid = payments.reduce((sum, payment) => sum + payment.total_paid_amount, 0);
   const pendingPayments = payments.filter(p => p.total_pending_amount > 0).length;
 
@@ -233,6 +234,9 @@ export const PaymentsPanel = () => {
                         <div className={`text-sm font-semibold ${payment.total_pending_amount > 0 ? "text-primary" : "text-muted-foreground"}`}>
                           {formatCurrency(payment.total_pending_amount)}
                         </div>
+                        {payment.total_pending_amount < 0 && (
+                          <div className="text-[11px] text-muted-foreground">desconto a abater</div>
+                        )}
                       </div>
                     </div>
 
@@ -342,6 +346,9 @@ export const PaymentsPanel = () => {
                           <span className={payment.total_pending_amount > 0 ? "text-primary" : "text-muted-foreground"}>
                             {formatCurrency(payment.total_pending_amount)}
                           </span>
+                          {payment.total_pending_amount < 0 && (
+                            <div className="text-[11px] font-normal text-muted-foreground">desconto a abater</div>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">

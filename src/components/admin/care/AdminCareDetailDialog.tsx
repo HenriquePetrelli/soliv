@@ -27,6 +27,7 @@ import {
   type CareKind,
 } from '@/lib/adminCare';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
+import AdminCareVoidSection from './AdminCareVoidSection';
 
 interface AdminCareDetailDialogProps {
   kind: CareKind;
@@ -388,6 +389,12 @@ const AdminCareDetailDialog = ({ kind, id, onClose }: AdminCareDetailDialogProps
                   </Button>
                 )}
               </Section>
+
+              {id && (
+                <Section title="Auditoria do atendimento">
+                  <AdminCareVoidSection kind={kind} id={id} />
+                </Section>
+              )}
 
               <p className="text-xs text-muted-foreground">
                 Abrir estes detalhes, o plano de segurança e a transcrição fica registrado na Auditoria.
