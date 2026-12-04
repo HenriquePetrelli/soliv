@@ -48,7 +48,7 @@ const ConsultationCall = () => {
   const [consentError, setConsentError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Consulta | Soliv';
+    document.title = 'Consulta | Veliv';
   }, []);
 
   useEffect(() => {

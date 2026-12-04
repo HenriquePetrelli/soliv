@@ -29,7 +29,7 @@ export const isSessionRevoked = async (): Promise<boolean> => {
   }
 };
 
-const CHECK_EVENT = 'soliv:session-check';
+const CHECK_EVENT = 'veliv:session-check';
 
 /** Pede ao SessionRevokedWatcher uma conferência agora (ex.: depois de uma chamada recusada). */
 export const requestSessionCheck = () => {
@@ -45,7 +45,7 @@ export const onSessionCheckRequest = (handler: () => void) => {
   return () => window.removeEventListener(CHECK_EVENT, handler);
 };
 
-const NOTICE_KEY = 'soliv:signed-out-elsewhere';
+const NOTICE_KEY = 'veliv:signed-out-elsewhere';
 
 export const markSignedOutElsewhere = () => {
   try {

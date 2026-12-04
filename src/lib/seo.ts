@@ -10,9 +10,9 @@ export const SITE_URL = 'https://solivsaude.com.br';
 // (lista B de docs/pendencias-antes-do-lancamento.md).
 export const SEARCH_INDEXING_ENABLED = false;
 
-export const DEFAULT_TITLE = 'Soliv — Bem-estar Emocional';
+export const DEFAULT_TITLE = 'Veliv — Bem-estar Emocional';
 export const DEFAULT_DESCRIPTION =
-  'Soliv conecta pacientes e psicólogos para cuidar do bem-estar emocional com atendimentos online, sons, respiração guiada e SOS.';
+  'Veliv conecta pacientes e psicólogos para cuidar do bem-estar emocional com atendimentos online, sons, respiração guiada e SOS.';
 
 export interface PublicPageSeo {
   title: string;
@@ -22,38 +22,38 @@ export interface PublicPageSeo {
 // Mantenha igual ao public/sitemap.xml.
 export const PUBLIC_PAGES: Record<string, PublicPageSeo> = {
   '/': {
-    title: 'Soliv — Psicólogos online, SOS emocional e autocuidado',
+    title: 'Veliv — Psicólogos online, SOS emocional e autocuidado',
     description: DEFAULT_DESCRIPTION,
   },
   '/entrar': {
-    title: 'Entrar | Soliv',
-    description: 'Entre na sua conta da Soliv.',
+    title: 'Entrar | Veliv',
+    description: 'Entre na sua conta da Veliv.',
   },
   '/signup-type': {
-    title: 'Criar conta | Soliv',
-    description: 'Crie sua conta na Soliv como paciente ou como psicólogo.',
+    title: 'Criar conta | Veliv',
+    description: 'Crie sua conta na Veliv como paciente ou como psicólogo.',
   },
   '/patient-signup': {
-    title: 'Cadastro de paciente | Soliv',
+    title: 'Cadastro de paciente | Veliv',
     description:
-      'Cadastre-se na Soliv e tenha psicólogos online, SOS emocional, respiração guiada, sons relaxantes e diário em um só app.',
+      'Cadastre-se na Veliv e tenha psicólogos online, SOS emocional, respiração guiada, sons relaxantes e diário em um só app.',
   },
   '/psychologist-signup': {
-    title: 'Cadastro de psicólogo | Soliv',
+    title: 'Cadastro de psicólogo | Veliv',
     description:
-      'Psicólogo com CRP ativo: atenda pacientes online pela Soliv, em consultas agendadas e no SOS emocional.',
+      'Psicólogo com CRP ativo: atenda pacientes online pela Veliv, em consultas agendadas e no SOS emocional.',
   },
   '/termos': {
-    title: 'Termos de Uso | Soliv',
-    description: 'Termos de Uso da Soliv para pacientes.',
+    title: 'Termos de Uso | Veliv',
+    description: 'Termos de Uso da Veliv para pacientes.',
   },
   '/termos-psicologo': {
-    title: 'Termos de Uso do Psicólogo | Soliv',
-    description: 'Termos de Uso da Soliv para psicólogos.',
+    title: 'Termos de Uso do Psicólogo | Veliv',
+    description: 'Termos de Uso da Veliv para psicólogos.',
   },
   '/privacidade': {
-    title: 'Política de Privacidade | Soliv',
-    description: 'Como a Soliv trata e protege seus dados pessoais, conforme a LGPD.',
+    title: 'Política de Privacidade | Veliv',
+    description: 'Como a Veliv trata e protege seus dados pessoais, conforme a LGPD.',
   },
 };
 

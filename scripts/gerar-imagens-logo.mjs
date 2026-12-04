@@ -1,6 +1,6 @@
 // Gera as imagens da marca (favicon, ícones do PWA, iOS, e-mail, imagem de
 // compartilhamento e o assets/logo.png usado pelo script do Android) a partir
-// de src/assets/soliv-logo.svg.
+// de src/assets/veliv-logo.svg.
 //
 // Uso (na raiz do projeto):
 //     node scripts/gerar-imagens-logo.mjs
@@ -10,19 +10,21 @@
 // canal alfa, então são regravados em RGB no final.
 //
 // Rodar de novo sempre que a logo mudar. Copie também o SVG para
-// public/soliv-logo.svg e atualize public/favicon.svg e o LogoLoader.
+// public/veliv-logo.svg e atualize public/favicon.svg e o LogoLoader.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const logo = readFileSync('src/assets/soliv-logo.svg', 'utf8');
+const logo = readFileSync('src/assets/veliv-logo.svg', 'utf8');
 const logoUrl = `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`;
-// Mesmo "soliv" do componente Wordmark (texto em curvas).
-const wordmarkPath = readFileSync('src/components/Wordmark.tsx', 'utf8').match(/<path d="([^"]+)"/)[1];
+// Mesmo "veliv" do componente Wordmark (texto em curvas).
+const wordmarkSrc = readFileSync('src/components/Wordmark.tsx', 'utf8');
+const wordmarkPath = wordmarkSrc.match(/<path d="([^"]+)"/)[1];
+const wordmarkViewBox = wordmarkSrc.match(/viewBox="([^"]+)"/)[1];
 const wordmark = (color) =>
-  `<svg viewBox="1.9 -68 204.1 71" style="height:var(--wh);display:block" fill="${color}"><path d="${wordmarkPath}"/></svg>`;
+  `<svg viewBox="${wordmarkViewBox}" style="height:var(--wh);display:block" fill="${color}"><path d="${wordmarkPath}"/></svg>`;
 
-const PURPLE = '#7C3AED'; // cor do "soliv" (--primary)
+const PURPLE = '#7C3AED'; // cor do "veliv" (--primary)
 
 // [arquivo, largura, altura, fundo, conteúdo]
 const square = (bg, logoWidth, radius = 0) => (size) =>
@@ -44,7 +46,7 @@ const jobs = [
   ]),
   ['favicon-48.png', 48, 48, square('transparent', 0.96)],
   [
-    'public/email/soliv-logo.png', 561, 168,
+    'public/email/veliv-logo.png', 561, 168,
     () => `<div style="width:561px;height:168px;display:flex;align-items:center;justify-content:center;gap:26px;--wh:84px">
              <img src="${logoUrl}" style="height:104px">${wordmark(PURPLE)}</div>`,
   ],

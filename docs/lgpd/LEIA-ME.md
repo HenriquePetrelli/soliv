@@ -1,4 +1,4 @@
-# Documentos jurídicos do Soliv — o que falta para publicar
+# Documentos jurídicos do Veliv — o que falta para publicar
 
 Esta pasta tem a **versão para revisão** de:
 
@@ -36,7 +36,7 @@ O encarregado pode ser um dos sócios. O importante é que o e-mail seja lido e 
 10. **Registros de acesso (Marco Civil, art. 15):** o app grava, numa tabela própria (`access_logs`), a data, a hora (UTC) e o IP de cada login e do uso do app (no máximo um registro a cada 30 min por IP), com o e-mail do momento. Guarda de **7 meses** (6 da lei + 1 de folga), mesmo após a exclusão da conta; consulta e exportação só pelo admin, com MFA, e registradas na Auditoria com o motivo. Pontos para o advogado: (a) o Supabase não informa a **porta de origem**, exigida pelos tribunais quando o IP é compartilhado (CGNAT); (b) a folga de 1 mês e a guarda após a exclusão da conta estão adequadas?
 11. **Arrependimento depois de usar o serviço:** hoje o reembolso de 7 dias é integral e automático, mesmo que a pessoa já tenha feito o SOS ou a consulta do mês (que geram repasse ao psicólogo). É possível descontar o que já foi usado?
 12. **Prova do aceite após a exclusão da conta:** o histórico de aceites (data e versão) é apagado junto com a conta. Convém guardá-lo pelo mesmo prazo dos registros de atendimento?
-13. **B2B (empresas):** o contrato com a empresa precisa de cláusulas próprias (a empresa como cliente, sem acesso a dados individuais; LGPD na relação empresa–Soliv–colaborador; desligamento do colaborador). O RH vê só totais com 5 ou mais pessoas: isso basta como anonimização?
+13. **B2B (empresas):** o contrato com a empresa precisa de cláusulas próprias (a empresa como cliente, sem acesso a dados individuais; LGPD na relação empresa–Veliv–colaborador; desligamento do colaborador). O RH vê só totais com 5 ou mais pessoas: isso basta como anonimização?
 
 ## 3. Regras que o app já cumpre
 

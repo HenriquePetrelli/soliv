@@ -29,10 +29,10 @@
              Sem isso aparece um quadrado no lugar do ícone. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_stat_soliv" />
+            android:resource="@drawable/ic_stat_veliv" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/soliv_notification" />
+            android:resource="@color/veliv_notification" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

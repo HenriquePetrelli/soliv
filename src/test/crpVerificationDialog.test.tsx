@@ -15,7 +15,7 @@ const psychologist: PsychologistData = {
 };
 
 const capture = (situacao: string) => ({
-  source: 'soliv-cfp',
+  source: 'veliv-cfp',
   version: 1,
   query: 'adriana',
   rows: [

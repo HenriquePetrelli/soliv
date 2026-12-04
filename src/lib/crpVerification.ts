@@ -7,7 +7,7 @@ export const CFP_SEARCH_URL = 'https://cadastro.cfp.org.br/';
 export const CFP_ORIGIN = 'https://cadastro.cfp.org.br';
 
 /** Nome da janela do CFP aberta pelo painel (reaproveitada entre consultas). */
-export const CFP_WINDOW_NAME = 'soliv-cfp';
+export const CFP_WINDOW_NAME = 'veliv-cfp';
 
 /**
  * Código do atalho do navegador. Roda na página do CFP, depois que o admin
@@ -33,13 +33,13 @@ if(cN<0||cG<0)continue;
 trs.forEach(function(tr){var d=tr.querySelectorAll('td');if(d.length<=Math.max(cN,cG))return;
 rows.push({situacao:cS<0?'':t(d[cS]),nome:t(d[cN]),regiao:cR<0?'':t(d[cR]),registro:t(d[cG]),inscricao:cD<0?'':t(d[cD])});});
 }
-if(!rows.length){alert('Soliv: nenhum resultado nesta página. Faça a busca no site do CFP e clique no atalho de novo.');return;}
+if(!rows.length){alert('Veliv: nenhum resultado nesta página. Faça a busca no site do CFP e clique no atalho de novo.');return;}
 var q=document.querySelector('input[type=text],input[type=search],input:not([type])');
-var p={source:'soliv-cfp',version:1,rows:rows,query:q?q.value:'',capturedAt:new Date().toISOString()};
+var p={source:'veliv-cfp',version:1,rows:rows,query:q?q.value:'',capturedAt:new Date().toISOString()};
 var sent=false;
 try{if(window.opener&&!window.opener.closed){window.opener.postMessage(p,O);sent=true;}}catch(e){}
 var s=JSON.stringify(p);
-function done(c){alert('Soliv: '+rows.length+' resultado(s) lido(s). '+(sent?'Enviado(s) ao painel: volte para a aba do Soliv.':(c?'Copiado(s): volte ao painel do Soliv e cole em "Colar resultado".':'Não foi possível enviar nem copiar. Abra o CFP pelo botão do painel.')));}
+function done(c){alert('Veliv: '+rows.length+' resultado(s) lido(s). '+(sent?'Enviado(s) ao painel: volte para a aba do Veliv.':(c?'Copiado(s): volte ao painel do Veliv e cole em "Colar resultado".':'Não foi possível enviar nem copiar. Abra o CFP pelo botão do painel.')));}
 function fb(){try{var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();done(ok);}catch(e){done(false);}}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){done(true);},fb);}else{fb();}
 })();`;

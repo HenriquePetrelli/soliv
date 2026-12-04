@@ -76,7 +76,7 @@ export const buildIndividualPrefill = (p: PsychologistForConnect): IndividualPre
   return prefill;
 };
 
-/** Campos da conta do Stripe que interessam ao Soliv. */
+/** Campos da conta do Stripe que interessam ao Veliv. */
 export interface ConnectAccountLike {
   id: string;
   details_submitted?: boolean | null;

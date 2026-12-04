@@ -47,7 +47,7 @@ describe('Verificação de rotina do CRP (lista de psicólogos)', () => {
     act(() => {
       window.dispatchEvent(new MessageEvent('message', {
         origin: 'https://cadastro.cfp.org.br',
-        data: { source: 'soliv-cfp', version: 1, rows: [{ situacao: 'ATIVO', nome: 'CARLA NUNCA', regiao: '08ª Região - PR', registro: '09958', inscricao: '' }] },
+        data: { source: 'veliv-cfp', version: 1, rows: [{ situacao: 'ATIVO', nome: 'CARLA NUNCA', regiao: '08ª Região - PR', registro: '09958', inscricao: '' }] },
       }));
     });
     fireEvent.click(await screen.findByRole('button', { name: /Confirmar: ATIVO no CFP/ }));

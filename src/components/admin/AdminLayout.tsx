@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, MoreHorizontal, Shield } from 'lucide-react';
-import logoImg from '@/assets/soliv-logo.svg';
+import logoImg from '@/assets/veliv-logo.svg';
 import Wordmark from '@/components/Wordmark';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,7 +66,7 @@ const AdminLayout = ({ active, badges = {}, children }: AdminLayoutProps) => {
       {/* Computador: menu lateral */}
       <aside className="hidden md:fixed md:inset-y-0 md:z-30 md:flex md:w-64 md:flex-col md:border-r md:border-sidebar-border md:bg-sidebar">
         <div className="flex flex-col items-center gap-2 border-b border-sidebar-border p-5">
-          <img src={logoImg} alt="Soliv" className="h-auto w-24 select-none" width={96} height={41} draggable={false} />
+          <img src={logoImg} alt="Veliv" className="h-auto w-24 select-none" width={96} height={41} draggable={false} />
           <p className="flex items-center gap-1 text-xs font-medium text-sidebar-foreground/70">
             <Shield className="h-3 w-3" aria-hidden="true" /> Painel administrativo
           </p>

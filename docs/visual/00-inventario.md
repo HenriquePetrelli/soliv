@@ -1,4 +1,4 @@
-# Fase 0 — Inventário da identidade visual do Soliv
+# Fase 0 — Inventário da identidade visual do Veliv
 
 > Levantamento somente-leitura, feito em 2026-09-19 diretamente no código (branch `claude/push-commit-f7u9z7`). Nenhum arquivo de produto foi alterado nesta fase, só este relatório e `docs/visual/plano.md` (seção 2 e "Correções da Fase 0").
 
@@ -9,7 +9,7 @@
 - **Bundler:** Vite `^5.4.1` (`vite` no script `dev`).
 - **Tailwind:** `tailwindcss ^3.4.11`, config em `tailwind.config.ts`, `darkMode: ["class"]` já ativado.
 - **shadcn/ui:** `components.json` presente (`style: "default"`, `baseColor: "slate"`, `cssVariables: true`), componentes em `src/components/ui/`.
-- **Tokens HSL:** `src/index.css` já tem blocos `:root` (claro, linhas 17-135) e `.dark` (escuro, linhas 137-248) completos, dentro de `@layer base`. Cabeçalho do arquivo (linha 5-8) já declara a intenção: *"Soliv Design System — Orange + Purple, Light & Dark. Inspired by Stripe (UI) + Google Meet (video)."*
+- **Tokens HSL:** `src/index.css` já tem blocos `:root` (claro, linhas 17-135) e `.dark` (escuro, linhas 137-248) completos, dentro de `@layer base`. Cabeçalho do arquivo (linha 5-8) já declara a intenção: *"Veliv Design System — Orange + Purple, Light & Dark. Inspired by Stripe (UI) + Google Meet (video)."*
 - **Modo escuro / next-themes:** `next-themes ^0.3.0` já instalado e ligado em `App.tsx` (`<ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>`). Existe `ThemeToggle.tsx` (switch binário claro/escuro, sem opção "sistema").
 
 ## 2. Cores em uso
@@ -68,7 +68,7 @@ Classificação de uso (a=SOS, b=não-SOS, c=ambíguo):
 | `--primary` como cor padrão de botão/foco/sombra em **todo o resto do app** (não-SOS) | (b) — mas é o *default* do design system inteiro, não um caso isolado |
 | Badges de status em `ConsultationHistory.tsx` (`orange-*` cru) | (c) — precisa ver se "pendente"/"em andamento" deve virar `warning` ou continuar com destaque |
 | Seletor de humor (`MoodAccordion`, `MoodSelectionModal`, `journalMoods.tsx`) usa `orange-*` para um dos níveis de humor | (c) — é semântica de humor, não de marca nem de emergência |
-| Metade laranja do logo antigo (`soliv-logo.svg`) | (a maior parte descartada — logo será substituído na Fase 7) |
+| Metade laranja do logo antigo (`veliv-logo.svg`) | (a maior parte descartada — logo será substituído na Fase 7) |
 | `--emma-*`, `--professional-primary` (o que são essas features? não confirmado nesta fase) | (c) — nome sugere feature específica, precisa checar uso real antes da Fase 3 |
 
 **Implicação direta para a regra "laranja é exclusivo do SOS" (regra 5, seção 3 do plano):** hoje é tecnicamente inviável sem redesenhar a cor primária de todo o app — não é uma migração pontual, é trocar o `--primary` de laranja para roxo (ou uma terceira cor) em todo o sistema de tokens, e mover **todo** uso atual de `--primary` para outro papel. Isso muda drasticamente o escopo/estimativa da Fase 3. **Marcado para a Fase 1 (pergunta nova) — ver seção "Correções" abaixo.**
@@ -76,13 +76,13 @@ Classificação de uso (a=SOS, b=não-SOS, c=ambíguo):
 ## 4. Fontes
 
 - **Interface (`font-sans` do Tailwind):** Poppins — `fontFamily.sans: ['Poppins', 'system-ui', 'sans-serif']` em `tailwind.config.ts`.
-- **Wordmark "soliv":** El Messiri, carregada via Google Fonts em `index.html` (`family=Poppins:...&family=El+Messiri:...`), aplicada com `style={{ fontFamily: "'El Messiri', sans-serif" }}` **como texto ao vivo**, não SVG, em pelo menos 5 lugares: `MainLayout.tsx` (2x), `SplashScreen.tsx`, `SignupType.tsx`, `PsychologistDashboard.tsx`.
+- **Wordmark "veliv":** El Messiri, carregada via Google Fonts em `index.html` (`family=Poppins:...&family=El+Messiri:...`), aplicada com `style={{ fontFamily: "'El Messiri', sans-serif" }}` **como texto ao vivo**, não SVG, em pelo menos 5 lugares: `MainLayout.tsx` (2x), `SplashScreen.tsx`, `SignupType.tsx`, `PsychologistDashboard.tsx`.
 - Confirma **S12** (fontes diferentes) e derruba **S6** (ver seção 12).
 
 ## 5. Logo e ícones
 
-- `src/assets/soliv-logo.svg` — usado por `Logo.tsx`. **Não é um vetor de verdade**: é um `<svg>` que embrulha uma imagem PNG em base64 (`<image href="data:image/png;base64,...">`). Não escala bem, é pesado, e não é editável como vetor.
-- `Logo.tsx` mostra só o ícone (`img` com esse SVG); o texto "Soliv" no componente é `sr-only` (não aparece visualmente ali — quem quer o wordmark visível usa o `style={{fontFamily: 'El Messiri'}}` direto, como no item 4).
+- `src/assets/veliv-logo.svg` — usado por `Logo.tsx`. **Não é um vetor de verdade**: é um `<svg>` que embrulha uma imagem PNG em base64 (`<image href="data:image/png;base64,...">`). Não escala bem, é pesado, e não é editável como vetor.
+- `Logo.tsx` mostra só o ícone (`img` com esse SVG); o texto "Veliv" no componente é `sr-only` (não aparece visualmente ali — quem quer o wordmark visível usa o `style={{fontFamily: 'El Messiri'}}` direto, como no item 4).
 - `public/favicon.svg` existe (não inspecionado a fundo nesta fase — provavelmente também o logo antigo).
 - **Não existe `public/manifest.json`** — não há PWA manifest no projeto hoje.
 - **Não existem pastas `android/` nem `ios/`** — `capacitor.config.ts` existe (config), mas os projetos nativos não foram gerados/versionados ainda. Confirma **S7**.

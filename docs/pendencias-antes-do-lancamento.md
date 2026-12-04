@@ -96,18 +96,18 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
   5. **Dependências com troca de versão maior:** `react-router-dom` 7 (redirecionamento com `\`; o app não navega para endereço vindo de fora), `zod` 4 (consumo de memória só no próprio aparelho), `firebase` (o aviso é do gRPC do Firestore, que o app não usa), `vite`/`vitest` (só no computador de quem desenvolve). Nenhuma é explorável hoje; atualizar com calma, testando as telas.
 - **Registrado em:** 2026-11-27.
 
-#### 2. Domínio do Soliv e envio de e-mails
+#### 2. Domínio do Veliv e envio de e-mails
 
-- **Situação:** o Soliv ainda não tem domínio próprio. Sem ele, não dá para enviar e-mail com remetente do Soliv para os usuários.
+- **Situação:** o Veliv ainda não tem domínio próprio. Sem ele, não dá para enviar e-mail com remetente do Veliv para os usuários.
 - **Em espera (2026-10-13):** `soliv.com.br` está registrado por uma pessoa física, sem site, e vence em **03/12/2026** (foi renovado em 12/2025). `soliv.com` e `soliv.app` também estão ocupados. Decisão: aguardar o vencimento antes de escolher outro domínio. Lembretes agendados para 26/11/2026 (uma semana antes) e 10/12/2026 (para ver se foi renovado ou entrou no processo de liberação do Registro.br).
 - **Domínio escolhido (2026-11-22): `solivsaude.com.br`.**
   - Feito: domínio **Verified no Resend** em 2026-11-22 (região São Paulo; DKIM `resend._domainkey`, CNAMEs `send` e `rsend`, DMARC `_dmarc` no DNS do Registro.br).
-  - Feito: as 5 edge functions enviam de `Soliv <nao-responda@solivsaude.com.br>` (constante única em `supabase/functions/_shared/email.ts`), publicadas em 2026-11-22 pela CLI com `--use-api`, mesmo `verify_jwt`: `psychologist-management` (v244), `admin-psychologist-management` (v214), `send-support-request` (v105), `send-psychologist-support-request` (v104), `send-appointment-notification` (v145). Sem login respondem 401/403.
+  - Feito: as 5 edge functions enviam de `Veliv <nao-responda@solivsaude.com.br>` (constante única em `supabase/functions/_shared/email.ts`), publicadas em 2026-11-22 pela CLI com `--use-api`, mesmo `verify_jwt`: `psychologist-management` (v244), `admin-psychologist-management` (v214), `send-support-request` (v105), `send-psychologist-support-request` (v104), `send-appointment-notification` (v145). Sem login respondem 401/403.
   - Feito: `https://solivsaude.com.br/**` e `https://www.solivsaude.com.br/**` adicionados às Redirect URLs do Supabase (Authentication → URL Configuration). Os links dos e-mails de login podem voltar para o domínio.
-  - Feito (conferido pela API em 2026-11-22): SMTP do Resend no Supabase (`smtp.resend.com:465`, usuário `resend`, remetente `Soliv <nao-responda@solivsaude.com.br>`), limite de e-mails de login subido de 2 para **100 por hora** e Site URL trocado para `https://solivsaude.com.br`.
+  - Feito (conferido pela API em 2026-11-22): SMTP do Resend no Supabase (`smtp.resend.com:465`, usuário `resend`, remetente `Veliv <nao-responda@solivsaude.com.br>`), limite de e-mails de login subido de 2 para **100 por hora** e Site URL trocado para `https://solivsaude.com.br`.
   - Feito (2026-11-22): domínio ligado ao app publicado na Lovable; `https://solivsaude.com.br/home` abre o app logado.
   - Feito (2026-11-22): "Confirm email" ligado (`mailer_autoconfirm = false`, conferido pela API; pendência 6).
-  - Falta: fazer o teste do "Como conferir" com um e-mail de fora da equipe (logo do e-mail vindo de `solivsaude.com.br/email/soliv-logo.png`). Com o site no domínio, a pendência 28 (monitoramento do site) já pode ser feita.
+  - Falta: fazer o teste do "Como conferir" com um e-mail de fora da equipe (logo do e-mail vindo de `solivsaude.com.br/email/veliv-logo.png`). Com o site no domínio, a pendência 28 (monitoramento do site) já pode ser feita.
 - **O que depende do domínio:**
 
   | E-mail | Onde é enviado | Remetente hoje | O que acontece sem domínio |
@@ -117,16 +117,16 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
   | Aviso de consulta por e-mail | `send-appointment-notification` | `notifications@soliv.app` | Idem (o aviso no app e o push continuam funcionando) |
   | Aprovação, recusa e bloqueio de psicólogo | `psychologist-management`, `admin-psychologist-management` | `onboarding@resend.dev` | O endereço de teste do Resend só entrega para o dono da conta do Resend |
 
-- **Já pronto no código:** 6 modelos de e-mail de login em português, com a logo do Soliv (`supabase/templates/`), e o passo a passo em `docs/emails-de-autenticacao.md`.
+- **Já pronto no código:** 6 modelos de e-mail de login em português, com a logo do Veliv (`supabase/templates/`), e o passo a passo em `docs/emails-de-autenticacao.md`.
 - **O que fazer quando houver domínio:**
   1. Registrar o domínio (ex.: `soliv.com.br` ou `soliv.app`).
   2. No [Resend](https://resend.com/domains), adicionar o domínio e criar os registros DNS que ele pedir (SPF e DKIM) até aparecer "Verified".
   3. Supabase → Authentication → SMTP Settings: SMTP do Resend com remetente do domínio (passo a passo em `docs/emails-de-autenticacao.md`).
   4. Trocar os remetentes das 5 edge functions da tabela pelo domínio novo (pedir ao Claude; é uma troca de texto) e publicar as funções.
   5. Ligar o domínio ao app publicado na Lovable e usar esse endereço como Site URL no Supabase (a logo do e-mail e os links vêm dele). Depois, as pendências 28 (monitoramento do site) e 29 (alertas no e-mail oficial).
-- **Enquanto isso:** dá para colar os modelos em português no Supabase (Authentication → Email Templates) para testar com os e-mails da equipe; para usuários de fora, nenhum e-mail chega. **Feito em 2026-11-08:** os 6 modelos em português (`supabase/templates/`) e os assuntos foram colados no Supabase pela API e conferidos iguais ao repositório (teste `s01-32`). Já valem para os e-mails da equipe; a logo vem do Site URL atual (`calmconnect-auth-flow.lovable.app/email/soliv-logo.png`).
+- **Enquanto isso:** dá para colar os modelos em português no Supabase (Authentication → Email Templates) para testar com os e-mails da equipe; para usuários de fora, nenhum e-mail chega. **Feito em 2026-11-08:** os 6 modelos em português (`supabase/templates/`) e os assuntos foram colados no Supabase pela API e conferidos iguais ao repositório (teste `s01-32`). Já valem para os e-mails da equipe; a logo vem do Site URL atual (`calmconnect-auth-flow.lovable.app/email/veliv-logo.png`).
 - **Limite atual:** **100 e-mails de login por hora** (`rate_limit_email_sent = 100`, conferido em 2026-11-22, com o SMTP do Resend). Antes eram 2.
-- **Como conferir:** pedir "Esqueci minha senha" com um e-mail que não é da equipe; o e-mail chega em português, com a logo e remetente "Soliv". Enviar um pedido de suporte e conferir que ele chega na caixa da equipe.
+- **Como conferir:** pedir "Esqueci minha senha" com um e-mail que não é da equipe; o e-mail chega em português, com a logo e remetente "Veliv". Enviar um pedido de suporte e conferir que ele chega na caixa da equipe.
 - **Registrado em:** 2026-10-05.
 
 #### 6. Ajustes de segurança no painel do Supabase (Authentication)
@@ -160,7 +160,7 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
 
 #### 31. Verificação do CRP no CFP (registrada em 2026-11-14)
 
-- **Situação:** o painel do admin confere o CRP no Cadastro Nacional do CFP antes de aprovar (precisa estar ATIVO numa consulta dos últimos 30 dias) e de rotina a cada 6 meses (aba **Verificar CRP** e botão **Verificação de rotina do CRP**, que passa por todos os pendentes um a um). O site do CFP tem reCAPTCHA: a busca é feita pelo admin e o atalho do navegador "Soliv: ler CFP" lê a tabela de resultados.
+- **Situação:** o painel do admin confere o CRP no Cadastro Nacional do CFP antes de aprovar (precisa estar ATIVO numa consulta dos últimos 30 dias) e de rotina a cada 6 meses (aba **Verificar CRP** e botão **Verificação de rotina do CRP**, que passa por todos os pendentes um a um). O site do CFP tem reCAPTCHA: a busca é feita pelo admin e o atalho do navegador "Veliv: ler CFP" lê a tabela de resultados.
 - **Aplicado em 2026-11-14:** migration `20261113120000_verificacao_crp_cfp.sql` no Supabase (registrada no histórico). Conferido no banco, em transação desfeita: psicólogo não marca o próprio CRP como verificado e trocar o número do CRP apaga a verificação.
 - **Publicado em 2026-11-14:** edge function `psychologist-management` (ação `crp-verify` e trava na aprovação) pela CLI v3 com `--use-api`, `verify_jwt` mantido (versão 242; sem login responde 401).
 - **Falta:** testar o atalho no site real do CFP; conferir os 5 psicólogos aprovados (todos "Não verificado").
@@ -191,7 +191,7 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
 
 #### 29. Alertas do monitoramento (esperando o e-mail oficial)
 
-- **Situação (2026-11-12):** as checagens e o Loki já coletam, mas nenhum aviso sai do Grafana: falta para onde mandar. O Soliv ainda não tem e-mail oficial, que depende do domínio (pendência 2).
+- **Situação (2026-11-12):** as checagens e o Loki já coletam, mas nenhum aviso sai do Grafana: falta para onde mandar. O Veliv ainda não tem e-mail oficial, que depende do domínio (pendência 2).
 - **O que fazer quando houver o e-mail:** passo a passo em `docs/monitoramento-grafana.md`, seção 6:
   1. Contact point `soliv-equipe` com o e-mail oficial (opcional: Telegram) e torná-lo o padrão da Default policy.
   2. Regras do Loki `Soliv - erros nas edge functions` (mais de 5 em 10 min) e `Soliv - ERRO NO SOS` (qualquer erro em 5 min), com **"no data" = Normal**.
@@ -202,7 +202,7 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
 #### 27. Ligar o monitoramento (Grafana Cloud, plano gratuito)
 
 - **Situação (2026-11-09):** o código está pronto e fica desligado até receber as configurações. O app envia erros (site, Android e iOS) pelo SDK Faro, limpos de dados pessoais (`src/lib/monitoring/`). As 41 edge functions enviam ao Loki os erros 5xx (`supabase/functions/_shared/monitoring.ts`). A nova função `health` responde se o backend e o banco estão de pé.
-- **Feito em 2026-11-12:** conta Free criada e app **Soliv** no Frontend Observability (região São Paulo); o endereço do coletor já está no código e liga na próxima publicação do site e dos apps.
+- **Feito em 2026-11-12:** conta Free criada e app **Veliv** no Frontend Observability (região São Paulo); o endereço do coletor já está no código e liga na próxima publicação do site e dos apps.
 - **Feito em 2026-11-12 (Loki):** os 3 secrets `GRAFANA_LOKI_*` estão no Supabase (token só com `logs:write`) e todas as edge functions foram publicadas de novo. A `health` responde `{"status":"ok","db":"ok"}`.
 - **Feito em 2026-11-12 (banco):** integração Supabase → Grafana ligada (job `soliv-supabase`, painel *Supabase Project*). **Atenção:** a primeira leitura mostrou a instância com ~768 MiB de RAM e swap ~98% (pendência 30).
 - **O que falta:** as conferências da pendência 30 (memória do banco, checagens e cotas), o site (pendência 28) e os alertas (pendência 29). O que depende do site publicado está na pendência 28. Os alertas estão na pendência 29.
@@ -229,7 +229,7 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
 
 - **Situação (2026-11-09):** o projeto está pronto para gerar os dois apps pelo GitHub Actions, sem Android Studio nem Mac. **Android:** assinatura de release lida de fora do repositório, `versionCode` automático, `targetSdkVersion 36` (exigido pelo Play desde 31/08/2026), workflow `Android (AAB)`. **iOS:** plataforma adicionada ao Capacitor (`ios/`, Swift Package Manager, iOS 15+, só iPhone), textos de câmera, microfone e fotos, push pelo Firebase (o `AppDelegate` troca o token da Apple pelo do FCM), workflow `iOS (TestFlight)`.
 - **Sons fora do app (2026-11-09):** o primeiro AAB saiu com 432 MB por causa dos sons (limite do Play: 200 MB). Os 16 sons foram enviados ao bucket público `sounds` do Supabase Storage e os apps tocam de lá; o build dos apps caiu para ~4,5 MB. Cada vez que alguém ouve um som no app conta no tráfego mensal do Supabase (o player baixa aos poucos, só o que toca).
-- **Ícones do Android e som do push no iPhone (2026-11-12):** o app Android ainda saía com o ícone e a tela de abertura padrão do Capacitor (um "X" azul). Agora usa o logo do Soliv: ícone normal, redondo, adaptativo e monocromático (Android 13+), ícone da barra de avisos e abertura, gerados por `scripts/gerar-icones-android.py`. No iPhone o push chegava sem som; o servidor passou a pedir o som padrão (`_shared/fcm.ts`). ~~Falta publicar as edge functions `notification-push`, `firebase-notifications` e `habit-reminders` para o som valer.~~ **Publicadas** (conferido em 2026-11-22: as versões no ar, de 2026-11-20 — `notification-push` v63, `firebase-notifications` v253, `habit-reminders` v70 — já mandam `aps.sound = 'default'`).
+- **Ícones do Android e som do push no iPhone (2026-11-12):** o app Android ainda saía com o ícone e a tela de abertura padrão do Capacitor (um "X" azul). Agora usa o logo do Veliv: ícone normal, redondo, adaptativo e monocromático (Android 13+), ícone da barra de avisos e abertura, gerados por `scripts/gerar-icones-android.py`. No iPhone o push chegava sem som; o servidor passou a pedir o som padrão (`_shared/fcm.ts`). ~~Falta publicar as edge functions `notification-push`, `firebase-notifications` e `habit-reminders` para o som valer.~~ **Publicadas** (conferido em 2026-11-22: as versões no ar, de 2026-11-20 — `notification-push` v63, `firebase-notifications` v253, `habit-reminders` v70 — já mandam `aps.sound = 'default'`).
 - **O que falta (só o dono da conta faz):** passo a passo em `docs/publicacao-lojas.md`.
   1. Android: gerar a chave de upload, cadastrar os 4 secrets `ANDROID_*`, criar o app no Play Console (Play App Signing), enviar o primeiro AAB para o teste interno.
   2. iOS: conta Apple Developer (com D-U-N-S, pode levar semanas: começar já), App ID com push, chave APNs enviada ao Firebase, app iOS no Firebase (`GoogleService-Info.plist`), app e chave de API na App Store Connect, 5 secrets, enviar ao TestFlight.
@@ -346,7 +346,7 @@ Em 2026-11-22 o banco tinha 20 contas (13 pacientes, 6 psicólogos), 27 consulta
 
 ### Webhook do Stripe no modo de teste (resolvido em 2026-10-13)
 
-- Destino "soliv" na área restrita do Stripe apontando para `stripe-webhook`, com os 8 eventos que o app trata, e `STRIPE_WEBHOOK_SECRET` nos secrets. Teste com `stripe trigger customer.subscription.updated`: `invoice.paid`, `customer.subscription.created` e `customer.subscription.updated` entregues com 200.
+- Destino "veliv" na área restrita do Stripe apontando para `stripe-webhook`, com os 8 eventos que o app trata, e `STRIPE_WEBHOOK_SECRET` nos secrets. Teste com `stripe trigger customer.subscription.updated`: `invoice.paid`, `customer.subscription.created` e `customer.subscription.updated` entregues com 200.
 - No lançamento: repetir no modo real com as chaves de produção (ficha 08).
 
 ### 3. Firebase para o push (registrada em 2026-10-04, resolvida em 2026-10-13)

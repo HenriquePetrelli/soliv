@@ -1,4 +1,4 @@
-# Soliv
+# Veliv
 
 Aplicativo de apoio emocional e saúde mental que conecta pacientes a psicólogos, oferecendo ferramentas de bem-estar, acompanhamento de humor, diário privado, respiração guiada, grupos de apoio e atendimento emergencial (SOS).
 

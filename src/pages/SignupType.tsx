@@ -24,7 +24,7 @@ const OPTIONS: {
     to: "/psychologist-signup",
     Icon: Stethoscope,
     title: "Sou psicólogo",
-    text: "Quero atender pacientes pelo Soliv.",
+    text: "Quero atender pacientes pelo Veliv.",
     points: ["CRP ativo e análise da equipe", "Agenda sua e repasse semanal"],
   },
 ];
@@ -41,7 +41,7 @@ const SignupType = () => (
     topLink={{ text: "Já tem conta?", label: "Entrar", to: LOGIN_PATH }}
     width="md"
   >
-    <AuthHeading title="Como você quer usar o Soliv?" text="Escolha o tipo de conta para continuar." />
+    <AuthHeading title="Como você quer usar o Veliv?" text="Escolha o tipo de conta para continuar." />
     <ul className="grid gap-4">
       {OPTIONS.map(({ to, Icon, title, text, points, primary }) => (
         <li key={to}>

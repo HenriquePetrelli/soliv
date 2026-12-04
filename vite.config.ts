@@ -6,7 +6,7 @@ import { CONTENT_SECURITY_POLICY } from "./src/lib/contentSecurityPolicy";
 
 // CSP e cabeçalhos de segurança só no build publicado.
 const securityMeta = (policy = CONTENT_SECURITY_POLICY) => ({
-  name: "soliv-security-meta",
+  name: "veliv-security-meta",
   apply: "build" as const,
   transformIndexHtml: (html: string) =>
     html.replace(
@@ -24,7 +24,7 @@ const LOCAL_SUPABASE_ANON_KEY =
   process.env.E2E_SUPABASE_ANON_KEY ??
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0";
 const localSupabase = () => ({
-  name: "soliv-e2e-local-supabase",
+  name: "veliv-e2e-local-supabase",
   enforce: "pre" as const,
   transform(code: string, id: string) {
     if (id.endsWith("/src/integrations/supabase/client.ts")) {

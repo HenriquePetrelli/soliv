@@ -19,7 +19,7 @@ export interface CfpRow {
 
 /** Resultado da busca no CFP, como o atalho do navegador envia. */
 export interface CfpCapture {
-  source: 'soliv-cfp';
+  source: 'veliv-cfp';
   version: 1;
   rows: CfpRow[];
   query?: string;
@@ -162,10 +162,10 @@ export const parseCfpCapture = (raw: unknown): CfpCapture | null => {
   }
   if (!value || typeof value !== 'object') return null;
   const v = value as Record<string, unknown>;
-  if (v.source !== 'soliv-cfp' || !Array.isArray(v.rows)) return null;
+  if (v.source !== 'veliv-cfp' || !Array.isArray(v.rows)) return null;
   const rows = v.rows.slice(0, MAX_ROWS).map(sanitizeCfpRow).filter((r): r is CfpRow => r !== null);
   return {
-    source: 'soliv-cfp',
+    source: 'veliv-cfp',
     version: 1,
     rows,
     query: field(v.query) || undefined,

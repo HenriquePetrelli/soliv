@@ -158,7 +158,7 @@ const notifyPaymentFailed = async (customerId: string) => {
 Deno.serve(monitored("stripe-webhook", async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
-  // Um segredo para os eventos da conta do Soliv e outro para os das contas
+  // Um segredo para os eventos da conta do Veliv e outro para os das contas
   // conectadas (psicólogos): vale o que conferir.
   const secrets = [Deno.env.get("STRIPE_WEBHOOK_SECRET"), Deno.env.get("STRIPE_CONNECT_WEBHOOK_SECRET")]
     .filter((s): s is string => !!s);
@@ -191,7 +191,7 @@ Deno.serve(monitored("stripe-webhook", async (req) => {
         }
         // Atendimento avulso pago pela página do Stripe (buy-extra): libera o
         // crédito mesmo que a pessoa não volte ao app.
-        if (session.mode === "payment" && session.metadata?.origin === "soliv-avulso" && session.payment_intent) {
+        if (session.mode === "payment" && session.metadata?.origin === "veliv-avulso" && session.payment_intent) {
           const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent.id;
           const pi = await stripe.paymentIntents.retrieve(piId);
           const creditId = await grantFromPaymentIntent(supabase, pi);

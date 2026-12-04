@@ -90,7 +90,7 @@ describe('ChatInterface browser notifications', () => {
 
     expect(notifyNewMessage).toHaveBeenCalledTimes(1);
     expect(notifyNewMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Nova mensagem no Soliv' })
+      expect.objectContaining({ title: 'Nova mensagem no Veliv' })
     );
     // Discreto, como o push: sem o texto nem o nome de quem mandou.
     const aviso = vi.mocked(notifyNewMessage).mock.calls[0][0];

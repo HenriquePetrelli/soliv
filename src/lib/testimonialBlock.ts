@@ -35,7 +35,7 @@ export const testimonialBlockMessage = (block: TestimonialBlock): string => {
     ? `até ${new Date(block.blocked_until).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' })}`
     : 'por tempo indeterminado';
   return (
-    'Um depoimento seu fugiu dos padrões do Soliv e pode acabar afetando negativamente outras pessoas do grupo. ' +
+    'Um depoimento seu fugiu dos padrões do Veliv e pode acabar afetando negativamente outras pessoas do grupo. ' +
     `Por isso, a criação de depoimentos está bloqueada na sua conta ${ate}. ` +
     'Você continua podendo ler os depoimentos do grupo.'
   );

@@ -376,7 +376,7 @@ export const OrganizationsPanel = () => {
         <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Pessoas · {membersOf?.name}</DialogTitle>
-            <DialogDescription>Só o admin do Soliv vê esta lista. O RH da empresa vê apenas números agregados.</DialogDescription>
+            <DialogDescription>Só o admin do Veliv vê esta lista. O RH da empresa vê apenas números agregados.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="manager-email">Adicionar gestor (RH) pelo e-mail da conta</Label>

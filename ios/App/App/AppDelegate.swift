@@ -9,7 +9,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Push: o servidor do Soliv envia pelo Firebase (FCM). Sem o
+        // Push: o servidor do Veliv envia pelo Firebase (FCM). Sem o
         // GoogleService-Info.plist no app, o push fica desligado.
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
@@ -45,7 +45,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         guard FirebaseApp.app() != nil else {
             NotificationCenter.default.post(
                 name: .capacitorDidFailToRegisterForRemoteNotifications,
-                object: NSError(domain: "Soliv", code: 1, userInfo: [NSLocalizedDescriptionKey: "Firebase não configurado neste app"])
+                object: NSError(domain: "Veliv", code: 1, userInfo: [NSLocalizedDescriptionKey: "Firebase não configurado neste app"])
             )
             return
         }

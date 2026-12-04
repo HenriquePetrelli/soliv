@@ -339,7 +339,7 @@ export const FeedbackModal = ({ isOpen, onClose, userType, sessionId, partnerNam
             <div className="flex items-start gap-2 rounded-lg bg-muted p-3 text-sm text-muted-foreground">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
-                Seu relato será analisado pela equipe Soliv e poderá ser utilizado para melhorar a qualidade e a
+                Seu relato será analisado pela equipe Veliv e poderá ser utilizado para melhorar a qualidade e a
                 segurança dos atendimentos.
               </span>
             </div>
@@ -487,7 +487,7 @@ export const FeedbackModal = ({ isOpen, onClose, userType, sessionId, partnerNam
           <DialogDescription className="text-center">
             {isPsychologist
               ? 'Registre os dados clínicos do atendimento.'
-              : 'Sua avaliação nos ajuda a melhorar a qualidade dos atendimentos do Soliv.'}
+              : 'Sua avaliação nos ajuda a melhorar a qualidade dos atendimentos do Veliv.'}
           </DialogDescription>
         </DialogHeader>
 

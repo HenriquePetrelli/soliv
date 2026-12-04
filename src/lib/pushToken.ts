@@ -7,7 +7,7 @@ import type { Json } from '@/integrations/supabase/types';
  * person to log in on a shared device would keep receiving the previous
  * user's SOS alerts.
  */
-const STORAGE_KEY = 'soliv-push-token';
+const STORAGE_KEY = 'veliv-push-token';
 
 export const getStoredPushToken = (): string | null => {
   try {

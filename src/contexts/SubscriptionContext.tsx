@@ -61,7 +61,7 @@ export const useSubscription = () => {
  */
 export const useOptionalSubscription = () => useContext(SubscriptionContext);
 
-const CACHE_PREFIX = 'soliv:subscription:';
+const CACHE_PREFIX = 'veliv:subscription:';
 
 // O último plano conhecido fica no aparelho (localStorage), e não só nesta aba:
 // antes cada login novo (ou aba nova) abria sem plano e esperava a conferência

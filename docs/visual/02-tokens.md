@@ -45,7 +45,7 @@ Pergunta feita ao Henrique (não fazia parte do lote original da Fase 1, surgiu 
 
 **Decisão: vira neutro/cinza.** Mas a implementação do valor final **foi adiada para a Fase 3**, não aplicada agora. Motivo, descoberto só ao levantar todos os usos: `-secondary` aparece em **~140 ocorrências, em ~35 arquivos** — bem mais do que os "~90 lugares" estimados na Fase 0/1 — e mistura dois sentidos diferentes:
 
-- **Quer o roxo de marca:** ex. `text-secondary` no wordmark "soliv" (`MainLayout.tsx`, `SignupType.tsx`) — se `--secondary` virasse cinza agora, o nome do app apareceria cinza.
+- **Quer o roxo de marca:** ex. `text-secondary` no wordmark "veliv" (`MainLayout.tsx`, `SignupType.tsx`) — se `--secondary` virasse cinza agora, o nome do app apareceria cinza.
 - **Quer um tom discreto/neutro de verdade:** ex. botão `variant="secondary"` (`components/ui/button.tsx`), badges, a barra de navegação inferior (`.tabs`, hoje roxo sólido, ficaria bem mais clara/neutra).
 
 Trocar o valor de `--secondary` sem separar esses dois grupos quebraria o wordmark e qualquer outro uso "de marca" que hoje pega carona no token errado — exatamente o tipo de auditoria arquivo-a-arquivo que a Fase 3 já vai fazer para o laranja. Por isso, nesta fase, `--secondary` **manteve o valor atual** (idêntico ao `--primary`) — sem regressão visual (nada muda hoje), só adiando a resolução final.

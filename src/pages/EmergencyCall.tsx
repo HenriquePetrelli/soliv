@@ -33,7 +33,7 @@ const EmergencyCall = () => {
   const requestIdFromUrl = requestIdParam || searchParams.get("requestId") || null;
 
   useEffect(() => {
-    document.title = "Chamada de Emergência | Soliv";
+    document.title = "Chamada de Emergência | Veliv";
   }, []);
 
   // The session id is the official room identifier — never trust the URL alone.

@@ -113,7 +113,7 @@ const CompanyBenefit = () => {
               <div className="space-y-1">
                 <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                   <Building2 className="h-5 w-5 text-primary" aria-hidden="true" />
-                  Sua empresa oferece o Soliv?
+                  Sua empresa oferece o Veliv?
                 </h2>
                 <p className="text-sm text-muted-foreground">
                   Digite o código que o RH enviou para ter o plano da empresa, sem pagar nada.

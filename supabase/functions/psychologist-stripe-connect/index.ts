@@ -10,7 +10,7 @@ import { accountRow, buildIndividualPrefill, connectStatus } from "../_shared/co
 //
 // POST { action }:
 //   "status"    situação da conta (lida do Stripe na hora e gravada no banco);
-//   "onboard"   cria a conta, se ainda não existir, já com os dados que o Soliv
+//   "onboard"   cria a conta, se ainda não existir, já com os dados que o Veliv
 //               tem (nome, CPF, e-mail, telefone, cidade), e devolve o link do
 //               cadastro no Stripe, onde o psicólogo completa o resto (conta
 //               bancária, termos, data de nascimento, documento se pedido);
@@ -110,25 +110,25 @@ serve(monitored("psychologist-stripe-connect", async (req) => {
         business_type: "individual",
         business_profile: {
           mcc: "8099", // serviços de saúde
-          product_description: "Atendimento psicológico on-line pela plataforma Soliv",
+          product_description: "Atendimento psicológico on-line pela plataforma Veliv",
           url: Deno.env.get("APP_ORIGIN") ?? "https://solivsaude.com.br",
         },
         capabilities: { transfers: { requested: true } },
         settings: { payouts: { schedule: { interval: "daily" } } },
-        metadata: { psychologist_id: psych.id, user_id: user.id, origin: "soliv" },
+        metadata: { psychologist_id: psych.id, user_id: user.id, origin: "veliv" },
       };
       const individual = buildIndividualPrefill(psych);
       let account: Stripe.Account;
       try {
         account = await stripe.accounts.create(
           { ...base, individual },
-          { idempotencyKey: `soliv-connect-${psych.id}` },
+          { idempotencyKey: `veliv-connect-${psych.id}` },
         );
       } catch (err) {
         // Algum dado pré-preenchido recusado pelo Stripe: cria sem ele e o
         // psicólogo digita tudo no formulário.
         log("Prefill refused, creating without it", { message: err instanceof Error ? err.message : String(err) });
-        account = await stripe.accounts.create(base, { idempotencyKey: `soliv-connect-${psych.id}-plain` });
+        account = await stripe.accounts.create(base, { idempotencyKey: `veliv-connect-${psych.id}-plain` });
       }
       accountId = account.id;
       await save(account);

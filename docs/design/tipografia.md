@@ -1,4 +1,4 @@
-# Tipografia do Soliv
+# Tipografia do Veliv
 
 Tamanhos de fonte por **papel** do texto. Ao criar uma tela, escolha o papel e use a classe da tabela, sem inventar tamanhos novos.
 

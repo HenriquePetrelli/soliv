@@ -42,7 +42,7 @@ export const DeleteAccountCard = ({ email }: { email: string }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const payload = await collectMyData(user.id, user.email ?? null);
-      downloadJson(`soliv-meus-dados-${new Date().toISOString().slice(0, 10)}.json`, payload);
+      downloadJson(`veliv-meus-dados-${new Date().toISOString().slice(0, 10)}.json`, payload);
     } catch (e) {
       console.error('Erro ao exportar dados:', e);
       toast({ title: 'Não foi possível gerar o arquivo', description: 'Tente de novo em instantes.', variant: 'destructive' });
@@ -100,7 +100,7 @@ export const DeleteAccountCard = ({ email }: { email: string }) => {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Baixe uma cópia de tudo o que você registrou no Soliv, num arquivo que outros serviços conseguem ler.
+          Baixe uma cópia de tudo o que você registrou no Veliv, num arquivo que outros serviços conseguem ler.
         </p>
         <Button variant="outline" className="w-full" onClick={handleExport} disabled={exporting}>
           <Download size={16} className="mr-2" />

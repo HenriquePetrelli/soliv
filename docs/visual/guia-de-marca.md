@@ -1,6 +1,6 @@
-# Guia de marca — Soliv
+# Guia de marca — Veliv
 
-Referência curta e prática para quem for mexer na interface do Soliv depois — humano ou Claude. Reflete o estado do design system após as Fases 1-8 do plano de identidade visual (`docs/visual/plano.md`); qualquer mudança de token deve ser feita em `src/index.css` e refletida aqui.
+Referência curta e prática para quem for mexer na interface do Veliv depois — humano ou Claude. Reflete o estado do design system após as Fases 1-8 do plano de identidade visual (`docs/visual/plano.md`); qualquer mudança de token deve ser feita em `src/index.css` e refletida aqui.
 
 ## 1. Paleta
 
@@ -27,12 +27,12 @@ Se alguma tela nova "precisar" de laranja para chamar atenção, a resposta é n
 ## 2. Tipografia
 
 - **Interface (corpo, botões, títulos de tela):** Poppins, carregada via Google Fonts.
-- **Wordmark ("soliv"):** El Messiri Bold, mas **não como texto ao vivo** — desde a Fase 7, é SVG (`src/components/Wordmark.tsx`), gerado a partir da fonte real. Usa `fill="currentColor"`, então sempre herda a cor do elemento pai (`text-primary`, `text-white`) e funciona em claro/escuro sem arquivo separado. Não depende de a fonte carregar em runtime.
+- **Wordmark ("veliv"):** El Messiri Bold, mas **não como texto ao vivo** — desde a Fase 7, é SVG (`src/components/Wordmark.tsx`), gerado a partir da fonte real. Usa `fill="currentColor"`, então sempre herda a cor do elemento pai (`text-primary`, `text-white`) e funciona em claro/escuro sem arquivo separado. Não depende de a fonte carregar em runtime.
 - São propositalmente fontes diferentes — uma para o nome da marca, outra para o resto da interface. Isso é esperado, não um erro a corrigir.
 
 ## 3. Ícone e wordmark
 
-- **Ícone:** o cérebro dividido (metade laranja com traços de vento, metade roxa com eletrocardiograma) — decisão da Fase 1: **mantido, não substituído**. Arquivo fonte: `src/assets/soliv-logo.svg` (nota técnica: não é vetor de verdade, embrulha um PNG — ver `docs/visual/07-wordmark-assets.md` se isso incomodar visualmente em tamanhos grandes no futuro).
+- **Ícone:** o cérebro dividido (metade laranja com traços de vento, metade roxa com eletrocardiograma) — decisão da Fase 1: **mantido, não substituído**. Arquivo fonte: `src/assets/veliv-logo.svg` (nota técnica: não é vetor de verdade, embrulha um PNG — ver `docs/visual/07-wordmark-assets.md` se isso incomodar visualmente em tamanhos grandes no futuro).
 - **Wordmark:** usar sempre `<Wordmark className="h-[Npx] text-primary" />` (ou `text-white` sobre fundo colorido sólido), nunca recriar como texto com `fontFamily` inline.
 - **Tamanho mínimo:** o wordmark em SVG mantém a proporção original (≈2,87:1 largura/altura); abaixo de ~24px de altura o traço fino da fonte El Messiri começa a perder legibilidade — evitar.
 - **Área de respiro:** manter pelo menos a altura do próprio elemento como margem lateral livre ao redor do ícone/wordmark, para não ficar espremido contra bordas ou outros elementos.

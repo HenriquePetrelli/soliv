@@ -51,7 +51,7 @@ export const LEGAL_PAGES: Record<LegalPage["id"], LegalPage> = {
 
 // Textos curtos que ficam no próprio app. Mudou o texto? Aumente a versão.
 export const HEALTH_DATA_CONSENT_TEXT =
-  "Autorizo o Soliv a tratar os meus dados de saúde (sintomas, humor, diário, planos de segurança e depoimentos) para oferecer as funções do app e os atendimentos com psicólogos, como descrito na Política de Privacidade. Posso revogar esse consentimento a qualquer momento, o que encerra a conta.";
+  "Autorizo o Veliv a tratar os meus dados de saúde (sintomas, humor, diário, planos de segurança e depoimentos) para oferecer as funções do app e os atendimentos com psicólogos, como descrito na Política de Privacidade. Posso revogar esse consentimento a qualquer momento, o que encerra a conta.";
 export const AGE_18_TEXT = "Tenho 18 anos ou mais.";
 
 export const LEGAL_VERSIONS: Record<LegalDocumentId, string> = {

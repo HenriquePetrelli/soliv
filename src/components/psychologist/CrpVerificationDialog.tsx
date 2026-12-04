@@ -134,7 +134,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
   const handlePaste = () => {
     const parsed = parseCfpCapture(pasted);
     if (!parsed) {
-      toast.error('Não reconheci o texto colado. Use o atalho "Soliv: ler CFP" na página de resultados do CFP.');
+      toast.error('Não reconheci o texto colado. Use o atalho "Veliv: ler CFP" na página de resultados do CFP.');
       return;
     }
     setCapture(parsed);
@@ -207,7 +207,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
               reCAPTCHA e clique em Buscar.
             </li>
             <li>
-              Na página de resultados, clique no atalho <strong>Soliv: ler CFP</strong> da barra de favoritos.
+              Na página de resultados, clique no atalho <strong>Veliv: ler CFP</strong> da barra de favoritos.
             </li>
           </ol>
 
@@ -326,7 +326,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
                 draggable
               >
                 <Bookmark className="h-4 w-4" />
-                Soliv: ler CFP
+                Veliv: ler CFP
               </a>
               <p>
                 O atalho só lê a tabela de resultados que já está na tela do CFP e manda para este painel. A busca e o

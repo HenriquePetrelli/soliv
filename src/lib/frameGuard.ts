@@ -1,7 +1,7 @@
 import { isProjectLovableHost } from '../../supabase/functions/_shared/origin';
 
 /**
- * Proteção contra clickjacking: outro site não pode exibir o Soliv dentro de
+ * Proteção contra clickjacking: outro site não pode exibir o Veliv dentro de
  * um iframe invisível e induzir a pessoa a clicar (ex.: em "Excluir conta").
  * O normal seria o cabeçalho X-Frame-Options, que a hospedagem da Lovable não
  * deixa configurar; então o próprio app confere quem o está exibindo.
@@ -55,20 +55,20 @@ export const currentFrameContext = (): FrameContext => {
   return { isFramed, ownOrigin: window.location.origin, ancestorOrigin };
 };
 
-/** Troca a página por um aviso com link para abrir o Soliv fora do outro site. */
+/** Troca a página por um aviso com link para abrir o Veliv fora do outro site. */
 export const renderFrameBlockedNotice = () => {
-  document.title = 'Soliv';
+  document.title = 'Veliv';
   const url = window.location.href;
   document.body.innerHTML = '';
   const box = document.createElement('div');
   box.setAttribute('style', 'font-family: system-ui, sans-serif; max-width: 360px; margin: 64px auto; padding: 24px; text-align: center; line-height: 1.5;');
   const text = document.createElement('p');
-  text.textContent = 'Por segurança, o Soliv não abre dentro de outros sites.';
+  text.textContent = 'Por segurança, o Veliv não abre dentro de outros sites.';
   const link = document.createElement('a');
   link.href = url;
   link.target = '_top';
   link.rel = 'noopener';
-  link.textContent = 'Abrir o Soliv';
+  link.textContent = 'Abrir o Veliv';
   link.setAttribute('style', 'display: inline-block; margin-top: 12px; color: #7C3AED; font-weight: 600;');
   box.append(text, link);
   document.body.append(box);

@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 30
     env:
       # Cada execução tem um número novo: o Play nunca recebe versionCode repetido.
-      SOLIV_VERSION_CODE: ${{ github.run_number }}
+      VELIV_VERSION_CODE: ${{ github.run_number }}
       VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
@@ -42,7 +42,7 @@ jobs:
       VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
       VITE_FIREBASE_VAPID_KEY: ${{ vars.VITE_FIREBASE_VAPID_KEY }}
       # Erros do app no Grafana Cloud (docs/monitoramento-grafana.md). Vazio = coletor
-      # do Soliv que está no código; "off" desliga.
+      # do Veliv que está no código; "off" desliga.
       VITE_FARO_URL: ${{ vars.VITE_FARO_URL }}
       VITE_APP_VERSION: android-${{ github.run_number }}
     steps:
@@ -62,8 +62,8 @@ jobs:
           if [ -n "$INPUT_VERSION" ]; then V="$INPUT_VERSION";
           elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}";
           else V="1.0.0"; fi
-          echo "SOLIV_VERSION_NAME=$V" >> "$GITHUB_ENV"
-          echo "Versão $V (versionCode $SOLIV_VERSION_CODE)"
+          echo "VELIV_VERSION_NAME=$V" >> "$GITHUB_ENV"
+          echo "Versão $V (versionCode $VELIV_VERSION_CODE)"
       - run: npm ci --no-audit --no-fund
       - name: Build do app web (sem os sons, que vêm do Supabase Storage)
         run: npm run build:native
@@ -79,20 +79,20 @@ jobs:
             exit 0
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          echo "SOLIV_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+          echo "VELIV_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
 
       - name: Gerar o AAB
         working-directory: android
         env:
-          SOLIV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          SOLIV_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          SOLIV_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VELIV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VELIV_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          VELIV_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew --no-daemon bundleRelease
 
       - name: Conferir a assinatura
         run: |
           AAB=android/app/build/outputs/bundle/release/app-release.aab
-          if [ -n "${SOLIV_KEYSTORE_FILE:-}" ]; then
+          if [ -n "${VELIV_KEYSTORE_FILE:-}" ]; then
             jarsigner -verify "$AAB" | tee /tmp/verify.txt
             grep -q "jar verified" /tmp/verify.txt
           else
@@ -102,6 +102,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: soliv-android-${{ env.SOLIV_VERSION_NAME }}-${{ env.SOLIV_VERSION_CODE }}
+          name: veliv-android-${{ env.VELIV_VERSION_NAME }}-${{ env.VELIV_VERSION_CODE }}
           path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30

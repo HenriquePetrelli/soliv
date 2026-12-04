@@ -39,7 +39,7 @@ const generateApprovalEmail = (name: string) => `
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Cadastro Aprovado - Soliv</title>
+  <title>Cadastro Aprovado - Veliv</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
   <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -47,7 +47,7 @@ const generateApprovalEmail = (name: string) => `
     
     <p>Olá, ${escapeHtml(name)}!</p>
     
-    <p>Temos o prazer de informar que seu cadastro como psicólogo na plataforma Soliv foi <strong>aprovado</strong>!</p>
+    <p>Temos o prazer de informar que seu cadastro como psicólogo na plataforma Veliv foi <strong>aprovado</strong>!</p>
     
     <p>Agora você pode:</p>
     <ul>
@@ -59,7 +59,7 @@ const generateApprovalEmail = (name: string) => `
     
     <p>Seja bem-vindo à nossa equipe!</p>
     
-    <p>Atenciosamente,<br>Equipe Soliv</p>
+    <p>Atenciosamente,<br>Equipe Veliv</p>
   </div>
 </body>
 </html>
@@ -70,7 +70,7 @@ const generateRejectionEmail = (name: string, reason?: string) => `
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Cadastro não aprovado - Soliv</title>
+  <title>Cadastro não aprovado - Veliv</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
   <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -78,7 +78,7 @@ const generateRejectionEmail = (name: string, reason?: string) => `
     
     <p>Olá, ${escapeHtml(name)}!</p>
     
-    <p>Infelizmente, seu cadastro como psicólogo na plataforma Soliv não foi aprovado neste momento.</p>
+    <p>Infelizmente, seu cadastro como psicólogo na plataforma Veliv não foi aprovado neste momento.</p>
     
     ${reason ? `<p><strong>Motivo:</strong> ${escapeHtml(reason)}</p>` : ''}
     
@@ -86,7 +86,7 @@ const generateRejectionEmail = (name: string, reason?: string) => `
     
     <p>Se tiver dúvidas, entre em contato conosco.</p>
     
-    <p>Atenciosamente,<br>Equipe Soliv</p>
+    <p>Atenciosamente,<br>Equipe Veliv</p>
   </div>
 </body>
 </html>
@@ -97,7 +97,7 @@ const generatePendingEmail = (name: string) => `
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Cadastro recebido - Soliv</title>
+  <title>Cadastro recebido - Veliv</title>
 </head>
 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
   <div style="max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -105,13 +105,13 @@ const generatePendingEmail = (name: string) => `
     
     <p>Olá, ${escapeHtml(name)}!</p>
     
-    <p>Recebemos seu cadastro como psicólogo na plataforma Soliv.</p>
+    <p>Recebemos seu cadastro como psicólogo na plataforma Veliv.</p>
     
     <p>Seus dados estão sendo analisados por nossa equipe. Você receberá uma resposta em até 48 horas.</p>
     
     <p>Obrigado por seu interesse em fazer parte da nossa plataforma!</p>
     
-    <p>Atenciosamente,<br>Equipe Soliv</p>
+    <p>Atenciosamente,<br>Equipe Veliv</p>
   </div>
 </body>
 </html>
@@ -259,7 +259,7 @@ const handler = async (req: Request): Promise<Response> => {
       await resend.emails.send({
         from: EMAIL_FROM,
         to: [user.email],
-        subject: 'Cadastro recebido - Soliv',
+        subject: 'Cadastro recebido - Veliv',
         html: generatePendingEmail(insertData.full_name ?? ''),
       });
 
@@ -417,7 +417,7 @@ const handler = async (req: Request): Promise<Response> => {
         await resend.emails.send({
           from: EMAIL_FROM,
           to: [psychologist.email],
-          subject: 'Cadastro aprovado - Soliv',
+          subject: 'Cadastro aprovado - Veliv',
           html: generateApprovalEmail(psychologist.full_name),
         });
       } catch (emailError) {
@@ -547,7 +547,7 @@ const handler = async (req: Request): Promise<Response> => {
         await resend.emails.send({
           from: EMAIL_FROM,
           to: [psychologist.email],
-          subject: 'Cadastro não aprovado - Soliv',
+          subject: 'Cadastro não aprovado - Veliv',
           html: generateRejectionEmail(psychologist.full_name, rejection_reason),
         });
       } catch (emailError) {

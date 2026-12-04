@@ -63,7 +63,7 @@ describe('documentos legais', () => {
         <LegalMarkdown markdown={LEGAL_PAGES.terms_patient.markdown} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('heading', { level: 1, name: /Termos de Uso do Soliv/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Termos de Uso do Veliv/ })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'R$ 69,90 por mês' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Política de Privacidade' })[0]).toHaveAttribute('href', '/privacidade');
   });

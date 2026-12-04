@@ -119,7 +119,7 @@ Deno.serve(monitored("buy-extra", async (req) => {
     } catch (error) {
       log("Catalog price not found, using table price", { message: error instanceof Error ? error.message : String(error) });
     }
-    const metadata = { user_id: user.id, extra_kind: kind, price_tier: priceTier, origin: "soliv-avulso" };
+    const metadata = { user_id: user.id, extra_kind: kind, price_tier: priceTier, origin: "veliv-avulso" };
 
     let customerId = await findCustomerId(stripe, supabase, user);
     if (!customerId) {

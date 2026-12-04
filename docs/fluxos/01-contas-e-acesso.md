@@ -23,7 +23,7 @@ Existem três perfis: **paciente**, **psicólogo** e **admin**. O paciente se ca
 ## Como funciona
 
 ### Cadastro só com convite (enquanto o app está em teste)
-Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no topo o campo **Código de convite** ("O Soliv está em fase de testes"). O app confere o código ao sair do campo e antes de enviar (`check_signup_invite_code`, 10 tentativas a cada 15 min por IP); sem o código certo, não envia. Quem decide é o banco: o gatilho `on_auth_user_signup_invite` (antes de criar a conta em `auth.users`) recusa a conta sem o código, então nem chamando a API direto dá para se cadastrar. O código não fica guardado nos dados do usuário.
+Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no topo o campo **Código de convite** ("O Veliv está em fase de testes"). O app confere o código ao sair do campo e antes de enviar (`check_signup_invite_code`, 10 tentativas a cada 15 min por IP); sem o código certo, não envia. Quem decide é o banco: o gatilho `on_auth_user_signup_invite` (antes de criar a conta em `auth.users`) recusa a conta sem o código, então nem chamando a API direto dá para se cadastrar. O código não fica guardado nos dados do usuário.
 - O código fica em `app_settings.signup_invite_code` (o app não lê a tabela). **Enquanto ele estiver preenchido, o admin entra sem o código do app autenticador**; com o cadastro aberto, a verificação em duas etapas volta a ser exigida (`admin_mfa_required()`, migration `20261123140000_mfa_do_admin_segue_codigo_de_convite.sql`). Trocar: `UPDATE public.app_settings SET signup_invite_code = 'NOVO-CODIGO', updated_at = now();`. Abrir o cadastro para todos (lançamento): `... SET signup_invite_code = NULL ...`; o campo some sozinho.
 - Contas criadas pelo painel do Supabase ou pela API de admin também precisam do código (`signup_invite_code` nos dados do usuário), ou abrir o cadastro por um momento.
 - Migration `20261123120000_codigo_de_convite_no_cadastro.sql`; app: `src/lib/signupInvite.ts`, `src/components/SignupInviteCodeField.tsx`; testes: `src/test/signupInvite.test.tsx`.
@@ -52,7 +52,7 @@ Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no top
 ### Recuperar senha
 "Esqueci a senha" manda um e-mail com link para `/reset-password`. Ali a pessoa define a nova senha. Link vencido ou já usado mostra o aviso e permite pedir outro.
 
-O e-mail (e os outros e-mails de login: confirmar cadastro, trocar e-mail, convite, link e código) é do Supabase, com os modelos em português e a logo do Soliv de `supabase/templates/`. A configuração no painel está em `docs/emails-de-autenticacao.md`.
+O e-mail (e os outros e-mails de login: confirmar cadastro, trocar e-mail, convite, link e código) é do Supabase, com os modelos em português e a logo do Veliv de `supabase/templates/`. A configuração no painel está em `docs/emails-de-autenticacao.md`.
 
 ### Sair
 Desativa o push daquele aparelho e encerra a sessão em todos os aparelhos. Se o servidor falhar, encerra pelo menos no aparelho atual e sempre volta para o login. O psicólogo fica **offline** na hora, saindo da fila do SOS.
@@ -109,7 +109,7 @@ where user_id = (select id from auth.users where email = 'pessoa@exemplo.com');
 ## Pendências
 
 - **No painel do Supabase** (Authentication), item 6 de `docs/pendencias-antes-do-lancamento.md`: senha mínima 8 e "Letters and digits"; "Confirm email" só depois do domínio; "Prevent use of leaked passwords" só no plano Pro. A verificação em duas etapas do admin já é obrigatória (ficha 19).
-- **E-mails de login** (pendência crítica 2): o Soliv ainda não tem domínio; sem ele não há SMTP próprio e o e-mail de redefinir senha só chega para a equipe do projeto, em inglês. Passo a passo em `docs/emails-de-autenticacao.md`.
+- **E-mails de login** (pendência crítica 2): o Veliv ainda não tem domínio; sem ele não há SMTP próprio e o e-mail de redefinir senha só chega para a equipe do projeto, em inglês. Passo a passo em `docs/emails-de-autenticacao.md`.
 
 ## Problemas comuns
 

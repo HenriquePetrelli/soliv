@@ -41,10 +41,10 @@ beforeEach(() => {
 
 describe('login', () => {
   it('admin (sem linha em profiles) vai para o código de verificação, sem toast de erro', async () => {
-    fakeDb.loginUsers['admin@soliv.com'] = { id: 'admin-1' };
+    fakeDb.loginUsers['admin@veliv.com'] = { id: 'admin-1' };
     fakeDb.rpcHandlers.is_super_admin = (_db, params) => ({ data: params.user_id_param === 'admin-1', error: null });
     renderLogin();
-    login('admin@soliv.com');
+    login('admin@veliv.com');
     expect(await screen.findByText('Painel admin')).toBeInTheDocument();
     expect(toastMock.error).not.toHaveBeenCalled();
   });

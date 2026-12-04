@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import logoImg from '@/assets/soliv-logo.svg';
+import logoImg from '@/assets/veliv-logo.svg';
 import Wordmark from '@/components/Wordmark';
 import { Button } from "@/components/ui/button";
 import { NotificationButton } from "@/components/notifications/NotificationButton";
@@ -80,7 +80,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
       case '/appointments':
         return 'Consultas';
       default:
-        return 'Soliv';
+        return 'Veliv';
     }
   };
 
@@ -123,9 +123,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 {firstName.charAt(0).toUpperCase()}
               </button>
               
-              {/* LOGO CENTRALIZADA - Tablet/Mobile (só a logo, sem o nome "soliv") */}
+              {/* LOGO CENTRALIZADA - Tablet/Mobile (só a logo, sem o nome "veliv") */}
               <div className="absolute left-1/2 -translate-x-1/2">
-                <img src={logoImg} alt="Soliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
+                <img src={logoImg} alt="Veliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
               </div>
               
               {/* NOTIFICAÇÕES À DIREITA */}
@@ -143,9 +143,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 <Wordmark className="h-[34px]" />
               </div>
 
-              {/* LOGO CENTRALIZADA - Desktop (o nome "soliv" fica na nav lateral) */}
+              {/* LOGO CENTRALIZADA - Desktop (o nome "veliv" fica na nav lateral) */}
               <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <img src={logoImg} alt="Soliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
+                <img src={logoImg} alt="Veliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
               </div>
               
               <div className="flex items-center gap-4">

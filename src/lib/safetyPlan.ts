@@ -127,7 +127,7 @@ export const telHref = (phone: string): string => `tel:${phone.replace(/[^0-9+]/
 // Offered on the home screen, never on the SOS screen: someone who just
 // pressed the emergency button is in crisis and must not be handed a form.
 
-export const SAFETY_PLAN_INVITE_KEY = 'soliv-safety-plan-invite-dismissed-at';
+export const SAFETY_PLAN_INVITE_KEY = 'veliv-safety-plan-invite-dismissed-at';
 export const SAFETY_PLAN_INVITE_SNOOZE_DAYS = 14;
 
 export const isInviteSnoozed = (dismissedAtIso: string | null, now: number = Date.now()): boolean => {

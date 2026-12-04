@@ -63,8 +63,8 @@ const restoreTimer = async (fallback: number) => {
 
 /** Simulates a page refresh: local state is dropped, the DB survives. */
 const refreshPage = () => {
-  localStorage.removeItem(`soliv_call_lock_${PATIENT}`);
-  localStorage.removeItem(`soliv_call_lock_${PSYCHOLOGIST}`);
+  localStorage.removeItem(`veliv_call_lock_${PATIENT}`);
+  localStorage.removeItem(`veliv_call_lock_${PSYCHOLOGIST}`);
 };
 
 /** Full re-entry as done by the call screen after a reload. */

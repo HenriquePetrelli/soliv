@@ -1,7 +1,7 @@
 # 20. Segurança: proteções que valem para o app inteiro
 
 > **Status:** Pronto, com pendência externa (ajustes de senha no painel do Supabase e senha do admin).
-> **Última verificação:** 2026-11-27 (varredura: consentimento da transcrição só pelo paciente; aviso de troca do Pix; motivos de bloqueio e recusa do psicólogo fora da leitura pública; contadores da presença e conquistas só pelo servidor; trilha do SOS só de participante ou da fila; regras repetidas do armazenamento removidas; links de volta e iframe só das prévias deste projeto na Lovable; link do push recusa `/\`; CSP só com o Supabase do Soliv; versões das edge functions fixadas). Antes: 2026-11-01 (varredura: cadastro de psicólogo pela edge function não aceita mais `approved`/outro `user_id`; link `javascript:` no documento do psicólogo bloqueado no banco e no painel do admin; `subscribers` não é mais lido por e-mail reaproveitado; jsPDF 4.2.1 e dependências atualizadas). Antes: 2026-10-30 (verificação em duas etapas obrigatória para o admin). Antes: 2026-10-27 (varredura: RLS em todas as tabelas, funções abertas a visitantes conferem o acesso, todas as edge functions exigem login, segredo ou assinatura; corrigidos documento do psicólogo aprovado, `cleanup-user` e presença na chamada).
+> **Última verificação:** 2026-11-27 (varredura: consentimento da transcrição só pelo paciente; aviso de troca do Pix; motivos de bloqueio e recusa do psicólogo fora da leitura pública; contadores da presença e conquistas só pelo servidor; trilha do SOS só de participante ou da fila; regras repetidas do armazenamento removidas; links de volta e iframe só das prévias deste projeto na Lovable; link do push recusa `/\`; CSP só com o Supabase do Veliv; versões das edge functions fixadas). Antes: 2026-11-01 (varredura: cadastro de psicólogo pela edge function não aceita mais `approved`/outro `user_id`; link `javascript:` no documento do psicólogo bloqueado no banco e no painel do admin; `subscribers` não é mais lido por e-mail reaproveitado; jsPDF 4.2.1 e dependências atualizadas). Antes: 2026-10-30 (verificação em duas etapas obrigatória para o admin). Antes: 2026-10-27 (varredura: RLS em todas as tabelas, funções abertas a visitantes conferem o acesso, todas as edge functions exigem login, segredo ou assinatura; corrigidos documento do psicólogo aprovado, `cleanup-user` e presença na chamada).
 > **Quem usa:** todos (proteção invisível).
 
 ## Princípio
@@ -33,7 +33,7 @@
 | Senha fraca | 8+ caracteres com letras e números no app | Ficha 01 |
 | Reabrir atendimento encerrado | Gatilho `prevent_reopen_finished_call` | Ficha 03 |
 | Prompt injection | O app não usa IA | Não se aplica |
-| App dentro de outro site (clickjacking) | `src/lib/frameGuard.ts`: fora do editor da Lovable, o app não abre dentro de iframe de outro site | Página com `<iframe src="...">` de outro domínio → aviso "o Soliv não abre dentro de outros sites" |
+| App dentro de outro site (clickjacking) | `src/lib/frameGuard.ts`: fora do editor da Lovable, o app não abre dentro de iframe de outro site | Página com `<iframe src="...">` de outro domínio → aviso "o Veliv não abre dentro de outros sites" |
 | Ver quem curtiu nos grupos | Curtidas legíveis só pelo dono | Ficha 16 |
 | Alterar a própria pontuação de questionário | Gatilho recalcula em qualquer alteração | Ficha 13 |
 | Burlar o limite do diário | Gatilho `enforce_journal_daily_limit` | Ficha 15 |

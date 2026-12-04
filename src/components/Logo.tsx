@@ -1,4 +1,4 @@
-import logoImg from '@/assets/soliv-logo.svg';
+import logoImg from '@/assets/veliv-logo.svg';
 import { cn } from '@/lib/utils';
 
 type LogoVariant = 'full' | 'icon' | 'compact';
@@ -41,10 +41,10 @@ const Logo = ({
         className,
       )}
     >
-      <h1 className="sr-only">Soliv</h1>
+      <h1 className="sr-only">Veliv</h1>
       <img
         src={logoImg}
-        alt="Soliv — bem-estar emocional"
+        alt="Veliv — bem-estar emocional"
         className={cn(
           sizeByVariant[variant],
           'w-auto animate-fade-in select-none',
@@ -55,7 +55,7 @@ const Logo = ({
         draggable={false}
       />
       {showWordmark && variant === 'full' && (
-        <span className="sr-only">Soliv</span>
+        <span className="sr-only">Veliv</span>
       )}
     </div>
   );

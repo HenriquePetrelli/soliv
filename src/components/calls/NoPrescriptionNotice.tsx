@@ -2,7 +2,7 @@ import { Pill } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { NO_PRESCRIPTION_TEXT } from '@/lib/noPrescription';
 
-/** Aviso "o Soliv não receita medicamentos" (texto em `@/lib/noPrescription`). */
+/** Aviso "o Veliv não receita medicamentos" (texto em `@/lib/noPrescription`). */
 interface NoPrescriptionNoticeProps {
   userType: 'patient' | 'psychologist';
   /** "banner": faixa no topo do chat; "inline": texto pequeno em cartões e telas. */

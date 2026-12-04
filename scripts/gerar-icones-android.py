@@ -5,7 +5,7 @@ Uso (na raiz do projeto, precisa do Pillow: pip install pillow):
 
 Rodar de novo sempre que o logo mudar. Gera: ícone do app (quadrado, redondo,
 adaptativo e monocromático do Android 13+), ícone da barra de avisos do push
-(ic_stat_soliv, só a silhueta) e a imagem da tela de abertura (Android 11 ou
+(ic_stat_veliv, só a silhueta) e a imagem da tela de abertura (Android 11 ou
 anterior). O iOS usa ios/App/App/Assets.xcassets.
 """
 import sys, os
@@ -41,7 +41,7 @@ for d, k in dens.items():
     centered(Image.new('RGBA', (f, f), (0, 0, 0, 0)), fit(sil, round(f * 0.56))).save(f'{out}/ic_launcher_monochrome.png')
     s = round(24 * k)
     os.makedirs(f'{res}/drawable-{d}', exist_ok=True)
-    centered(Image.new('RGBA', (s, s), (0, 0, 0, 0)), fit(sil, round(s * 0.92))).save(f'{res}/drawable-{d}/ic_stat_soliv.png')
+    centered(Image.new('RGBA', (s, s), (0, 0, 0, 0)), fit(sil, round(s * 0.92))).save(f'{res}/drawable-{d}/ic_stat_veliv.png')
 
 # Tela de abertura (Android 11 ou anterior; no 12+ o sistema usa o ícone).
 for name in os.listdir(res):

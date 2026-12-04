@@ -113,7 +113,7 @@ describe('CRP: prazos', () => {
 
 describe('CRP: resultado vindo do atalho', () => {
   it('aceita objeto ou texto copiado e limpa os campos', () => {
-    const payload = { source: 'soliv-cfp', version: 1, rows: [row({ nome: '  ANA   LIMA ' }), { nome: '' }], query: 'ana' };
+    const payload = { source: 'veliv-cfp', version: 1, rows: [row({ nome: '  ANA   LIMA ' }), { nome: '' }], query: 'ana' };
     expect(parseCfpCapture(payload)?.rows).toEqual([row({ nome: 'ANA LIMA' })]);
     expect(parseCfpCapture(JSON.stringify(payload))?.query).toBe('ana');
   });
@@ -146,13 +146,13 @@ describe('CRP: atalho do navegador na página do CFP', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
-    new Function(buildCfpBookmarkletSource('https://app.soliv.test'))();
+    new Function(buildCfpBookmarkletSource('https://app.veliv.test'))();
     await Promise.resolve();
     await Promise.resolve();
 
     expect(postMessage).toHaveBeenCalledTimes(1);
     const [payload, origin] = postMessage.mock.calls[0];
-    expect(origin).toBe('https://app.soliv.test');
+    expect(origin).toBe('https://app.veliv.test');
     const capture = parseCfpCapture(payload);
     expect(capture?.query).toBe('claudi');
     expect(capture?.rows).toEqual([

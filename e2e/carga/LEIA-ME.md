@@ -31,9 +31,9 @@ node e2e/carga/tokens.mjs "$S"       # passa os tokens novos para o world.json
 node e2e/carga/world.mjs "$S"        # monta world.sql e world.json
 # aplicar world.sql pela API (database/query)
 e2e/carga/sampler.sh "$S" &          # CPU/memória/conexões do banco em metrics.csv
-cd "$S" && cp <repo>/e2e/carga/soliv.js . && \
+cd "$S" && cp <repo>/e2e/carga/veliv.js . && \
   K6_AUTO_EXTENSION_RESOLUTION=false SSL_CERT_FILE=/root/.ccr/ca-bundle.crt \
-  k6 run -q --summary-export full.json soliv.js
+  k6 run -q --summary-export full.json veliv.js
 touch "$S/stop"                      # para o sampler
 # aplicar cleanup.sql pela API e apagar as chaves de $S
 ```

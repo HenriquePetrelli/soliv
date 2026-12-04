@@ -185,7 +185,7 @@ describe('Grupos de apoio — depoimentos bloqueados pelo admin', () => {
     expect(await screen.findByText('Relato')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Adicionar depoimento' }));
     const msg = await screen.findByTestId('testimonial-block-message');
-    expect(msg).toHaveTextContent(/fugiu dos padrões do Soliv/);
+    expect(msg).toHaveTextContent(/fugiu dos padrões do Veliv/);
     expect(msg).toHaveTextContent(/até 10 de março de 2030/);
     expect(screen.queryByText('Adicionar Depoimento')).not.toBeInTheDocument();
   });

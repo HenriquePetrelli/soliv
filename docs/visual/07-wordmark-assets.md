@@ -2,11 +2,11 @@
 
 Feito em 2026-09-19. Reformulada pela Fase 1 (logo mantido, sem ícone novo) — a fase virou reaproveitar o logo atual nos formatos que faltam, e resolver o wordmark.
 
-## 1. Wordmark "soliv" — texto ao vivo virou SVG
+## 1. Wordmark "veliv" — texto ao vivo virou SVG
 
-**Como foi feito:** baixei a fonte El Messiri Bold (peso 700 — o único de fato carregado hoje; `font-black`/900 pedido no CSS nunca existiu no Google Fonts para essa família, então o navegador já estava aproximando para 700) e converti a palavra "soliv" em path SVG usando `opentype.js`. Criado `src/components/Wordmark.tsx`, um componente React com `fill="currentColor"` — herda a cor do elemento pai (`text-primary`, `text-white`, etc.), então funciona em claro/escuro sem precisar de dois arquivos.
+**Como foi feito:** baixei a fonte El Messiri Bold (peso 700 — o único de fato carregado hoje; `font-black`/900 pedido no CSS nunca existiu no Google Fonts para essa família, então o navegador já estava aproximando para 700) e converti a palavra "veliv" em path SVG usando `opentype.js`. Criado `src/components/Wordmark.tsx`, um componente React com `fill="currentColor"` — herda a cor do elemento pai (`text-primary`, `text-white`, etc.), então funciona em claro/escuro sem precisar de dois arquivos.
 
-**Os 5 arquivos atualizados** (achado original da Fase 0): `MainLayout.tsx` (×2 — mobile e desktop, incluindo o spacer invisível que balanceia o header desktop), `SplashScreen.tsx`, `SignupType.tsx` (mantido como `<h1>` com `aria-label="soliv"` para acessibilidade), `PsychologistDashboard.tsx`. Removida a dependência de `fontFamily: 'El Messiri'` nos 5 lugares — **o nome do app não depende mais de a fonte carregar em runtime.**
+**Os 5 arquivos atualizados** (achado original da Fase 0): `MainLayout.tsx` (×2 — mobile e desktop, incluindo o spacer invisível que balanceia o header desktop), `SplashScreen.tsx`, `SignupType.tsx` (mantido como `<h1>` com `aria-label="veliv"` para acessibilidade), `PsychologistDashboard.tsx`. Removida a dependência de `fontFamily: 'El Messiri'` nos 5 lugares — **o nome do app não depende mais de a fonte carregar em runtime.**
 
 **Validado com screenshot real** (claro e escuro, `/signup-type`) — resultado visualmente idêntico ao anterior, nítido em qualquer tamanho.
 
@@ -14,7 +14,7 @@ Feito em 2026-09-19. Reformulada pela Fase 1 (logo mantido, sem ícone novo) —
 
 ## 2. Ícones e assets gerados
 
-A partir do PNG de maior resolução embutido no `soliv-logo.svg` atual (982×864, o que existe — não há um vetor de verdade, achado já registrado na Fase 0):
+A partir do PNG de maior resolução embutido no `veliv-logo.svg` atual (982×864, o que existe — não há um vetor de verdade, achado já registrado na Fase 0):
 
 | Assets | Onde ficou |
 |---|---|

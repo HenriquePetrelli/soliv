@@ -1,6 +1,6 @@
 # Guia das configurações externas
 
-Passo a passo do que precisa ser feito **fora do código** (nos painéis da Supabase, Lovable, Resend, Firebase, Cloudflare e Stripe) para o Soliv funcionar por completo.
+Passo a passo do que precisa ser feito **fora do código** (nos painéis da Supabase, Lovable, Resend, Firebase, Cloudflare e Stripe) para o Veliv funcionar por completo.
 
 **Regras para todos os passos:**
 - Nenhuma chave, senha ou arquivo de conta de serviço deve ir para o chat ou para o GitHub. Cadastre direto no painel.
@@ -62,7 +62,7 @@ Supabase → **Authentication → Emails → SMTP Settings** → ligar **Enable 
 | Campo | Valor |
 |---|---|
 | Sender email | `nao-responda@SEU-DOMINIO` |
-| Sender name | `Soliv` |
+| Sender name | `Veliv` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
 | Username | `resend` |
@@ -80,7 +80,7 @@ Supabase → **Authentication → Emails → Templates**. Para cada um dos 6 mod
    - **Redirect URLs:** adicione `https://app.soliv.com.br/reset-password` e `https://app.soliv.com.br/**`.
 
 **Teste:**
-- "Esqueci minha senha" com um e-mail que **não** é da equipe → o e-mail chega em português, com a logo e o remetente "Soliv", e o link abre a tela de nova senha;
+- "Esqueci minha senha" com um e-mail que **não** é da equipe → o e-mail chega em português, com a logo e o remetente "Veliv", e o link abre a tela de nova senha;
 - pedido de suporte no app → chega na caixa da equipe;
 - aprovar um psicólogo de teste → ele recebe o e-mail.
 
@@ -111,11 +111,11 @@ Supabase → **Authentication → Providers → Email** (e **Policies**/**Settin
 
 **Por quê:** é o que entrega avisos com o app fechado: o SOS para o psicólogo, os lembretes de consulta e de hábitos, as mensagens do chat e as mudanças na consulta. Sem ele, os avisos só aparecem com o app aberto.
 
-O app Android já está ligado ao projeto Firebase **`app-soliv`** (`android/app/google-services.json`, pacote `br.com.soliv.app`). Faltam duas partes:
+O app Android usa o projeto Firebase **`app-soliv`** (`android/app/google-services.json`). **Com a troca do nome para Veliv o pacote passou a ser `br.com.veliv.app`:** no Firebase, adicione um app Android com esse pacote (Project settings → General → Add app) e troque o `android/app/google-services.json` pelo que o Firebase baixar; o arquivo versionado ainda tem as chaves do app antigo (`br.com.soliv.app`), então o push nativo só funciona depois disso. Faltam também duas partes:
 
 **A. Push no navegador (site e celular pelo navegador).** As 7 variáveis `VITE_FIREBASE_*` do `.env` estão vazias; sem elas, o botão "Notificações push" nem aparece no perfil.
 1. [console.firebase.google.com](https://console.firebase.google.com) → projeto **app-soliv** → engrenagem → **Project settings → General**.
-2. Em **Your apps**: se já houver um app Web (`</>`), abra-o; se não, **Add app → Web (`</>`)**, nome "Soliv Web", sem Firebase Hosting → **Register app**.
+2. Em **Your apps**: se já houver um app Web (`</>`), abra-o; se não, **Add app → Web (`</>`)**, nome "Veliv Web", sem Firebase Hosting → **Register app**.
 3. Copie os 6 valores do `firebaseConfig`: `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`.
 4. **Project settings → Cloud Messaging → Web configuration → Web Push certificates → Generate key pair**. Copie a chave (é a `VITE_FIREBASE_VAPID_KEY`).
 5. Mande os 7 valores para o Claude. **Esses não são secretos**: todo app Web do Firebase os expõe no navegador. O Claude coloca no `.env` e a Lovable publica.
@@ -188,21 +188,21 @@ Para conferir no banco: `select title, push_attempts, push_sent_at from notifica
 
 ## 7. Stripe Connect (conta de recebimento do psicólogo)
 
-**Por quê:** o psicólogo cadastra a conta bancária dele direto no Stripe (tela **Pagamentos → Conta para recebimento**). Nome, CPF, e-mail, telefone e cidade vão pré-preenchidos com o cadastro do Soliv; ele completa o banco, a data de nascimento e aceita os termos do Stripe. O Soliv transfere o valor do mês para a conta dele no 5º dia útil (função `stripe-monthly-payout`) e o Stripe deposita no banco dele em seguida (depósito diário).
+**Por quê:** o psicólogo cadastra a conta bancária dele direto no Stripe (tela **Pagamentos → Conta para recebimento**). Nome, CPF, e-mail, telefone e cidade vão pré-preenchidos com o cadastro do Veliv; ele completa o banco, a data de nascimento e aceita os termos do Stripe. O Veliv transfere o valor do mês para a conta dele no 5º dia útil (função `stripe-monthly-payout`) e o Stripe deposita no banco dele em seguida (depósito diário).
 
 1. [dashboard.stripe.com](https://dashboard.stripe.com) → **Connect → Get started**. Escolha plataforma/marketplace, contas **Express**, e confirme que o Brasil está disponível para contas conectadas de pessoa física. Faça primeiro no modo de teste.
-2. **Connect → Settings → Branding:** nome "Soliv", ícone e cor, para o formulário aparecer com a marca do Soliv.
+2. **Connect → Settings → Branding:** nome "Veliv", ícone e cor, para o formulário aparecer com a marca do Veliv.
 3. **Connect → Settings → Express dashboard:** deixe ligado o acesso ao painel Express (o botão "Ver painel de recebimentos" usa ele).
 4. **Developers → Webhooks → Add destination:** em **Events from**, escolha **Connected accounts**. Mesma URL do passo 6 (`https://ihrrgmmsfuvlasmzdmwf.supabase.co/functions/v1/stripe-webhook`), evento `account.updated`.
 5. Copie o **Signing secret** desse novo destino e cadastre como secret `STRIPE_CONNECT_WEBHOOK_SECRET` (é diferente do `STRIPE_WEBHOOK_SECRET`).
 6. Aplique as migrações `20261204120000_stripe_connect_psicologos.sql` e `20261204130000_repasse_mensal_quinto_dia_util.sql` e publique as funções `psychologist-stripe-connect`, `stripe-monthly-payout` e `stripe-webhook`.
-7. **Saldo:** a transferência sai do saldo **disponível** do Soliv no Stripe. Confira em **Balances** que, no 5º dia útil, o disponível cobre o total dos repasses (pagamentos de cartão levam alguns dias para ficar disponíveis). Se faltar, a transferência é recusada e a rotina tenta de novo nos 3 dias úteis seguintes.
+7. **Saldo:** a transferência sai do saldo **disponível** do Veliv no Stripe. Confira em **Balances** que, no 5º dia útil, o disponível cobre o total dos repasses (pagamentos de cartão levam alguns dias para ficar disponíveis). Se faltar, a transferência é recusada e a rotina tenta de novo nos 3 dias úteis seguintes.
 8. Só depois de testar, cadastre o secret `STRIPE_AUTO_PAYOUTS` com o valor `on`. Sem ele, a função não transfere nada e todos continuam no Pix.
 
 **Teste (modo de teste):**
 1. Entre como psicólogo aprovado → **Pagamentos** → **Configurar recebimentos** → abre o Stripe com nome, CPF e e-mail já preenchidos.
 2. No modo de teste, o código SMS é `000000`. Para banco e documento, use os dados de teste que o próprio formulário oferece (botão "Use test data" ou similar).
-3. Ao voltar para o Soliv, o cartão mostra **Ativo** (ou **Em verificação** por alguns instantes).
+3. Ao voltar para o Veliv, o cartão mostra **Ativo** (ou **Em verificação** por alguns instantes).
 4. Stripe → no destino de Connected accounts → a entrega de `account.updated` deve ter resposta **200**.
 
 5. Repasse (modo de teste, com `STRIPE_AUTO_PAYOUTS = on`): com um atendimento do mês passado no pendente, chame a função `stripe-monthly-payout` como admin (ou espere o 5º dia útil) → o pendente zera, o psicólogo vê "Enviado pelo Stripe" em Repasses recebidos e a transferência aparece no Stripe em **Connect → Transfers**.

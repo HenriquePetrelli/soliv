@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.52.1";
 
 /**
- * "O Soliv está de pé?" — chamada a cada poucos minutos pelo Synthetic
+ * "O Veliv está de pé?" — chamada a cada poucos minutos pelo Synthetic
  * Monitoring do Grafana Cloud (ver docs/monitoramento-grafana.md).
  *
  * Responde 200 quando as edge functions rodam E o banco responde; 503 quando

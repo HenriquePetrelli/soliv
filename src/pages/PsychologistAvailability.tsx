@@ -48,7 +48,7 @@ const PsychologistAvailability = () => {
   const currentVacation = activeVacation ?? upcomingVacation;
 
   useEffect(() => {
-    document.title = 'Minha Agenda | Soliv';
+    document.title = 'Minha Agenda | Veliv';
   }, []);
 
   useEffect(() => {
@@ -288,7 +288,7 @@ const PsychologistAvailability = () => {
           onClose={() => setWeekOpen(false)}
           onConfirmed={(weekStartISO) => {
             try {
-              if (user?.id) localStorage.setItem(`soliv:availability-week-confirmed:${user.id}`, weekStartISO);
+              if (user?.id) localStorage.setItem(`veliv:availability-week-confirmed:${user.id}`, weekStartISO);
             } catch {
               // localStorage indisponível: fecha mesmo assim
             }

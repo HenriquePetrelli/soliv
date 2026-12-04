@@ -1,4 +1,4 @@
-# Política de Privacidade do Soliv
+# Política de Privacidade do Veliv
 
 > **Versão para revisão jurídica — não publicar antes dela.** Os campos entre colchetes (`[...]`) precisam ser preenchidos com os dados da empresa. Pontos marcados com **⚖️** são os que mais merecem a atenção do advogado.
 
@@ -8,17 +8,17 @@
 
 ## 1. Quem somos
 
-O Soliv é um aplicativo de apoio emocional operado por **[RAZÃO SOCIAL] LTDA**, inscrita no CNPJ sob o nº **[CNPJ]**, com sede em **[ENDEREÇO COMPLETO]** ("Soliv", "nós").
+O Veliv é um aplicativo de apoio emocional operado por **[RAZÃO SOCIAL] LTDA**, inscrita no CNPJ sob o nº **[CNPJ]**, com sede em **[ENDEREÇO COMPLETO]** ("Veliv", "nós").
 
-Para a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, "LGPD"), o Soliv é o **controlador** dos dados pessoais tratados no aplicativo.
+Para a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, "LGPD"), o Veliv é o **controlador** dos dados pessoais tratados no aplicativo.
 
 **Encarregado pelo tratamento de dados (DPO):** [NOME DO ENCARREGADO] — **[E-MAIL DO ENCARREGADO]**. É por esse canal que você exerce os seus direitos e tira dúvidas sobre esta política.
 
 ## 2. A quem esta política se aplica
 
-A **pacientes**, pessoas que usam o Soliv para autocuidado, grupos de apoio, pedidos de ajuda (SOS) e consultas, e a **psicólogos**, profissionais com registro ativo no Conselho Regional de Psicologia que atendem pelo Soliv.
+A **pacientes**, pessoas que usam o Veliv para autocuidado, grupos de apoio, pedidos de ajuda (SOS) e consultas, e a **psicólogos**, profissionais com registro ativo no Conselho Regional de Psicologia que atendem pelo Veliv.
 
-O Soliv é destinado **somente a maiores de 18 anos**. Não coletamos conscientemente dados de menores. Se identificarmos uma conta de menor de idade, ela será encerrada e os dados excluídos, ressalvado o que a lei obrigar a guardar.
+O Veliv é destinado **somente a maiores de 18 anos**. Não coletamos conscientemente dados de menores. Se identificarmos uma conta de menor de idade, ela será encerrada e os dados excluídos, ressalvado o que a lei obrigar a guardar.
 
 ## 3. Quais dados coletamos
 
@@ -62,7 +62,7 @@ A voz do psicólogo também é transcrita. Os psicólogos são informados disso 
 
 ## 4. Para que usamos os dados e com qual base legal
 
-Grande parte do que você registra no Soliv é **dado pessoal sensível referente à saúde** (art. 5º, II, e art. 11 da LGPD). Só usamos esses dados para as finalidades abaixo.
+Grande parte do que você registra no Veliv é **dado pessoal sensível referente à saúde** (art. 5º, II, e art. 11 da LGPD). Só usamos esses dados para as finalidades abaixo.
 
 | Finalidade | Dados | Base legal |
 |---|---|---|
@@ -84,13 +84,13 @@ Grande parte do que você registra no Soliv é **dado pessoal sensível referent
 - **O psicólogo que atende você:**
   - **Durante um SOS:** o psicólogo que aceitou o seu pedido vê seu nome, cidade, sintomas, humor recente e histórico de pedidos de SOS. **Somente se ele abrir**, vê também os seus planos de segurança e contatos de emergência. **Cada abertura fica registrada**, e o acesso termina quando o atendimento termina.
   - **Nas consultas agendadas:** o psicólogo da consulta vê o necessário para o atendimento e registra as próprias anotações.
-  - **Transcrição:** o paciente e o psicólogo que participou daquela chamada podem ler a transcrição dela. A equipe do Soliv também pode, nas situações descritas abaixo.
+  - **Transcrição:** o paciente e o psicólogo que participou daquela chamada podem ler a transcrição dela. A equipe do Veliv também pode, nas situações descritas abaixo.
 - **Outros usuários dos grupos de apoio:** veem os depoimentos que você publicar. Se você marcar o depoimento como **anônimo**, seu nome e sua identificação não são mostrados a ninguém, nem enviados ao aparelho de outros usuários.
-- **Equipe do Soliv (administradores):** acessa apenas o necessário para operar o serviço (por exemplo, moderar depoimentos denunciados, verificar psicólogos, processar repasses). **A equipe não tem acesso ao seu diário, aos seus hábitos nem aos seus questionários.** Para acompanhar a qualidade e a segurança dos atendimentos e apurar reclamações, a equipe pode abrir os detalhes de uma consulta ou de um SOS (quem atendeu, horários, duração e as avaliações dos dois lados) e, a partir deles, o seu plano de segurança e a transcrição daquela chamada. **Cada abertura fica registrada**, com quem abriu, quando e qual atendimento. ⚖️ Os psicólogos também não veem os seus hábitos; os resultados dos questionários, só se você escolher mostrar, e apenas aos psicólogos com quem você tem consulta.
+- **Equipe do Veliv (administradores):** acessa apenas o necessário para operar o serviço (por exemplo, moderar depoimentos denunciados, verificar psicólogos, processar repasses). **A equipe não tem acesso ao seu diário, aos seus hábitos nem aos seus questionários.** Para acompanhar a qualidade e a segurança dos atendimentos e apurar reclamações, a equipe pode abrir os detalhes de uma consulta ou de um SOS (quem atendeu, horários, duração e as avaliações dos dois lados) e, a partir deles, o seu plano de segurança e a transcrição daquela chamada. **Cada abertura fica registrada**, com quem abriu, quando e qual atendimento. ⚖️ Os psicólogos também não veem os seus hábitos; os resultados dos questionários, só se você escolher mostrar, e apenas aos psicólogos com quem você tem consulta.
 
 ### 5.1 Benefício oferecido pela sua empresa
 
-Se você usa o Soliv pelo benefício da sua empresa (código de convite), a empresa paga o plano, mas **não recebe nenhum dado seu**: nem que você usa o app, nem atendimentos, humor, diário, hábitos ou planos de segurança. O RH da empresa vê apenas o número de vagas em uso e **totais da empresa toda** (atendimentos SOS e consultas no mês, pessoas ativas nos últimos 30 dias), e só quando há 5 ou mais colaboradores no benefício, para que ninguém possa ser identificado. A equipe do Soliv vê quem está vinculado a cada empresa, para controlar as vagas e atender pedidos de inclusão ou desligamento. ⚖️
+Se você usa o Veliv pelo benefício da sua empresa (código de convite), a empresa paga o plano, mas **não recebe nenhum dado seu**: nem que você usa o app, nem atendimentos, humor, diário, hábitos ou planos de segurança. O RH da empresa vê apenas o número de vagas em uso e **totais da empresa toda** (atendimentos SOS e consultas no mês, pessoas ativas nos últimos 30 dias), e só quando há 5 ou mais colaboradores no benefício, para que ninguém possa ser identificado. A equipe do Veliv vê quem está vinculado a cada empresa, para controlar as vagas e atender pedidos de inclusão ou desligamento. ⚖️
 
 ## 6. Com quem compartilhamos (operadores)
 
@@ -103,7 +103,7 @@ Usamos empresas que prestam serviços para nós e tratam dados apenas conforme n
 | Resend | e-mail e conteúdo dos avisos | envio de e-mails |
 | Google (Firebase Cloud Messaging) | token do aparelho, título e texto da notificação | notificações push |
 | Google e Twilio (servidores STUN) | endereço IP, por alguns instantes | estabelecer a conexão das chamadas de vídeo |
-| Lovable (AI Gateway), que repassa ao Google (Gemini) ⚖️ | trechos de áudio das chamadas, só com o consentimento do paciente | transformar o áudio em texto. O áudio é enviado só para a transcrição e não fica guardado no Soliv |
+| Lovable (AI Gateway), que repassa ao Google (Gemini) ⚖️ | trechos de áudio das chamadas, só com o consentimento do paciente | transformar o áudio em texto. O áudio é enviado só para a transcrição e não fica guardado no Veliv |
 | Grafana Labs (Grafana Cloud) | relatórios de erro técnicos: tela, navegador, aparelho e a mensagem do erro, sem nome, e-mail, conteúdo de conversas ou diário | saber quando o app falha ou fica fora do ar, para corrigir |
 | [HOSPEDAGEM DO SITE] | código do aplicativo | disponibilizar o aplicativo na web ⚖️ |
 
@@ -133,7 +133,7 @@ Pela LGPD (art. 18), você pode, a qualquer momento:
 4. **Eliminação:** exclua sua conta em **Perfil → Alterar dados da conta → Excluir minha conta**. Isso apaga seus dados, exceto os que a lei nos obriga a guardar (item 7), e cancela a assinatura.
 5. **Revogar o consentimento** para o tratamento de dados de saúde. Como esses dados são essenciais ao funcionamento do app, a revogação implica o encerramento da conta. O consentimento com a **transcrição** é dado a cada atendimento: para não ter as próximas chamadas transcritas, basta não marcar a caixa (no SOS, pedindo por mensagem). As transcrições já feitas seguem a guarda dos registros de atendimento (item 7).
 6. **Saber com quem compartilhamos** seus dados (item 6).
-7. **Pedir revisão** de decisões tomadas unicamente por meios automatizados. Hoje o Soliv não toma decisões desse tipo sobre você.
+7. **Pedir revisão** de decisões tomadas unicamente por meios automatizados. Hoje o Veliv não toma decisões desse tipo sobre você.
 8. **Reclamar** à Autoridade Nacional de Proteção de Dados (ANPD), em www.gov.br/anpd.
 
 Para qualquer direito que não esteja disponível no app, escreva para **[E-MAIL DO ENCARREGADO]**. Respondemos em até **15 dias**.
@@ -156,7 +156,7 @@ Ao cadastrar contatos de emergência, você declara que tem a autorização dess
 
 ## 11. Em caso de emergência
 
-**O Soliv não substitui os serviços públicos de emergência.** Se você estiver em risco imediato, ligue para o **CVV (188)**, disponível 24 horas e gratuito, ou para o **SAMU (192)**, ou procure o pronto-socorro mais próximo.
+**O Veliv não substitui os serviços públicos de emergência.** Se você estiver em risco imediato, ligue para o **CVV (188)**, disponível 24 horas e gratuito, ou para o **SAMU (192)**, ou procure o pronto-socorro mais próximo.
 
 ## 12. Alterações desta política
 

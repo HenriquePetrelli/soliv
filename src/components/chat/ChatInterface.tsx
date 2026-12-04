@@ -183,7 +183,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({ conversaId, onVolt
         // Discreto, como o push: a tela bloqueada ou compartilhada não mostra
         // o texto nem com quem a pessoa conversa.
         notifyNewMessage({
-          title: 'Nova mensagem no Soliv',
+          title: 'Nova mensagem no Veliv',
           body: 'Toque para abrir a conversa.',
           onClick: () => irParaOFim(),
         });

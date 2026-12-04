@@ -1,4 +1,4 @@
-# Fluxos do Soliv: como cada funcionalidade funciona e como validar
+# Fluxos do Veliv: como cada funcionalidade funciona e como validar
 
 Uma ficha por funcionalidade. Cada ficha responde, sempre na mesma ordem:
 

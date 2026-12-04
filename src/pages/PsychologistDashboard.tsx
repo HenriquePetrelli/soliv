@@ -22,7 +22,7 @@ import { getWeekStartISO } from '@/lib/psychologistAvailability';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import type { Tables } from '@/integrations/supabase/types';
 
-const weeklyConfirmStorageKey = (userId: string) => `soliv:availability-week-confirmed:${userId}`;
+const weeklyConfirmStorageKey = (userId: string) => `veliv:availability-week-confirmed:${userId}`;
 
 
 const PsychologistDashboard = () => {

@@ -1,4 +1,4 @@
-# Sistema de Chat - Soliv
+# Sistema de Chat - Veliv
 
 ## Visão Geral
 

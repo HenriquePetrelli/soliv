@@ -21,7 +21,7 @@ export const CONTENT_SECURITY_POLICY = [
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
   "media-src 'self' data: blob: https:",
-  // Só o projeto do Soliv no Supabase: com "*.supabase.co", um script injetado
+  // Só o projeto do Veliv no Supabase: com "*.supabase.co", um script injetado
   // poderia mandar dados para um projeto Supabase de outra pessoa.
   `connect-src 'self' https://${SUPABASE_HOST} wss://${SUPABASE_HOST} https://*.googleapis.com https://*.grafana.net`,
   `frame-src 'self' blob: https://${SUPABASE_HOST}`,

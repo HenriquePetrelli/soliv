@@ -16,7 +16,7 @@ import {
   signupInviteMetadata,
 } from '@/lib/signupInvite';
 
-const CODE = 'SOLIV-TESTE-2026';
+const CODE = 'VELIV-TESTE-2026';
 
 beforeEach(() => {
   resetSignupInviteCache();
@@ -31,13 +31,13 @@ beforeEach(() => {
 
 describe('código de convite: regras', () => {
   it('normaliza sem espaços e em maiúsculas; só manda quando digitado', () => {
-    expect(normalizeSignupInviteCode(' soliv-teste 2026 ')).toBe('SOLIV-TESTE2026');
-    expect(signupInviteMetadata(' soliv-teste-2026')).toEqual({ signup_invite_code: CODE });
+    expect(normalizeSignupInviteCode(' veliv-teste 2026 ')).toBe('VELIV-TESTE2026');
+    expect(signupInviteMetadata(' veliv-teste-2026')).toEqual({ signup_invite_code: CODE });
     expect(signupInviteMetadata('   ')).toEqual({});
   });
 
   it('confere no banco e traduz as recusas', async () => {
-    expect(await checkSignupInviteCode('soliv-teste-2026')).toEqual({ valid: true });
+    expect(await checkSignupInviteCode('veliv-teste-2026')).toEqual({ valid: true });
     expect(await checkSignupInviteCode('errado')).toEqual({ valid: false, error: 'invalid' });
 
     fakeDb.rpcHandlers.check_signup_invite_code = () => ({ data: { valid: false, error: 'too_many_attempts' }, error: null });
@@ -59,7 +59,7 @@ describe('código de convite: sem travar quem tem o código certo', () => {
     }));
     fakeDb.rpcHandlers.check_signup_invite_code = check as never;
     for (let i = 0; i < 5; i++) {
-      expect(await checkSignupInviteCode(' soliv-teste-2026 ')).toEqual({ valid: true });
+      expect(await checkSignupInviteCode(' veliv-teste-2026 ')).toEqual({ valid: true });
     }
     expect(check).toHaveBeenCalledTimes(1);
   });
@@ -88,7 +88,7 @@ describe('cadastro do paciente', () => {
     fireEvent.blur(field);
     expect(await screen.findByRole('alert')).toHaveTextContent('Código de convite inválido');
 
-    fireEvent.change(field, { target: { value: 'soliv-teste-2026' } });
+    fireEvent.change(field, { target: { value: 'veliv-teste-2026' } });
     expect((field as HTMLInputElement).value).toBe(CODE);
     fireEvent.blur(field);
     await waitFor(() => expect(screen.queryByText(/Código de convite inválido/)).not.toBeInTheDocument());
@@ -132,7 +132,7 @@ describe('cadastro do psicólogo', () => {
         state: 'SP',
         city: 'São Paulo',
         phone: '11987654321',
-        inviteCode: 'soliv-teste-2026',
+        inviteCode: 'veliv-teste-2026',
       },
       new File(['%PDF'], 'crp.pdf', { type: 'application/pdf' }),
     );

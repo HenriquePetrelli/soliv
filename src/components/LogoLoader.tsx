@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 /**
- * Logo do Soliv (vento + batimento) que se desenha da esquerda para a
+ * Logo do Veliv (vento + batimento) que se desenha da esquerda para a
  * direita, em loop — usada como indicador de carregamento.
  *
  * Cada traço usa pathLength=1, então o "desenho" é só animar o

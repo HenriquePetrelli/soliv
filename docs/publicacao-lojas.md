@@ -52,7 +52,7 @@ Na aba **Variables** (não são secretos), os 7 valores `VITE_FIREBASE_*` do `.e
 
 ### 1.3 Play Console
 
-1. Criar a conta de desenvolvedor (US$ 25, uma vez) e o app: nome **Soliv**, idioma português (Brasil), app, gratuito.
+1. Criar a conta de desenvolvedor (US$ 25, uma vez) e o app: nome **Veliv**, idioma português (Brasil), app, gratuito.
 2. **Play App Signing:** vem ativado em app novo. Ao enviar o primeiro AAB, confirme a opção "O Google gera e gerencia a chave de assinatura do app".
 3. Rodar o workflow **Android (AAB)** (aba Actions → Android (AAB) → Run workflow, versão `1.0.0`) e baixar o `.aab` no fim da execução.
 4. Enviar o AAB em **Teste → Teste interno** primeiro (até 100 testadores por e-mail), testar, e só depois promover para produção.
@@ -96,12 +96,12 @@ O AAB sai em `android/app/build/outputs/bundle/release/app-release.aab`.
 
 ### 2.2 Identificador do app e push
 
-1. Em **Certificates, Identifiers & Profiles → Identifiers**, crie um App ID: `br.com.soliv.app`, marcando **Push Notifications**.
+1. Em **Certificates, Identifiers & Profiles → Identifiers**, crie um App ID: `br.com.veliv.app`, marcando **Push Notifications**.
 2. Em **Keys**, crie uma chave com **Apple Push Notifications service (APNs)**. Baixe o arquivo `.p8` (só dá para baixar uma vez) e anote o **Key ID**.
 
 ### 2.3 Firebase (mesmo projeto `app-soliv` do Android)
 
-1. **Configurações do projeto → Seus apps → Adicionar app → iOS**, com o pacote `br.com.soliv.app`.
+1. **Configurações do projeto → Seus apps → Adicionar app → iOS**, com o pacote `br.com.veliv.app`.
 2. Baixe o `GoogleService-Info.plist`. Ele não é secreto (como o `google-services.json` do Android). Pode ser commitado em `ios/App/App/GoogleService-Info.plist` ou, se preferir, cadastrado como secret (abaixo).
 3. **Cloud Messaging → Configuração do app Apple → Chave de autenticação de APNs:** envie o `.p8` do passo 2.2, com o Key ID e o Team ID.
 
@@ -109,7 +109,7 @@ Sem esse passo o push não chega no iPhone. O servidor já envia pelo Firebase c
 
 ### 2.4 App Store Connect
 
-1. Em [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → **Apps → +**: plataforma iOS, nome **Soliv**, idioma português (Brasil), pacote `br.com.soliv.app`, SKU `soliv`.
+1. Em [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → **Apps → +**: plataforma iOS, nome **Veliv**, idioma português (Brasil), pacote `br.com.veliv.app`, SKU `veliv`.
 2. **Usuários e acesso → Integrações → Chaves da API da App Store Connect:** gere uma chave com a função **Administrador** (o workflow usa ela para criar os certificados e o perfil de distribuição sozinho). Baixe o `.p8` e anote o **Key ID** e o **Issuer ID**.
 
 ### 2.5 Secrets no GitHub
@@ -143,7 +143,7 @@ Hoje a assinatura é vendida pelo checkout do Stripe, inclusive dentro do app in
 - **Apple no Brasil (acordo com o CADE, em vigor desde junho de 2026):** o app pode oferecer pagamento alternativo ou link para o site, sempre ao lado da compra pela Apple, com comissão menor que a padrão.
 - **Google Play:** bens físicos e serviços prestados fora do app não precisam do faturamento do Play; conteúdo digital precisa. No Brasil também há regras de pagamento alternativo em andamento.
 
-Os planos do Soliv misturam consulta e SOS com psicólogo (pessoa a pessoa, ao vivo) com recursos do app (diário, respiração, grupos, conteúdos). **Decisão (2026-11-09):** nos apps a assinatura não é vendida nem trocada; quem assina pelo site usa o plano no app e pode cancelar por lá. O avulso (SOS ou consulta) continua à venda no app. Detalhes na pendência 26 de `docs/pendencias-antes-do-lancamento.md`. **Nas notas para o revisor:** "Os planos incluem principalmente atendimento ao vivo com psicólogos (consultas e SOS, pessoa a pessoa); o app não vende assinatura."
+Os planos do Veliv misturam consulta e SOS com psicólogo (pessoa a pessoa, ao vivo) com recursos do app (diário, respiração, grupos, conteúdos). **Decisão (2026-11-09):** nos apps a assinatura não é vendida nem trocada; quem assina pelo site usa o plano no app e pode cancelar por lá. O avulso (SOS ou consulta) continua à venda no app. Detalhes na pendência 26 de `docs/pendencias-antes-do-lancamento.md`. **Nas notas para o revisor:** "Os planos incluem principalmente atendimento ao vivo com psicólogos (consultas e SOS, pessoa a pessoa); o app não vende assinatura."
 
 ---
 

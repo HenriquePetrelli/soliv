@@ -132,7 +132,7 @@ serve(monitored("send-appointment-notification", async (req) => {
       case 'scheduled':
         title = 'Reagendamento Aceito';
         message = `O paciente aceitou sua proposta de reagendamento para ${proposed_date}.`;
-        emailSubject = 'Reagendamento aceito - Soliv';
+        emailSubject = 'Reagendamento aceito - Veliv';
         emailContent = `
           <h2>Reagendamento Aceito</h2>
           <p>Olá ${safeRecipientName || 'Doutor(a)'},</p>
@@ -141,20 +141,20 @@ serve(monitored("send-appointment-notification", async (req) => {
             <li><strong>Nova data confirmada:</strong> ${safeProposedDate}</li>
           </ul>
           <p>A consulta está confirmada para o novo horário.</p>
-          <p>Atenciosamente,<br>Equipe Soliv</p>
+          <p>Atenciosamente,<br>Equipe Veliv</p>
         `;
         break;
 
       case 'declined':
         title = 'Reagendamento Recusado';
         message = `O paciente recusou sua proposta de reagendamento.`;
-        emailSubject = 'Reagendamento recusado - Soliv';
+        emailSubject = 'Reagendamento recusado - Veliv';
         emailContent = `
           <h2>Reagendamento Recusado</h2>
           <p>Olá ${safeRecipientName || 'Doutor(a)'},</p>
           <p>Infelizmente o paciente recusou sua proposta de reagendamento para ${safeProposedDate}.</p>
           <p>A consulta foi cancelada definitivamente.</p>
-          <p>Atenciosamente,<br>Equipe Soliv</p>
+          <p>Atenciosamente,<br>Equipe Veliv</p>
         `;
         break;
 
@@ -167,7 +167,7 @@ serve(monitored("send-appointment-notification", async (req) => {
       case 'scheduled':
         title = 'Consulta Confirmada';
         message = `Sua consulta com ${psychologist_name} foi confirmada para ${appointment_date}.`;
-        emailSubject = 'Consulta confirmada - Soliv';
+        emailSubject = 'Consulta confirmada - Veliv';
         emailContent = `
           <h2>Consulta Confirmada</h2>
            <p>Olá ${safeRecipientName || 'Paciente'},</p>
@@ -177,27 +177,27 @@ serve(monitored("send-appointment-notification", async (req) => {
             <li><strong>Data:</strong> ${safeApptDate}</li>
           </ul>
           <p>Prepare-se para sua sessão e lembre-se de estar em um ambiente tranquilo.</p>
-          <p>Atenciosamente,<br>Equipe Soliv</p>
+          <p>Atenciosamente,<br>Equipe Veliv</p>
         `;
         break;
 
       case 'declined':
         title = 'Consulta Recusada';
         message = `Sua consulta com ${psychologist_name} foi recusada. Você pode agendar com outro profissional.`;
-        emailSubject = 'Consulta recusada - Soliv';
+        emailSubject = 'Consulta recusada - Veliv';
         emailContent = `
           <h2>Consulta Recusada</h2>
            <p>Olá ${safeRecipientName || 'Paciente'},</p>
           <p>Infelizmente sua consulta agendada para ${safeApptDate} com ${safePsychName} foi recusada.</p>
           <p>Não se preocupe! Você pode agendar uma nova consulta com outro psicólogo disponível em nossa plataforma.</p>
-          <p>Atenciosamente,<br>Equipe Soliv</p>
+          <p>Atenciosamente,<br>Equipe Veliv</p>
         `;
         break;
 
       case 'reschedule_proposed':
         title = 'Nova Proposta de Horário';
         message = `${psychologist_name} sugeriu um novo horário: ${proposed_date}. ${proposal_notes || ''}`;
-        emailSubject = 'Nova proposta de horário - Soliv';
+        emailSubject = 'Nova proposta de horário - Veliv';
         emailContent = `
           <h2>Nova Proposta de Horário</h2>
           <p>Olá ${safeRecipientName || 'Paciente'},</p>
@@ -207,7 +207,7 @@ serve(monitored("send-appointment-notification", async (req) => {
             ${proposal_notes ? `<li><strong>Observações:</strong> ${safeProposalNotes}</li>` : ''}
           </ul>
           <p>Acesse o aplicativo para aceitar ou recusar esta proposta.</p>
-          <p>Atenciosamente,<br>Equipe Soliv</p>
+          <p>Atenciosamente,<br>Equipe Veliv</p>
         `;
         break;
       

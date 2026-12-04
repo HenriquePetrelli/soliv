@@ -284,7 +284,7 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
             )}
           </fieldset>
           <p role="note" className="rounded-lg border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-            Use os horários que o seu médico indicou. O Soliv só lembra: não muda dose nem orienta tratamento.
+            Use os horários que o seu médico indicou. O Veliv só lembra: não muda dose nem orienta tratamento.
           </p>
         </section>
       )}
@@ -562,7 +562,7 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
           </div>
         )}
         {remindersEnabled && (
-          <p className="text-xs text-muted-foreground">Os lembretes chegam como notificação no aparelho em que as notificações do Soliv estão ativas.</p>
+          <p className="text-xs text-muted-foreground">Os lembretes chegam como notificação no aparelho em que as notificações do Veliv estão ativas.</p>
         )}
       </section>
 

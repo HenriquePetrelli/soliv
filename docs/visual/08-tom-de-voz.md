@@ -1,4 +1,4 @@
-# Tom de voz do Soliv
+# Tom de voz do Veliv
 
 Guia curto para quem for escrever ou revisar texto no app — patient-facing, não documentação técnica.
 
