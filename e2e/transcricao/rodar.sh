@@ -33,14 +33,14 @@ wait_for() { # url, nome
 # sobe vazio e as migrations são aplicadas aqui, em ordem; uma que falhe inteira
 # é aplicada comando a comando, ignorando o que já não se aplica.
 mkdir -p "$WORK"
-if ! docker ps --format '{{.Names}}' | grep -q '^supabase_db_soliv-e2e$'; then
+if ! docker ps --format '{{.Names}}' | grep -q '^supabase_db_veliv-e2e$'; then
   rm -rf "$WORK/supabase" && mkdir -p "$WORK/supabase/migrations"
-  sed 's/^project_id = .*/project_id = "soliv-e2e"/' "$REPO/supabase/config.toml" > "$WORK/supabase/config.toml"
+  sed 's/^project_id = .*/project_id = "veliv-e2e"/' "$REPO/supabase/config.toml" > "$WORK/supabase/config.toml"
   cp -r "$REPO/supabase/templates" "$REPO/supabase/functions" "$WORK/supabase/"
   (cd "$WORK" && npx -y supabase@latest start -x studio,imgproxy,vector,logflare,supavisor,mailpit)
   : > "$WORK/aplicadas.txt"
 fi
-DB="supabase_db_soliv-e2e"
+DB="supabase_db_veliv-e2e"
 touch "$WORK/aplicadas.txt" "$WORK/parciais.txt"
 for f in $(ls "$REPO/supabase/migrations" | sort); do
   grep -qx "$f" "$WORK/aplicadas.txt" && continue

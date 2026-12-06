@@ -56,7 +56,7 @@ describe('sair da conta', () => {
     await waitFor(() => expect(window.location.href).toBe('/'));
     expect(signOutMock).toHaveBeenCalledTimes(1);
     expect(signOutMock).toHaveBeenCalledWith({ scope: 'global' });
-    expect(sessionStorage.getItem('soliv:signed-out-elsewhere')).toBeNull();
+    expect(sessionStorage.getItem('veliv:signed-out-elsewhere')).toBeNull();
   });
 
   it('"Sair de todos" com o servidor fora: sai deste aparelho e avisa que os outros podem seguir conectados', async () => {
@@ -70,7 +70,7 @@ describe('sair da conta', () => {
     await waitFor(() => expect(window.location.href).toBe('/'));
     expect(signOutMock).toHaveBeenNthCalledWith(1, { scope: 'global' });
     expect(signOutMock).toHaveBeenNthCalledWith(2, { scope: 'local' });
-    expect(sessionStorage.getItem('soliv:signed-out-elsewhere')).toBe('everywhere-failed');
+    expect(sessionStorage.getItem('veliv:signed-out-elsewhere')).toBe('everywhere-failed');
     sessionStorage.clear();
   });
 

@@ -96,7 +96,7 @@ const LegalAcceptanceGate = () => {
         <DialogHeader>
           <DialogTitle>Termos de Uso e Política de Privacidade</DialogTitle>
           <DialogDescription>
-            Para continuar usando o Soliv, leia e aceite os documentos abaixo. Se você já tinha aceitado,
+            Para continuar usando o Veliv, leia e aceite os documentos abaixo. Se você já tinha aceitado,
             é porque eles foram atualizados.
           </DialogDescription>
         </DialogHeader>

@@ -7,8 +7,8 @@ import { CapacitorConfig } from '@capacitor/cli';
 const devServerUrl = process.env.CAP_SERVER_URL;
 
 const config: CapacitorConfig = {
-  appId: 'br.com.soliv.app',
-  appName: 'soliv',
+  appId: 'br.com.veliv.app',
+  appName: 'veliv',
   webDir: 'dist',
   ...(devServerUrl
     ? {

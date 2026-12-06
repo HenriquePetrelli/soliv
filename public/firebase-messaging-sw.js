@@ -34,7 +34,7 @@ self.addEventListener('notificationclick', (event) => {
       const client = sameOrigin.find((c) => c.focused) || sameOrigin[0];
       if (client) {
         // O app aberto troca de tela sem recarregar (PushBridge recebe o aviso).
-        client.postMessage({ type: 'soliv-push-open', url: target });
+        client.postMessage({ type: 'veliv-push-open', url: target });
         return 'focus' in client ? client.focus() : undefined;
       }
       return self.clients.openWindow(target);

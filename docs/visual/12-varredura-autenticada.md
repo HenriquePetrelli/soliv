@@ -8,7 +8,7 @@ Com as credenciais fornecidas pelo Henrique (`paciente01@gmail.com`, `psicologo0
 
 Causa raiz confirmada em `curl http://127.0.0.1:38217/__agentproxy/status` (`recentRelayFailures`): o proxy de saída deste ambiente **recusa (403) a conexão `CONNECT` para `ihrrgmmsfuvlasmzdmwf.supabase.co:443`** — é uma negação de política de rede do sandbox, não um bug de código nem de configuração do navegador. Pelas próprias regras deste ambiente, uma negação 403 do proxy deve ser reportada, não contornada (não se tenta rotear por fora, nem desabilitar verificação TLS).
 
-**Consequência prática:** nenhuma sessão neste sandbox consegue completar um login real contra o backend do Soliv, independente das credenciais usadas. A verificação das telas autenticadas (Home, SOS, Consultas, Chat, dashboards de psicólogo/admin etc.) por screenshot real, logado, **não é possível a partir daqui**. Precisaria rodar num ambiente sem essa restrição de egress (ex. localmente na máquina do Henrique, ou um ambiente com o host do Supabase liberado na política).
+**Consequência prática:** nenhuma sessão neste sandbox consegue completar um login real contra o backend do Veliv, independente das credenciais usadas. A verificação das telas autenticadas (Home, SOS, Consultas, Chat, dashboards de psicólogo/admin etc.) por screenshot real, logado, **não é possível a partir daqui**. Precisaria rodar num ambiente sem essa restrição de egress (ex. localmente na máquina do Henrique, ou um ambiente com o host do Supabase liberado na política).
 
 ## 2. O que foi possível verificar
 

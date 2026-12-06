@@ -44,7 +44,7 @@ Painel único em `/admin-dashboard`, com a seção na URL (`?secao=...`), para r
 - **Bloquear, editar e excluir** usam edge functions próprias (`admin-block-*`, `admin-update-*`, `admin-delete-*`). Cada uma confere se quem chama é admin e grava em `admin_audit_log`: quem, quando, em quem e detalhes.
 - **Excluir psicólogo** (`admin-delete-psychologist`), nesta ordem; se um passo falhar, nada é excluído:
   1. arquiva os repasses por 5 anos (ficha 09);
-  2. cancela as consultas ainda ativas (futuras ou não fechadas), avisa cada paciente ("o psicólogo não atende mais pelo Soliv") e devolve a consulta do mês (`detach_psychologist_from_appointments`);
+  2. cancela as consultas ainda ativas (futuras ou não fechadas), avisa cada paciente ("o psicólogo não atende mais pelo Veliv") e devolve a consulta do mês (`detach_psychologist_from_appointments`);
   3. as consultas ficam no histórico do paciente com o nome do psicólogo guardado (`appointments.psychologist_name`, sem ligação com a conta); antes eram apagadas junto, com o resumo e a avaliação;
   4. as anotações privadas do psicólogo saem com ele;
   5. apaga o resto da conta (agenda, presença, chat, documentos, login).

@@ -13,7 +13,7 @@ import { afterPageSettles } from '@/lib/idle';
 type Pending = { error: unknown; context?: Record<string, string> };
 
 /**
- * Coletor do app "Soliv" no Grafana Cloud (Frontend Observability, região
+ * Coletor do app "Veliv" no Grafana Cloud (Frontend Observability, região
  * sa-east-1). Não é segredo: fica visível no app, como as chaves do Firebase.
  * Vai no código para valer também no build da Lovable, que não lê o .env;
  * VITE_FARO_URL troca o endereço, e VITE_FARO_URL=off desliga.

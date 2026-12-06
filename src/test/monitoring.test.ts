@@ -18,7 +18,7 @@ describe('limpeza do que vai para o Grafana (app)', () => {
   });
 
   it('corta consulta e fragmento dos endereços (token do link de senha)', () => {
-    expect(scrubText('https://app.soliv.com/reset#access_token=abc&type=recovery')).toBe('https://app.soliv.com/reset');
+    expect(scrubText('https://app.veliv.com/reset#access_token=abc&type=recovery')).toBe('https://app.veliv.com/reset');
     expect(scrubText('GET https://x.supabase.co/rest/v1/chat?user_id=eq.5 failed')).toBe(
       'GET https://x.supabase.co/rest/v1/chat failed',
     );
@@ -34,7 +34,7 @@ describe('limpeza do que vai para o Grafana (app)', () => {
 });
 
 describe('ligar o monitoramento', () => {
-  it('só no build publicado; usa o coletor do Soliv, outro endereço ou "off"', () => {
+  it('só no build publicado; usa o coletor do Veliv, outro endereço ou "off"', () => {
     expect(isMonitoringEnabled({ PROD: false, MODE: 'development', VITE_FARO_URL: 'https://c' })).toBe(false);
     expect(isMonitoringEnabled({ PROD: true, MODE: 'production', VITE_FARO_URL: 'off' })).toBe(false);
     expect(isMonitoringEnabled({ PROD: true, MODE: 'production' })).toBe(true);

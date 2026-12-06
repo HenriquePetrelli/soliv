@@ -11,7 +11,7 @@ Feito em 2026-09-19. Decisão da Fase 1: remover o mascote do app inteiro, não 
 | `Achievements.tsx` (estado vazio, "nenhuma conquista ainda") | thinking | Substituído por `Trophy` num círculo neutro (`bg-muted`) — remete ao conteúdo da própria tela. |
 | `Notifications.tsx` (estado vazio, "nenhuma notificação") | sleep | Substituído por `BellOff` no mesmo padrão de círculo neutro. |
 | `GuidedBreathing.tsx` (cabeçalho da lista de técnicas) | hug | Era pequeno (56px), decorativo, ao lado do título. Substituído por `Waves` (ícone já usado no app para o tema de respiração) num círculo `bg-primary/10`. |
-| `Index.tsx` (tela de login) | wave | **Sem substituto — a wordmark ficou visível no lugar.** Esta era a única tela em que o wordmark "soliv" já existia no código só para leitor de tela (`sr-only`), nunca aparecia visualmente. Em vez de só remover e deixar o cabeçalho mais vazio, o wordmark passou a aparecer de verdade (`Wordmark` em SVG, Fase 7) — reforça a marca no primeiro contato com o app, no lugar que o mascote ocupava. Validado com screenshot real (claro/escuro). |
+| `Index.tsx` (tela de login) | wave | **Sem substituto — a wordmark ficou visível no lugar.** Esta era a única tela em que o wordmark "veliv" já existia no código só para leitor de tela (`sr-only`), nunca aparecia visualmente. Em vez de só remover e deixar o cabeçalho mais vazio, o wordmark passou a aparecer de verdade (`Wordmark` em SVG, Fase 7) — reforça a marca no primeiro contato com o app, no lugar que o mascote ocupava. Validado com screenshot real (claro/escuro). |
 
 Em nenhum caso o layout precisou de ajuste estrutural além de trocar o elemento visual — o espaço que o mascote ocupava serviu bem para os ícones/wordmark que entraram no lugar.
 

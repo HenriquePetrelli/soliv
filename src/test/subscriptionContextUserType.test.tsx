@@ -94,7 +94,7 @@ describe('conferência de assinatura', () => {
     auth.userType = 'patient';
     invoke.mockResolvedValue({ data: { subscribed: true, subscription_tier: 'essencial' }, error: null });
     const first = mount();
-    await waitFor(() => expect(localStorage.getItem('soliv:subscription:u6')).toContain('"subscribed":true'));
+    await waitFor(() => expect(localStorage.getItem('veliv:subscription:u6')).toContain('"subscribed":true'));
     first.unmount();
 
     invoke.mockClear();

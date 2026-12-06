@@ -1,10 +1,10 @@
 # Monitoramento no Grafana Cloud (plano gratuito)
 
-Como saber, sem depender de alguém reclamar, que o Soliv caiu ou está dando erro. Tudo cabe no **plano Free** do Grafana Cloud (US$ 0, sem cartão). Não marque "enterprise plugins": o Soliv não precisa deles.
+Como saber, sem depender de alguém reclamar, que o Veliv caiu ou está dando erro. Tudo cabe no **plano Free** do Grafana Cloud (US$ 0, sem cartão). Não marque "enterprise plugins": o Veliv não precisa deles.
 
 | O que | Ferramenta do Grafana | Situação |
 |---|---|---|
-| Erros no app (site, Android e iOS) | Frontend Observability (SDK Faro) | **Pronto e configurado** (app Soliv, São Paulo); liga na próxima publicação |
+| Erros no app (site, Android e iOS) | Frontend Observability (SDK Faro) | **Pronto e configurado** (app Veliv, São Paulo); liga na próxima publicação |
 | Erros nas edge functions | Loki (logs) | **Ligado** (secrets e deploy em 2026-11-12) |
 | O app está no ar? | Synthetic Monitoring | Função `health` **no ar**, falta criar as checagens |
 | Saúde do banco | Integração Supabase (Metrics API) | **Ligado** em 2026-11-12 (job `soliv-supabase`, painel *Integration - Supabase → Supabase Project*) |
@@ -26,14 +26,14 @@ O que já está no código (`src/lib/monitoring/`):
 
 Passo a passo:
 1. Grafana Cloud (sua stack, `….grafana.net`) → **Observability → Frontend** → **Create new**.
-2. Nome: `Soliv`. Em **CORS allowed origins / Domains**, coloque:
+2. Nome: `Veliv`. Em **CORS allowed origins / Domains**, coloque:
    - o endereço publicado do site (ou o domínio próprio). **Em 2026-11-12 o site ainda não estava publicado:** adicionar no dia da publicação em Frontend → Soliv → Settings, senão o navegador bloqueia o envio dos erros do site
    - `https://localhost` (app Android)
    - `capacitor://localhost` (app iOS)
-3. Escolha **Manual instrumentation** e **React**. **Não** cole o código que a tela mostra: o Soliv já tem o dele. O exemplo do Grafana liga o *tracing*, que acrescenta cabeçalhos em toda chamada ao Supabase (risco de quebrar o CORS) e manda as URLs com ids; também não limpa dados pessoais.
-4. **Feito em 2026-11-12:** app **Soliv** criado na região `sa-east-1` (São Paulo). O endereço do coletor está em `DEFAULT_FARO_URL` (`src/lib/monitoring/index.ts`) e vale para o site e para os apps Android/iOS sem configurar nada. Não é segredo: fica visível no app, como as chaves do Firebase.
+3. Escolha **Manual instrumentation** e **React**. **Não** cole o código que a tela mostra: o Veliv já tem o dele. O exemplo do Grafana liga o *tracing*, que acrescenta cabeçalhos em toda chamada ao Supabase (risco de quebrar o CORS) e manda as URLs com ids; também não limpa dados pessoais.
+4. **Feito em 2026-11-12:** app **Veliv** criado na região `sa-east-1` (São Paulo). O endereço do coletor está em `DEFAULT_FARO_URL` (`src/lib/monitoring/index.ts`) e vale para o site e para os apps Android/iOS sem configurar nada. Não é segredo: fica visível no app, como as chaves do Firebase.
    - Para trocar de app/coletor: `VITE_FARO_URL=<novo endereço>` (no build ou na variável do GitHub). Para desligar: `VITE_FARO_URL=off`.
-5. Publique. Abra o app publicado, espere um erro real (ou force um) e veja em Observability → Frontend → **Soliv** → **Errors**. As versões aparecem como `web`, `android-N` e `ios-N`.
+5. Publique. Abra o app publicado, espere um erro real (ou force um) e veja em Observability → Frontend → **Veliv** → **Errors**. As versões aparecem como `web`, `android-N` e `ios-N`.
 
 O monitoramento só liga no build publicado; no `npm run dev` fica desligado.
 
@@ -86,7 +86,7 @@ Para conferir se está lendo: Explore → `grafanacloud-yellowlily2958-prom` →
 
 ## 6. Avisos (Alerting)
 
-**Pendente (pendência 29):** esperar o e-mail oficial do Soliv (pendência 2) para usar como destino.
+**Pendente (pendência 29):** esperar o e-mail oficial do Veliv (pendência 2) para usar como destino.
 
 **Para onde vão (Contact point).** Na stack: **Alerts & IRM → Alerting → Contact points → + Create contact point**.
 - Name `soliv-equipe`, Integration `Email`, Addresses: o e-mail oficial (mais de um separado por `;`). Opcional: também Telegram (bot do @BotFather).
@@ -107,7 +107,7 @@ Para conferir se está lendo: Explore → `grafanacloud-yellowlily2958-prom` →
 
 **Alertas das checagens.** Em Synthetics → Checks → cada checagem → **Edit → passo 5 (Alerting)**: ligar o alerta de falha. Eles seguem a Default policy.
 
-**Depois que o site estiver publicado (pendência 28):** regra "muitos erros no app" (Frontend → `Soliv` → Errors: mais de 20 erros em 15 min).
+**Depois que o site estiver publicado (pendência 28):** regra "muitos erros no app" (Frontend → `Veliv` → Errors: mais de 20 erros em 15 min).
 
 Alertas são gratuitos e não gastam cota.
 

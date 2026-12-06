@@ -5,7 +5,7 @@ import { NO_PRESCRIPTION_TEXT } from '@/lib/noPrescription';
 import termsPatientMd from '../../docs/lgpd/termos-de-uso-paciente.md?raw';
 import termsPsychologistMd from '../../docs/lgpd/termos-de-uso-psicologo.md?raw';
 
-describe('aviso de que o Soliv não receita medicamentos', () => {
+describe('aviso de que o Veliv não receita medicamentos', () => {
   it('mostra o texto do paciente', () => {
     render(<NoPrescriptionNotice userType="patient" />);
     expect(screen.getByRole('note')).toHaveTextContent(NO_PRESCRIPTION_TEXT.patient);
@@ -17,7 +17,7 @@ describe('aviso de que o Soliv não receita medicamentos', () => {
   });
 
   it('está nos Termos do paciente e do psicólogo', () => {
-    expect(termsPatientMd).toMatch(/O Soliv não receita medicamentos/);
+    expect(termsPatientMd).toMatch(/O Veliv não receita medicamentos/);
     expect(termsPsychologistMd).toMatch(/não receita medicamentos/);
   });
 });

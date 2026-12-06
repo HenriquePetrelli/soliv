@@ -130,7 +130,7 @@ const IdentityVerificationModal = ({ open, reason, status, rejectionReason, user
               <DialogTitle className="text-center">{TITLES[reason]}</DialogTitle>
               <DialogDescription className="text-center">
                 Envie uma foto do seu documento com foto (RG, CNH ou outro documento oficial). Isso protege você e os
-                psicólogos que atendem na Soliv.
+                psicólogos que atendem na Veliv.
               </DialogDescription>
             </DialogHeader>
 

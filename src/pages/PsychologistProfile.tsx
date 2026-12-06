@@ -62,7 +62,7 @@ const PsychologistProfile = () => {
   const [tempBio, setTempBio] = useState('');
 
   useEffect(() => {
-    document.title = 'Perfil do Psicólogo | Soliv';
+    document.title = 'Perfil do Psicólogo | Veliv';
   }, []);
 
   useEffect(() => {
@@ -395,7 +395,7 @@ const PsychologistProfile = () => {
       </SettingsSection>
 
       <SettingsSection title="Ajuda e privacidade">
-        <SettingsRow icon={<MessageCircle />} title="Suporte" description="Fale com a equipe Soliv" onClick={() => navigate('/psicologo/suporte')} />
+        <SettingsRow icon={<MessageCircle />} title="Suporte" description="Fale com a equipe Veliv" onClick={() => navigate('/psicologo/suporte')} />
         <SettingsRow
           icon={<ScrollText />}
           title="Termos de Uso"

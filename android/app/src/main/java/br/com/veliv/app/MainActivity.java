@@ -1,4 +1,4 @@
-package br.com.soliv.app;
+package br.com.veliv.app;
 
 import com.getcapacitor.BridgeActivity;
 

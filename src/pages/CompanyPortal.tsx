@@ -99,7 +99,7 @@ const CompanyPortal = () => {
   }, [load, membershipLoading, orgId]);
 
   const inviteMessage = data
-    ? `A ${data.name} oferece o Soliv, app de apoio emocional, para você. Baixe o app, crie sua conta e use o código ${data.invite_code} no cadastro (opção "Tenho um código da empresa"). Se já tiver conta, use em Planos → Usar o código da empresa.`
+    ? `A ${data.name} oferece o Veliv, app de apoio emocional, para você. Baixe o app, crie sua conta e use o código ${data.invite_code} no cadastro (opção "Tenho um código da empresa"). Se já tiver conta, use em Planos → Usar o código da empresa.`
     : '';
 
   const copy = async (text: string, what: string) => {
@@ -123,7 +123,7 @@ const CompanyPortal = () => {
             <CompanyPortalBodySkeleton />
           ) : !orgId || !data ? (
             <div className="space-y-3">
-              <p className="text-foreground">Você não é gestor de nenhuma empresa no Soliv.</p>
+              <p className="text-foreground">Você não é gestor de nenhuma empresa no Veliv.</p>
               <Button onClick={() => navigate('/beneficio-empresa')}>Voltar</Button>
             </div>
           ) : (
@@ -153,7 +153,7 @@ const CompanyPortal = () => {
                   </div>
                   <Progress value={(data.members / data.seats) * 100} className="h-2" />
                   {data.members >= data.seats && (
-                    <p className="text-xs text-destructive">Todas as vagas estão ocupadas. Fale com o Soliv para ampliar.</p>
+                    <p className="text-xs text-destructive">Todas as vagas estão ocupadas. Fale com o Veliv para ampliar.</p>
                   )}
                 </div>
               </section>
@@ -203,7 +203,7 @@ const CompanyPortal = () => {
                 )}
                 <p className="flex items-start gap-2 rounded-lg bg-primary/5 p-3 text-xs text-muted-foreground">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  Por sigilo e pela LGPD, a empresa não vê quem usa o Soliv nem o que cada pessoa faz.
+                  Por sigilo e pela LGPD, a empresa não vê quem usa o Veliv nem o que cada pessoa faz.
                 </p>
               </section>
 

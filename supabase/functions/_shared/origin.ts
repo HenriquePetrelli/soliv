@@ -2,7 +2,7 @@
 //
 // Antes o cabeçalho `Origin` da requisição ia direto para o link: qualquer
 // site que chamasse a função montava um checkout que voltava para ele. Agora
-// só valem os endereços do Soliv (site, prévias da Lovable, app nativo e
+// só valem os endereços do Veliv (site, prévias da Lovable, app nativo e
 // desenvolvimento local) e os de APP_ALLOWED_ORIGINS (separados por vírgula);
 // qualquer outro volta para o site.
 //

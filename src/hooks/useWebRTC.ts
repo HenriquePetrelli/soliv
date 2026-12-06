@@ -67,7 +67,7 @@ export interface LocalMediaChoice {
   cameraOff: boolean;
 }
 
-const mediaChoiceKey = (sessionId: string, userType: string) => `soliv:call-media:${sessionId}:${userType}`;
+const mediaChoiceKey = (sessionId: string, userType: string) => `veliv:call-media:${sessionId}:${userType}`;
 
 const readMediaChoice = (key: string): LocalMediaChoice | null => {
   try {

@@ -27,7 +27,7 @@ describe('token de push do aparelho', () => {
   });
 
   it('no logout desativa o token deste aparelho e esquece ele', async () => {
-    localStorage.setItem('soliv-push-token', 'token-do-aparelho');
+    localStorage.setItem('veliv-push-token', 'token-do-aparelho');
     fakeDb.seed('fcm_tokens', [{ token: 'token-do-aparelho', is_active: true }]);
 
     await deactivateStoredPushToken();

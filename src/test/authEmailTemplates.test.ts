@@ -12,10 +12,10 @@ describe('e-mails de login do Supabase', () => {
     );
   });
 
-  it.each(templates)('%s: português, logo do Soliv e sem marca do Supabase', (name) => {
+  it.each(templates)('%s: português, logo do Veliv e sem marca do Supabase', (name) => {
     const html = read(name);
     expect(html).toContain('lang="pt-BR"');
-    expect(html).toContain('{{ .SiteURL }}/email/soliv-logo.png');
+    expect(html).toContain('{{ .SiteURL }}/email/veliv-logo.png');
     expect(html).not.toMatch(/supabase|reset password|follow this link/i);
     expect(html).not.toMatch(/gradient/i);
   });

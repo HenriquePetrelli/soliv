@@ -35,7 +35,7 @@ export default function SignupInviteCodeField({ value, onChange, onBlur, error }
         </p>
       ) : (
         <p id="signup-invite-code-help" className="text-sm text-muted-foreground">
-          O Soliv está em fase de testes: por enquanto, o cadastro é só para convidados.
+          O Veliv está em fase de testes: por enquanto, o cadastro é só para convidados.
         </p>
       )}
     </div>

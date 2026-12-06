@@ -1,5 +1,5 @@
 /**
- * Limpeza do que vai para o Grafana. O Soliv é um app de saúde mental: nada
+ * Limpeza do que vai para o Grafana. O Veliv é um app de saúde mental: nada
  * que identifique a pessoa (e-mail, telefone, CPF, ids, tokens de login que o
  * Supabase põe no endereço) pode sair do aparelho junto de um erro.
  */

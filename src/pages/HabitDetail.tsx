@@ -279,7 +279,7 @@ const DailyDetail = ({
       {habit.kind === 'medication' && (
         <p role="note" className="flex gap-2 rounded-xl border border-border bg-card p-3 text-sm text-muted-foreground">
           <Pill className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          O Soliv só lembra. Não mude a dose nem pare o remédio sem falar com o seu médico.
+          O Veliv só lembra. Não mude a dose nem pare o remédio sem falar com o seu médico.
         </p>
       )}
 

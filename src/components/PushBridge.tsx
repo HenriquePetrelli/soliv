@@ -70,7 +70,7 @@ const PushBridge = () => {
     if (Capacitor.isNativePlatform() || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
     const onSwMessage = (event: MessageEvent) => {
       const message = event.data as { type?: string; url?: unknown } | null;
-      if (message?.type !== 'soliv-push-open') return;
+      if (message?.type !== 'veliv-push-open') return;
       const target = pushTarget({ url: message.url });
       if (target) navigateRef.current(target);
     };

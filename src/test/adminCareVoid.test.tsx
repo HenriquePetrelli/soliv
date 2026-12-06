@@ -35,7 +35,7 @@ beforeEach(() => {
     admin_void_care: (_db, params) => {
       calls.push({ fn: 'admin_void_care', params });
       return {
-        data: { ...base, voided_at: '2026-12-04T15:00:00Z', void_reason: params.p_reason, voided_by_email: 'admin@soliv.dev' },
+        data: { ...base, voided_at: '2026-12-04T15:00:00Z', void_reason: params.p_reason, voided_by_email: 'admin@veliv.dev' },
         error: null,
       };
     },
@@ -84,11 +84,11 @@ describe('seção de auditoria no detalhe do atendimento', () => {
 
   it('já anulado: mostra quando, quem e o motivo, sem botão', async () => {
     fakeDb.rpcHandlers.admin_care_void_status = () => ({
-      data: { ...base, voided_at: '2026-12-01T12:00:00Z', void_reason: 'Paciente não foi atendido', voided_by_email: 'admin@soliv.dev' },
+      data: { ...base, voided_at: '2026-12-01T12:00:00Z', void_reason: 'Paciente não foi atendido', voided_by_email: 'admin@veliv.dev' },
       error: null,
     });
     render(<AdminCareVoidSection kind="sos" id="sos-1" />);
-    expect(await screen.findByTestId('care-voided')).toHaveTextContent('admin@soliv.dev');
+    expect(await screen.findByTestId('care-voided')).toHaveTextContent('admin@veliv.dev');
     expect(screen.queryByRole('button', { name: /Anular/ })).toBeNull();
   });
 

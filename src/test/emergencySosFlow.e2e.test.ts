@@ -197,7 +197,7 @@ describe('SOS flow — single active call lock', () => {
 
   it('blocks another tab holding the room', () => {
     localStorage.setItem(
-      `soliv_call_lock_${PATIENT}`,
+      `veliv_call_lock_${PATIENT}`,
       JSON.stringify({ sessionId: SESSION_ID, tabId: 'other-tab', ts: Date.now() })
     );
     const result = acquireCallLock(PATIENT, SESSION_ID);
@@ -206,7 +206,7 @@ describe('SOS flow — single active call lock', () => {
 
   it('blocks entering a different room while another one is active', () => {
     localStorage.setItem(
-      `soliv_call_lock_${PATIENT}`,
+      `veliv_call_lock_${PATIENT}`,
       JSON.stringify({ sessionId: 'other-session', tabId: 'other-tab', ts: Date.now() })
     );
     const result = acquireCallLock(PATIENT, SESSION_ID);
@@ -215,7 +215,7 @@ describe('SOS flow — single active call lock', () => {
 
   it('ignores a stale lock left by a crashed tab', () => {
     localStorage.setItem(
-      `soliv_call_lock_${PATIENT}`,
+      `veliv_call_lock_${PATIENT}`,
       JSON.stringify({ sessionId: SESSION_ID, tabId: 'dead-tab', ts: Date.now() - 60_000 })
     );
     const result = acquireCallLock(PATIENT, SESSION_ID);

@@ -35,7 +35,7 @@ export const notifyNewMessage = ({ title, body, onClick }: NotifyOptions): void 
   const notification = new Notification(title, {
     body,
     icon: '/favicon.svg',
-    tag: 'soliv-chat-message',
+    tag: 'veliv-chat-message',
   });
 
   notification.onclick = () => {

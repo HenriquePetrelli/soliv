@@ -1,6 +1,6 @@
 # Registro das operações de tratamento de dados (LGPD art. 37)
 
-> Documento interno, montado a partir do código em 24/09/2026 e atualizado em 28/09/2026 com as decisões do responsável (controlador LTDA, só maiores de 18, guarda de 5 anos dos atendimentos, falhas técnicas avaliadas caso a caso). Descreve o que o Soliv **de fato** coleta, onde guarda, por quanto tempo e com quem compartilha. Precisa ser revisado por quem responde juridicamente pelo app antes de servir de base para a política de privacidade. Itens marcados com **[DECIDIR]** não têm resposta no código.
+> Documento interno, montado a partir do código em 24/09/2026 e atualizado em 28/09/2026 com as decisões do responsável (controlador LTDA, só maiores de 18, guarda de 5 anos dos atendimentos, falhas técnicas avaliadas caso a caso). Descreve o que o Veliv **de fato** coleta, onde guarda, por quanto tempo e com quem compartilha. Precisa ser revisado por quem responde juridicamente pelo app antes de servir de base para a política de privacidade. Itens marcados com **[DECIDIR]** não têm resposta no código.
 
 ## Controlador e encarregado
 
@@ -54,7 +54,7 @@ Quase tudo o que o paciente registra é **dado pessoal sensível referente à sa
 | Resend | e-mail e conteúdo de avisos (consultas, suporte) | envio de e-mails |
 | Google Firebase Cloud Messaging | token do aparelho, título/texto da notificação | push |
 | Google e Twilio (STUN) | endereço IP durante a chamada | estabelecer a conexão de vídeo; o áudio/vídeo vai direto entre os participantes e **o vídeo não é gravado** |
-| Lovable AI Gateway → Google (Gemini) | trechos de ~30 s do áudio de cada participante, só com o consentimento do paciente | transcrição das chamadas (edge function `transcribe-call-chunk`); o áudio não é guardado pelo Soliv **[CONFIRMAR retenção no fornecedor, região e cláusulas da transferência internacional]**. Se o secret `OPENAI_API_KEY` for criado, o fornecedor passa a ser a OpenAI |
+| Lovable AI Gateway → Google (Gemini) | trechos de ~30 s do áudio de cada participante, só com o consentimento do paciente | transcrição das chamadas (edge function `transcribe-call-chunk`); o áudio não é guardado pelo Veliv **[CONFIRMAR retenção no fornecedor, região e cláusulas da transferência internacional]**. Se o secret `OPENAI_API_KEY` for criado, o fornecedor passa a ser a OpenAI |
 | Lovable | código e build do app | hospedagem do front-end **[CONFIRMAR]** |
 | Grafana Labs (Grafana Cloud) | erros do app e das edge functions: tela, navegador, sistema, versão do app, mensagem e pilha do erro, sessão anônima do próprio SDK. Antes de sair, e-mail, telefone, CPF, ids, tokens e o que vem depois de `?` e `#` nos endereços são apagados (`src/lib/monitoring/scrub.ts`, `supabase/functions/_shared/monitoring.ts`). Sem usuário, console, gravação de tela nem localização. Guarda: 14 dias (plano gratuito) | monitorar falhas e disponibilidade (legítimo interesse, art. 7º, IX) **[CONFIRMAR região e base legal]** |
 

@@ -12,14 +12,14 @@ import { Landmark, Loader2, ExternalLink } from 'lucide-react';
 /**
  * Conta de recebimento no Stripe (Stripe Connect). O psicólogo completa o
  * cadastro numa página do Stripe; nome, CPF, e-mail, telefone e cidade vão
- * pré-preenchidos com o que o Soliv já tem.
+ * pré-preenchidos com o que o Veliv já tem.
  */
 
 const COPY: Record<ConnectStatus, { badge: string; variant: 'default' | 'secondary' | 'outline' | 'destructive'; text: string; button: string | null }> = {
   not_started: {
     badge: 'Não configurado',
     variant: 'outline',
-    text: 'Cadastre a conta bancária onde você vai receber os repasses. Seus dados do Soliv já vão preenchidos; falta só o banco e a confirmação.',
+    text: 'Cadastre a conta bancária onde você vai receber os repasses. Seus dados do Veliv já vão preenchidos; falta só o banco e a confirmação.',
     button: 'Configurar recebimentos',
   },
   incomplete: {
@@ -43,7 +43,7 @@ const COPY: Record<ConnectStatus, { badge: string; variant: 'default' | 'seconda
   restricted: {
     badge: 'Conta restrita',
     variant: 'destructive',
-    text: 'O Stripe restringiu sua conta de recebimento. Abra o painel para ver o motivo ou fale com o suporte do Soliv.',
+    text: 'O Stripe restringiu sua conta de recebimento. Abra o painel para ver o motivo ou fale com o suporte do Veliv.',
     button: null,
   },
 };

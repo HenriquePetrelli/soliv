@@ -1,7 +1,7 @@
 {
-  "name": "Soliv — Bem-estar Emocional",
-  "short_name": "Soliv",
-  "description": "Soliv conecta pacientes e psicólogos para cuidar do bem-estar emocional com atendimentos online, sons, respiração guiada e SOS.",
+  "name": "Veliv — Bem-estar Emocional",
+  "short_name": "Veliv",
+  "description": "Veliv conecta pacientes e psicólogos para cuidar do bem-estar emocional com atendimentos online, sons, respiração guiada e SOS.",
   "start_url": "/home",
   "id": "/home",
   "display": "standalone",

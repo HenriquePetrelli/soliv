@@ -1,4 +1,4 @@
-# Plano de identidade visual do Soliv
+# Plano de identidade visual do Veliv
 
 > **Para o Claude que vai executar este plano:** leia o documento inteiro antes de tocar em qualquer arquivo. Execute **uma fase por sessão**, na ordem. Cada fase termina com um relatório curto e um commit. Quando uma fase tiver **🛑 PARADA**, não avance: apresente o que encontrou e espere a decisão do Henrique.
 >
@@ -8,11 +8,11 @@
 
 ## 1. Contexto
 
-O Soliv é um app de bem-estar mental (React + Supabase + Capacitor; bundler Vite, confirmado na Fase 0). O diferencial é o **botão de ajuda emergencial (SOS)**: o paciente em crise é conectado por vídeo a um psicólogo.
+O Veliv é um app de bem-estar mental (React + Supabase + Capacitor; bundler Vite, confirmado na Fase 0). O diferencial é o **botão de ajuda emergencial (SOS)**: o paciente em crise é conectado por vídeo a um psicólogo.
 
 A identidade visual atual tem três peças:
 
-- **Nome:** "soliv" em minúsculas, fonte arredondada personalizada, roxo. **Fica.**
+- **Nome:** "veliv" em minúsculas, fonte arredondada personalizada, roxo. **Fica.**
 - **Logo:** cérebro dividido, metade laranja com traços de vento, metade roxa com eletrocardiograma. **[Decisão da Fase 1: fica como está — Henrique optou por manter o logo atual, não substituir.]** A preocupação original do plano com o laranja diluir o SOS perde peso com a inversão de cores decidida (pergunta 0): o laranja do logo deixa de ser a cor primária do app de qualquer forma. Continua pendente o problema técnico do arquivo (ver `docs/visual/00-inventario.md` §5: o SVG atual embrulha um PNG, não é vetor de verdade) — fora do escopo visual/de marca, mas vale registrar para uma limpeza técnica futura se o arquivo continuar sendo usado.
 - **Botão SOS:** círculo laranja com boia salva-vidas. **Fica, e ganha exclusividade** (tom ajustado na Fase 1 — ver `docs/visual/01-decisoes.md`).
 
@@ -46,7 +46,7 @@ Estes podem ter mudado desde então, mas têm origem no código real.
 | Bundler é Vite (`^5.4.1`); estilo é Tailwind (`^3.4.11`) com shadcn/ui (HSL em `src/index.css`, `:root`/`.dark`) | Fase 0 — `package.json`, `tailwind.config.ts`, `components.json` |
 | Modo escuro **existe e funciona** (next-themes, `ThemeToggle.tsx`, tokens `.dark` completos), mas não segue o tema do sistema (`enableSystem={false}`, `defaultTheme="light"`) e o toggle é só claro/escuro | Fase 0 — `docs/visual/00-inventario.md` §7 |
 | **`--primary` (a cor padrão de todo o app: botões, foco, sombra, scrollbar) é o laranja; `--secondary` é o roxo** — o laranja não é um uso isolado fora do SOS, é a cor de marca principal hoje | Fase 0 — `docs/visual/00-inventario.md` §3 |
-| Wordmark "soliv" é renderizado como **texto ao vivo** com `fontFamily: 'El Messiri'` (Google Fonts) em 5 arquivos, não como SVG em curvas; `Logo.tsx` usa um SVG só de ícone, que por sua vez embrulha um PNG (não é vetor) | Fase 0 — `docs/visual/00-inventario.md` §5 |
+| Wordmark "veliv" é renderizado como **texto ao vivo** com `fontFamily: 'El Messiri'` (Google Fonts) em 5 arquivos, não como SVG em curvas; `Logo.tsx` usa um SVG só de ícone, que por sua vez embrulha um PNG (não é vetor) | Fase 0 — `docs/visual/00-inventario.md` §5 |
 | Fonte da interface (Poppins) é diferente da fonte do wordmark (El Messiri) | Fase 0 |
 | Não existem `android/`, `ios/` **nem `public/manifest.json`** | Fase 0 — `docs/visual/00-inventario.md` §5 |
 | Rotas do fluxo de emergência: `/sos`, `/emergency-call`, `/emergency-call/request/:requestId`, `/emergency-call/:sessionId`, `/emergency/call/:requestId` (legacy, só psicólogo). Consulta agendada é rota separada, `/consultation-call/:appointmentId` | Fase 0 — `docs/visual/00-inventario.md` §10 |
@@ -175,7 +175,7 @@ Relatório completo em `docs/visual/03-regra-do-laranja.md`. Resumo:
 
 - Toda ocorrência de laranja fora do SOS (classes `orange-*`, hex `#F97316`/família, RGB literal em canvas, e um token CSS morto `--professional-primary` que ninguém usa hoje) foi auditada e reclassificada — nenhuma sobrou ambígua o bastante para precisar de 🛑. A maioria virou âmbar (cor de categoria/atenção decorativa) ou `bg-primary` (onde era literalmente o antigo `--primary`, ex. banners "Recomendado").
 - `amber-*` foi explicitamente excluído da regra — é a família do `--warning`, distinta do laranja de SOS de propósito, como o parágrafo abaixo sempre previu.
-- Achado e removido por completo: resíduo de tokens `emma-*` (cor laranja, zero uso em qualquer tela) — sobra do template original antes de virar "Soliv".
+- Achado e removido por completo: resíduo de tokens `emma-*` (cor laranja, zero uso em qualquer tela) — sobra do template original antes de virar "Veliv".
 - Papel definitivo do `--secondary` resolvido: usos que queriam o roxo de marca (wordmark, cabeçalhos sólidos com texto branco fixo, inclusive o componente compartilhado `PageHeader.tsx` usado em 19 páginas) foram migrados para `--primary` primeiro; só depois o valor de `--secondary` foi trocado para o tom neutro já calculado na Fase 2.
 - `scripts/check-colors.sh` agora passa (seções 2 e 3 — regra do laranja). A seção 1 (cor crua em geral, informativa) segue mostrando paletas de humor/respiração/som/gráfico nunca-laranja, fora do escopo desta fase — fica documentado como débito técnico futuro, não bloqueia.
 
@@ -222,7 +222,7 @@ Relatório completo, com o diff de `EmergencyVideoCall.tsx`, em `docs/visual/06-
 
 Relatório completo em `docs/visual/07-wordmark-assets.md`. Resumo:
 
-- **Wordmark "soliv" convertido de texto ao vivo (dependia de `fontFamily: 'El Messiri'` carregar via Google Fonts) para SVG de verdade**, gerado com `opentype.js` a partir da fonte real (Bold/700 — o único peso que de fato existe; `font-black`/900 nunca foi carregado). Novo componente `src/components/Wordmark.tsx` (`fill="currentColor"`, funciona em claro/escuro sem arquivo separado). Os 5 arquivos da Fase 0 atualizados. El Messiri removida do `<link>` de fontes (não é mais usada em lugar nenhum). Validado com screenshot real, aprovado por Henrique antes do commit (ponto de parada do plano).
+- **Wordmark "veliv" convertido de texto ao vivo (dependia de `fontFamily: 'El Messiri'` carregar via Google Fonts) para SVG de verdade**, gerado com `opentype.js` a partir da fonte real (Bold/700 — o único peso que de fato existe; `font-black`/900 nunca foi carregado). Novo componente `src/components/Wordmark.tsx` (`fill="currentColor"`, funciona em claro/escuro sem arquivo separado). Os 5 arquivos da Fase 0 atualizados. El Messiri removida do `<link>` de fontes (não é mais usada em lugar nenhum). Validado com screenshot real, aprovado por Henrique antes do commit (ponto de parada do plano).
 - **Favicon** (`.ico` + `.svg`, este último de 843 KB → 48 KB), **`apple-touch-icon.png`**, **`manifest.json`** (criado do zero, confirmado que não existia), **`og-image.png`** (criado do zero — só existia um fallback quadrado usando o favicon).
 - **Android/iOS**: assets gerados e deixados em `docs/visual/assets/android/` e `docs/visual/assets/ios/`, como staging (os diretórios nativos ainda não existem).
 - **Splash Capacitor** (claro/escuro) gerados em `docs/visual/assets/splash/`.
@@ -259,7 +259,7 @@ Relatório completo em `docs/visual/07-wordmark-assets.md`. Resumo:
 
 ### Fase 10 — Remover o mascote · 1h · ✅ concluída
 
-Relatório completo em `docs/visual/10-remover-mascote.md`. `SOS.tsx` já tinha sido resolvido na Fase 6c; as outras 6 telas (`CompletionScreen.tsx`, `AchievementModal.tsx`, `Achievements.tsx`, `Notifications.tsx`, `GuidedBreathing.tsx`, `Index.tsx`) foram tratadas tela a tela nesta fase — a maioria virou um ícone simples num círculo colorido, seguindo padrões já existentes no app; em `Index.tsx` (tela de login), o espaço passou a mostrar a wordmark "soliv" de verdade (antes só existia oculta para leitor de tela). `src/components/mascot/` removido por completo (10 arquivos), confirmado sem nenhuma referência restante. Nenhum dos 9 testes de texto exato foi afetado.
+Relatório completo em `docs/visual/10-remover-mascote.md`. `SOS.tsx` já tinha sido resolvido na Fase 6c; as outras 6 telas (`CompletionScreen.tsx`, `AchievementModal.tsx`, `Achievements.tsx`, `Notifications.tsx`, `GuidedBreathing.tsx`, `Index.tsx`) foram tratadas tela a tela nesta fase — a maioria virou um ícone simples num círculo colorido, seguindo padrões já existentes no app; em `Index.tsx` (tela de login), o espaço passou a mostrar a wordmark "veliv" de verdade (antes só existia oculta para leitor de tela). `src/components/mascot/` removido por completo (10 arquivos), confirmado sem nenhuma referência restante. Nenhum dos 9 testes de texto exato foi afetado.
 
 ---
 

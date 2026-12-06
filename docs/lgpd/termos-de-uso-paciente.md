@@ -1,31 +1,31 @@
-# Termos de Uso do Soliv — Pacientes
+# Termos de Uso do Veliv — Pacientes
 
 > **Versão para revisão jurídica — não publicar antes dela.** Campos entre colchetes (`[...]`) precisam ser preenchidos. Pontos marcados com **⚖️** merecem atenção especial do advogado.
 
 **Versão:** 1.0 · **Vigente a partir de:** [DATA DE PUBLICAÇÃO]
 
-Estes Termos regulam o uso do aplicativo Soliv por pacientes. O Soliv é operado por **[RAZÃO SOCIAL] LTDA**, CNPJ **[CNPJ]**, com sede em **[ENDEREÇO COMPLETO]** ("Soliv", "nós"). Ao criar sua conta, você declara que leu e concorda com estes Termos e com a [Política de Privacidade](./politica-de-privacidade.md).
+Estes Termos regulam o uso do aplicativo Veliv por pacientes. O Veliv é operado por **[RAZÃO SOCIAL] LTDA**, CNPJ **[CNPJ]**, com sede em **[ENDEREÇO COMPLETO]** ("Veliv", "nós"). Ao criar sua conta, você declara que leu e concorda com estes Termos e com a [Política de Privacidade](./politica-de-privacidade.md).
 
 ---
 
-## 1. O que é o Soliv
+## 1. O que é o Veliv
 
-O Soliv é uma plataforma de apoio emocional que oferece:
+O Veliv é uma plataforma de apoio emocional que oferece:
 
 - **recursos de autocuidado:** respiração guiada, sons terapêuticos, diário, registro de humor e planos de segurança;
 - **grupos de apoio**, com depoimentos de outros usuários;
 - **atendimento de emergência por vídeo (SOS)** com psicólogos cadastrados;
 - **consultas agendadas por vídeo** com psicólogos cadastrados.
 
-Os psicólogos que atendem pelo Soliv têm registro ativo no Conselho Regional de Psicologia. O atendimento segue as normas do Conselho Federal de Psicologia, em especial as Resoluções CFP nº 11/2018 e nº 09/2024. ⚖️
+Os psicólogos que atendem pelo Veliv têm registro ativo no Conselho Regional de Psicologia. O atendimento segue as normas do Conselho Federal de Psicologia, em especial as Resoluções CFP nº 11/2018 e nº 09/2024. ⚖️
 
-## 2. O que o Soliv não é
+## 2. O que o Veliv não é
 
-**O Soliv não é um serviço de emergência médica e não substitui o SAMU, o pronto-socorro ou o acompanhamento psiquiátrico.**
+**O Veliv não é um serviço de emergência médica e não substitui o SAMU, o pronto-socorro ou o acompanhamento psiquiátrico.**
 
 Se você estiver em risco imediato de vida, ou se alguém estiver, ligue para o **SAMU (192)** ou vá ao pronto-socorro mais próximo. O **CVV (188)** atende 24 horas, gratuitamente.
 
-**O Soliv não receita medicamentos.** Os profissionais que atendem pelo Soliv são psicólogos e, por lei, psicólogos não prescrevem remédios. Nenhum atendimento do Soliv (SOS, consulta agendada ou chat) inclui indicação, receita ou ajuste de medicamentos. Se você precisar de avaliação sobre remédios, procure um médico, como um psiquiatra. Não comece, pare nem mude a dose de um medicamento por conta própria. ⚖️
+**O Veliv não receita medicamentos.** Os profissionais que atendem pelo Veliv são psicólogos e, por lei, psicólogos não prescrevem remédios. Nenhum atendimento do Veliv (SOS, consulta agendada ou chat) inclui indicação, receita ou ajuste de medicamentos. Se você precisar de avaliação sobre remédios, procure um médico, como um psiquiatra. Não comece, pare nem mude a dose de um medicamento por conta própria. ⚖️
 
 Os recursos de autocuidado e os grupos de apoio **não são atendimento psicológico**. Os depoimentos dos grupos refletem a experiência de outros usuários e não são orientação profissional.
 
@@ -33,7 +33,7 @@ Os recursos de autocuidado e os grupos de apoio **não são atendimento psicoló
 
 - Você precisa ter **18 anos ou mais**.
 - As informações do cadastro devem ser verdadeiras e mantidas atualizadas.
-- A conta é pessoal e intransferível. Você é responsável por manter sua senha em segredo e por avisar o Soliv se suspeitar de uso indevido.
+- A conta é pessoal e intransferível. Você é responsável por manter sua senha em segredo e por avisar o Veliv se suspeitar de uso indevido.
 
 ## 4. Planos e pagamento
 
@@ -65,7 +65,7 @@ Os planos pagos incluem também, sem limite: respiração guiada, sons terapêut
 
 ### 4.1 Plano oferecido pela empresa
 
-Se a sua empresa oferece o Soliv, você pode usar o código de convite do RH (no cadastro ou em **Planos → Usar o código da empresa**) e ter o plano contratado por ela, sem cobrança para você. O benefício vale enquanto você estiver vinculado à empresa e enquanto o contrato dela com o Soliv estiver ativo. Se acabar, o acesso ao plano termina, mas a sua conta e os seus dados continuam com você. A empresa não tem acesso aos seus dados de uso (veja a Política de Privacidade). ⚖️
+Se a sua empresa oferece o Veliv, você pode usar o código de convite do RH (no cadastro ou em **Planos → Usar o código da empresa**) e ter o plano contratado por ela, sem cobrança para você. O benefício vale enquanto você estiver vinculado à empresa e enquanto o contrato dela com o Veliv estiver ativo. Se acabar, o acesso ao plano termina, mas a sua conta e os seus dados continuam com você. A empresa não tem acesso aos seus dados de uso (veja a Política de Privacidade). ⚖️
 
 ## 5. Cancelamento e reembolso
 
@@ -93,9 +93,9 @@ Se a sua empresa oferece o Soliv, você pode usar o código de convite do RH (no
 
 ## 7A. Transcrição das chamadas ⚖️
 
-- Com o seu consentimento, o Soliv transcreve em texto o que é falado nas chamadas de vídeo do SOS e das consultas, a sua voz e a do psicólogo. Os dois veem na tela o aviso **"Chamada sendo transcrita"**.
+- Com o seu consentimento, o Veliv transcreve em texto o que é falado nas chamadas de vídeo do SOS e das consultas, a sua voz e a do psicólogo. Os dois veem na tela o aviso **"Chamada sendo transcrita"**.
 - **O vídeo nunca é gravado.** O áudio é usado só para gerar o texto e **não fica guardado**.
-- A transcrição faz parte do registro do seu atendimento: você e o psicólogo que participou da chamada podem lê-la, e ela é guardada pelo mesmo prazo dos registros de atendimento (5 anos). A equipe do Soliv pode ler a transcrição para acompanhar a qualidade e a segurança dos atendimentos e apurar reclamações; cada leitura fica registrada (veja a **Política de Privacidade**).
+- A transcrição faz parte do registro do seu atendimento: você e o psicólogo que participou da chamada podem lê-la, e ela é guardada pelo mesmo prazo dos registros de atendimento (5 anos). A equipe do Veliv pode ler a transcrição para acompanhar a qualidade e a segurança dos atendimentos e apurar reclamações; cada leitura fica registrada (veja a **Política de Privacidade**).
 - O consentimento vale só para o atendimento em que foi dado. Detalhes, como o serviço que faz a transcrição, estão na **Política de Privacidade**.
 
 ## 8. Grupos de apoio
@@ -108,21 +108,21 @@ Ao publicar depoimentos, você se compromete a **não**:
 - fazer propaganda ou publicar spam;
 - se passar por profissional de saúde ou dar orientação clínica.
 
-Qualquer usuário pode **denunciar** um depoimento. A equipe do Soliv revisa as denúncias e pode editar ou remover conteúdo que viole estes Termos, e suspender a conta de quem violá-los repetidamente.
+Qualquer usuário pode **denunciar** um depoimento. A equipe do Veliv revisa as denúncias e pode editar ou remover conteúdo que viole estes Termos, e suspender a conta de quem violá-los repetidamente.
 
-Você continua sendo o autor dos seus depoimentos. Ao publicá-los, autoriza o Soliv a exibi-los aos demais usuários do grupo enquanto estiverem publicados.
+Você continua sendo o autor dos seus depoimentos. Ao publicá-los, autoriza o Veliv a exibi-los aos demais usuários do grupo enquanto estiverem publicados.
 
 ## 9. Condutas proibidas
 
-É proibido usar o Soliv para fins ilegais; tentar acessar dados de outros usuários; interferir no funcionamento do app; gravar, divulgar ou reproduzir atendimentos por conta própria, fora da transcrição feita pelo Soliv (item 7A), sem o consentimento de todos os participantes; ou ofender, ameaçar ou assediar psicólogos e outros usuários.
+É proibido usar o Veliv para fins ilegais; tentar acessar dados de outros usuários; interferir no funcionamento do app; gravar, divulgar ou reproduzir atendimentos por conta própria, fora da transcrição feita pelo Veliv (item 7A), sem o consentimento de todos os participantes; ou ofender, ameaçar ou assediar psicólogos e outros usuários.
 
 O descumprimento pode levar à suspensão ou ao encerramento da conta, sem prejuízo das medidas legais cabíveis.
 
 ## 10. Responsabilidades
 
-- **Do Soliv:** manter a plataforma funcionando com cuidado e segurança, verificar o registro profissional dos psicólogos cadastrados e tratar seus dados conforme a Política de Privacidade.
+- **Do Veliv:** manter a plataforma funcionando com cuidado e segurança, verificar o registro profissional dos psicólogos cadastrados e tratar seus dados conforme a Política de Privacidade.
 - **Dos psicólogos:** o atendimento psicológico é de **responsabilidade técnica do psicólogo** que o realiza, nos termos do Código de Ética Profissional do Psicólogo. ⚖️
-- **Disponibilidade:** o Soliv depende da internet e de serviços de terceiros. Podem ocorrer interrupções, que buscaremos resolver o mais rápido possível. ⚖️
+- **Disponibilidade:** o Veliv depende da internet e de serviços de terceiros. Podem ocorrer interrupções, que buscaremos resolver o mais rápido possível. ⚖️
 
 Nada nestes Termos afasta os direitos que o Código de Defesa do Consumidor garante a você.
 
@@ -132,7 +132,7 @@ Você pode excluir sua conta a qualquer momento em **Perfil → Alterar dados da
 
 ## 12. Alterações destes Termos
 
-Podemos atualizar estes Termos. Mudanças relevantes serão avisadas no app ou por e-mail com pelo menos **15 dias** de antecedência. Se você continuar usando o Soliv depois disso, as novas condições passam a valer. Se não concordar, pode cancelar e excluir a conta.
+Podemos atualizar estes Termos. Mudanças relevantes serão avisadas no app ou por e-mail com pelo menos **15 dias** de antecedência. Se você continuar usando o Veliv depois disso, as novas condições passam a valer. Se não concordar, pode cancelar e excluir a conta.
 
 ## 13. Contato
 

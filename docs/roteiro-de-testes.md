@@ -17,7 +17,7 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s01-02` Visitante → Cadastro paciente → senha `calma2024` ⇒ entra na Home
 - [ ] `s01-03` Visitante → Login → senha errada ⇒ "Email ou senha incorretos"
 - [ ] `s01-04` Visitante → Login → Esqueci a senha → link do e-mail → nova senha ⇒ entra com ela
-- [ ] `s01-16` E-mail de redefinir senha ⇒ em português, com a logo do Soliv (sem domínio próprio só chega a quem é da equipe do Supabase)
+- [ ] `s01-16` E-mail de redefinir senha ⇒ em português, com a logo do Veliv (sem domínio próprio só chega a quem é da equipe do Supabase)
 - [ ] `s01-17` Visitante → Cadastro paciente → preenchimento automático do navegador (endereço) ⇒ estado **e** cidade preenchidos
 - [ ] `s01-05` Paciente → Perfil → Sair ⇒ "Saindo da conta..." aparece na hora; volta ao login; botão voltar não reabre o app
 - [ ] `s01-06` Psicólogo em análise → Login ⇒ só o aviso "Seu cadastro ainda está sendo analisado" (sem "Erro ao verificar assinatura" nem tela de erro)
@@ -43,9 +43,9 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s01-31` Login com e-mail com espaço ou maiúscula ⇒ entra normalmente
 - [ ] `s01-39` Login → 4 senhas erradas seguidas ⇒ 4ª avisa "Mais uma tentativa errada pausa o login"; 5ª ⇒ "Muitas tentativas de login... Tente de novo em 1 minuto" e o botão mostra a contagem; depois do prazo, a senha certa entra (migration `20261130180000_bloqueio_de_login_por_conta.sql`)
 - [ ] `s01-14` Psicólogo → Perfil → editar especialização e biografia → salvar ⇒ paciente vê os dados novos ao agendar
-- [ ] `s01-32` Supabase → Authentication → Email Templates ⇒ os 6 modelos em português do repositório (`supabase/templates/`) colados, com os assuntos "Redefina sua senha do Soliv", "Confirme seu e-mail no Soliv" etc. (colados em 2026-11-08)
+- [ ] `s01-32` Supabase → Authentication → Email Templates ⇒ os 6 modelos em português do repositório (`supabase/templates/`) colados, com os assuntos "Redefina sua senha do Veliv", "Confirme seu e-mail no Veliv" etc. (colados em 2026-11-08)
 - [ ] `s01-33` Visitante → Esqueci a senha 3 vezes seguidas ⇒ os e-mails chegam (com o SMTP do Resend o limite é 100 por hora para o projeto); se passar do limite, aviso claro de que é preciso esperar, sem tela de erro
-- [ ] `s01-35` Com um e-mail de fora da equipe → cadastro e Esqueci a senha ⇒ os e-mails chegam em português, com a logo e o remetente "Soliv <nao-responda@solivsaude.com.br>", e o link volta para `solivsaude.com.br`
+- [ ] `s01-35` Com um e-mail de fora da equipe → cadastro e Esqueci a senha ⇒ os e-mails chegam em português, com a logo e o remetente "Veliv <nao-responda@solivsaude.com.br>", e o link volta para `solivsaude.com.br`
 - [ ] `s01-36` Cadastro com a senha `senha123` ⇒ recusada por ser uma senha vazada, com aviso claro
 - [ ] `s01-37` Cadastro fechado (código em `app_settings.signup_invite_code`) → cadastro de paciente e de psicólogo ⇒ campo "Código de convite" no topo; código errado ⇒ "Código de convite inválido" e a conta não é criada; código certo (com minúsculas ou espaços) ⇒ cadastro normal
 - [ ] `s01-38` Cadastro aberto (`signup_invite_code = NULL`) ⇒ o campo "Código de convite" não aparece
@@ -294,7 +294,7 @@ _Cartão de teste `4242 4242 4242 4242`; para pedir autenticação, `4000 0025 0
 - [ ] `s07-11` Admin → Confirmar → conferir no banco ⇒ itens do psicólogo com paid_at e o registro com o E2E
 - [ ] `s07-12` SOS concluído com menos de 5 min de chamada (os dois conectados) → Sincronizar ⇒ Não entra no repasse; com 5 min ou mais, entra (R$ 40)
 - [ ] `s07-13` Admin → excluir psicólogo com repasses ⇒ Some do painel; archived_psychologist_payouts tem uma linha com nome, CPF e os pagamentos
-- [ ] `s07-14` Admin → excluir psicólogo com consulta passada e consulta futura de um paciente ⇒ O paciente continua vendo a passada no histórico (com nome e resumo); a futura aparece cancelada, ele recebe "o psicólogo não atende mais pelo Soliv" e a consulta do mês volta
+- [ ] `s07-14` Admin → excluir psicólogo com consulta passada e consulta futura de um paciente ⇒ O paciente continua vendo a passada no histórico (com nome e resumo); a futura aparece cancelada, ele recebe "o psicólogo não atende mais pelo Veliv" e a consulta do mês volta
 
 ## 8. Empresas / B2B (ficha 10)
 
@@ -460,7 +460,7 @@ _Cartão de teste `4242 4242 4242 4242`; para pedir autenticação, `4000 0025 0
 - [ ] `s17-23` Admin → Psicólogos com cadastro pendente ⇒ número aparece na aba Psicólogos da barra e do menu
 - [ ] `s17-24` Admin → Meu perfil → Trocar senha com a senha atual errada ⇒ recusado; com a certa ⇒ "Senha atualizada"
 - [ ] `s17-26` Paciente, psicólogo e admin com a tela a partir de 768 px ⇒ menu lateral no lugar da barra inferior
-- [ ] `s17-27` Computador → rolar qualquer tela (paciente, psicólogo, admin) ⇒ cabeçalho com "soliv" e o sino fica fixo no topo
+- [ ] `s17-27` Computador → rolar qualquer tela (paciente, psicólogo, admin) ⇒ cabeçalho com "veliv" e o sino fica fixo no topo
 - [ ] `s17-28` Janela com rolagem (ex.: Agenda semanal) → rolar ⇒ título e X de fechar fixos em cima; botão de confirmar fixo embaixo
 - [ ] `s17-29` Admin → aprovar/recusar psicólogo, confirmar repasse, editar/excluir depoimento, alterar empresa ⇒ cada ação aparece em Auditoria, com os detalhes (ex.: vagas 5 → 10, valor e E2E)
 - [ ] `s17-30` Admin aprova psicólogo com o envio de e-mail falhando ⇒ aprovação vale e aparece como concluída (sem erro para o admin)
@@ -472,12 +472,12 @@ _Cartão de teste `4242 4242 4242 4242`; para pedir autenticação, `4000 0025 0
 - [ ] `s17-37` Detalhe de uma consulta transcrita → "Ver plano de segurança" e "Abrir transcrição do paciente e do psicólogo" ⇒ abrem; na transcrição, as abas Paciente/Psicólogo mostram só aquele lado
 - [ ] `s17-38` Admin → Pessoas → Psicólogos → SOS (e Pacientes → Consultas agendadas) ⇒ lista de pessoas com a contagem; buscar pelo nome; clicar ⇒ só os atendimentos daquela pessoa; "Voltar para a lista"
 - [ ] `s17-39` Depois de s17-36 e s17-37 → Auditoria ⇒ "Abriu detalhes do atendimento", "Leu o plano de segurança" e "Leu a transcrição da chamada", com o nome do paciente
-- [ ] `s17-40` Admin → Verificar CRP → buscar no site do CFP e usar o atalho "Soliv: ler CFP" ⇒ a tabela de resultados é lida e o psicólogo fica "Verificado" (fazer nos 5 psicólogos aprovados, hoje "Não verificado")
+- [ ] `s17-40` Admin → Verificar CRP → buscar no site do CFP e usar o atalho "Veliv: ler CFP" ⇒ a tabela de resultados é lida e o psicólogo fica "Verificado" (fazer nos 5 psicólogos aprovados, hoje "Não verificado")
 
 ## 18. Segurança (ficha 20)
 
 
-- [ ] `s18-01` Abrir o app dentro de um `<iframe>` de outro site ⇒ "o Soliv não abre dentro de outros sites"
+- [ ] `s18-01` Abrir o app dentro de um `<iframe>` de outro site ⇒ "o Veliv não abre dentro de outros sites"
 - [ ] `s18-02` Paciente → Chat → enviar arquivo `.html` ou foto de 20 MB ⇒ recusado
 - [ ] `s18-03` Ações repetidas em sequência (SOS, agendar, curtir) ⇒ "Muitas ações em pouco tempo"
 - [ ] `s18-04` Supabase → SQL Editor → conferência rápida da ficha 20 ⇒ tudo `true`

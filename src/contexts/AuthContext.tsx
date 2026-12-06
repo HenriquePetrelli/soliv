@@ -47,14 +47,14 @@ const cleanupAuthState = () => {
       key.startsWith('chat:pendentes:') ||
       key.startsWith('chat:rascunho:') ||
       // Último plano conhecido (SubscriptionContext).
-      key.startsWith('soliv:subscription:')
+      key.startsWith('veliv:subscription:')
     ) {
       localStorage.removeItem(key);
     }
   });
   Object.keys(sessionStorage || {}).forEach((key) => {
-    // soliv:subscription: plano guardado para abrir mais rápido (SubscriptionContext).
-    if (key.startsWith('supabase.auth.') || key.includes('sb-') || key.startsWith('soliv:subscription:')) {
+    // veliv:subscription: plano guardado para abrir mais rápido (SubscriptionContext).
+    if (key.startsWith('supabase.auth.') || key.includes('sb-') || key.startsWith('veliv:subscription:')) {
       sessionStorage.removeItem(key);
     }
   });

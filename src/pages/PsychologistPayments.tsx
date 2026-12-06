@@ -62,7 +62,7 @@ const PsychologistPayments = () => {
   const [currentMonth, setCurrentMonth] = useState<{ scheduled_count: number; emergency_count: number; total_amount: number } | null>(null);
 
   useEffect(() => {
-    document.title = 'Meus Pagamentos | Soliv';
+    document.title = 'Meus Pagamentos | Veliv';
     load();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- roda só quando os valores listados mudam (as funções são recriadas a cada render)
   }, []);

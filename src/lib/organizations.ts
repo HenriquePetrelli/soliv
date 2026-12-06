@@ -28,7 +28,7 @@ export const joinErrorMessage = (result: Pick<JoinResult, 'error' | 'domain'>): 
     case 'invalid_code':
       return 'Código não encontrado. Confira com o RH da sua empresa.';
     case 'inactive':
-      return 'O contrato da sua empresa com o Soliv não está ativo. Fale com o RH.';
+      return 'O contrato da sua empresa com o Veliv não está ativo. Fale com o RH.';
     case 'domain_mismatch':
       return `Este código vale só para e-mails @${result.domain}. Use a sua conta com o e-mail da empresa.`;
     case 'no_seats':

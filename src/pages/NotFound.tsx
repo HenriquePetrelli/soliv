@@ -31,7 +31,7 @@ const NotFound = () => {
           </div>
           <h1 className="text-lg font-semibold text-foreground">Não encontramos esta página</h1>
           <p className="text-sm text-muted-foreground">
-            O endereço <span className="break-all font-medium text-foreground">{location.pathname}</span> não existe no Soliv.
+            O endereço <span className="break-all font-medium text-foreground">{location.pathname}</span> não existe no Veliv.
           </p>
           <Button className="mt-2 h-11 w-full" onClick={() => navigate(home, { replace: true })}>
             Voltar para o início

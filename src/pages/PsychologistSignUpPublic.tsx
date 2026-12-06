@@ -219,7 +219,7 @@ const PsychologistSignUpPublic = () => {
   if (isSuccess) {
     return (
       <AuthLayout
-        asideTitle="Bem-vindo à rede de psicólogos do Soliv"
+        asideTitle="Bem-vindo à rede de psicólogos do Veliv"
         asideText="Nossa equipe confere cada cadastro antes do primeiro atendimento."
         width="sm"
       >

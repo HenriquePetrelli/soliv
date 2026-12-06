@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>pt-BR</string>
 	<key>CFBundleDisplayName</key>
-        <string>soliv</string>
+        <string>veliv</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -33,11 +33,11 @@
 		<string>arm64</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>O Soliv usa a câmera nas chamadas de vídeo com o psicólogo, nas consultas e no SOS.</string>
+	<string>O Veliv usa a câmera nas chamadas de vídeo com o psicólogo, nas consultas e no SOS.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>O Soliv usa o microfone nas chamadas com o psicólogo, nas consultas e no SOS.</string>
+	<string>O Veliv usa o microfone nas chamadas com o psicólogo, nas consultas e no SOS.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>O Soliv acessa suas fotos só quando você escolhe uma imagem para enviar.</string>
+	<string>O Veliv acessa suas fotos só quando você escolhe uma imagem para enviar.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

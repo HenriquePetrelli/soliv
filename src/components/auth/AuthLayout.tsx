@@ -64,10 +64,10 @@ const AuthLayout = ({
           <Link
             to={native ? '/entrar' : '/'}
             className="relative flex w-fit items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            aria-label="Soliv, página inicial"
+            aria-label="Veliv, página inicial"
           >
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-white shadow-lg">
-              <img src="/soliv-logo.svg" alt="" className="h-auto w-9" width={36} height={15} />
+              <img src="/veliv-logo.svg" alt="" className="h-auto w-9" width={36} height={15} />
             </span>
             <Wordmark className="h-[26px] text-white" />
           </Link>
@@ -132,7 +132,7 @@ const AuthLayout = ({
           <div className={cn('w-full animate-fade-in', WIDTHS[width])}>
             {/* Marca no celular (no computador ela está no painel) */}
             <div className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
-              <img src="/soliv-logo.svg" alt="" className="h-9 w-auto" width={84} height={36} />
+              <img src="/veliv-logo.svg" alt="" className="h-9 w-auto" width={84} height={36} />
               <Wordmark className="h-[28px] text-primary" />
             </div>
             {children}

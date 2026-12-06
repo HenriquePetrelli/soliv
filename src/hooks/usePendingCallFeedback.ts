@@ -11,7 +11,7 @@ export interface PendingFeedback {
   partnerName?: string;
 }
 
-const DISMISSED_KEY = 'soliv:feedback-dismissed';
+const DISMISSED_KEY = 'veliv:feedback-dismissed';
 
 const readDismissed = (): string[] => {
   try {

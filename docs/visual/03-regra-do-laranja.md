@@ -16,7 +16,7 @@ Auditados todos os usos de laranja fora do SOS (Tailwind `orange-*`, hex `#F9731
 | `SoundAnimation.tsx` | gradientes decorativos do visualizador de áudio (paleta "identidade") | `rgb(249,115,22)` + soft | `rgb(217,119,6)` + soft (âmbar) | efeito puramente decorativo, sem relação com SOS; eram 8 ocorrências literais da mesma cor |
 | `--professional-primary`, `--gradient-professional` (`index.css`) | variante "professional" do `ModernFeatureCard`, **não usada em nenhuma tela hoje** (achado ao auditar) | `25 95% 53%` | `262 83% 58%` (roxo, = `--primary`) | dead code, mas a definição do token continuava sendo laranja cru; corrigido para não virar armadilha se alguém reativar a variante |
 
-Achado à parte, removido nesta fase por estar diretamente no meio da auditoria: `--emma-header`, `--emma-primary` e as demais variáveis/classes `emma-*` (`index.css` + `tailwind.config.ts`) eram laranja cru e **零 usos em qualquer `.tsx`** — resíduo do nome do template original (antes de "Soliv"), confirmando o achado da Fase 0 de que o projeto nasceu na Lovable. Removidas por completo (6 variáveis light + 6 dark + 7 classes utilitárias), não só recoloridas.
+Achado à parte, removido nesta fase por estar diretamente no meio da auditoria: `--emma-header`, `--emma-primary` e as demais variáveis/classes `emma-*` (`index.css` + `tailwind.config.ts`) eram laranja cru e **零 usos em qualquer `.tsx`** — resíduo do nome do template original (antes de "Veliv"), confirmando o achado da Fase 0 de que o projeto nasceu na Lovable. Removidas por completo (6 variáveis light + 6 dark + 7 classes utilitárias), não só recoloridas.
 
 Depois disso, `bash scripts/check-colors.sh` passa limpo nas seções 2 e 3 (laranja e `-sos` fora da allowlist) — **critério de aceite desta fase**. A seção 1 (cor crua em geral) continua mostrando resultado — são paletas de humor/respiração/som/gráfico que nunca foram laranja, débito técnico pré-existente fora do escopo desta fase; ver §4.
 
@@ -24,7 +24,7 @@ Depois disso, `bash scripts/check-colors.sh` passa limpo nas seções 2 e 3 (lar
 
 Antes de mudar o valor, migrados os usos que queriam o **roxo de marca** (não um tom neutro) para `--primary`:
 
-- **Wordmark "soliv"** — `MainLayout.tsx` (×2), `SignupType.tsx`, `SplashScreen.tsx`: `text-secondary` → `text-primary`. (`PsychologistDashboard.tsx` já usava `text-white` no wordmark, não precisou de mudança.)
+- **Wordmark "veliv"** — `MainLayout.tsx` (×2), `SignupType.tsx`, `SplashScreen.tsx`: `text-secondary` → `text-primary`. (`PsychologistDashboard.tsx` já usava `text-white` no wordmark, não precisou de mudança.)
 - **Cabeçalhos "sólidos" com texto branco fixo** — `PsychologistDashboard.tsx` (header + tab trigger ativo), `AdminDashboard.tsx` (header + sheet mobile), `PageHeader.tsx` (componente compartilhado, usado em **19 páginas**: SOS, respiração, sons, perfil, etc.): todos tinham `bg-secondary` + texto **`text-white` hardcoded** (não `text-secondary-foreground`) nos filhos. Achado importante: se o valor de `--secondary` mudasse sem corrigir isso, esse texto branco ficaria ilegível sobre um fundo cinza-claro. Todos migrados para `bg-primary`/`text-primary-foreground` (que já é roxo saturado, mantém o texto branco legível — zero mudança visual hoje, já que `--primary` também é roxo).
 - **Título "Login"** (`LoginForm.tsx`) e um link redundante em `NotFound.tsx` (que sobrescrevia sem necessidade o estilo padrão de link, que já é `text-primary` globalmente) — ajustados por consistência.
 

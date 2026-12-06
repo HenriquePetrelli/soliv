@@ -21,7 +21,7 @@ const TAB_ID =
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
-const keyFor = (userId: string) => `soliv_call_lock_${userId}`;
+const keyFor = (userId: string) => `veliv_call_lock_${userId}`;
 
 const read = (userId: string): CallLockValue | null => {
   try {

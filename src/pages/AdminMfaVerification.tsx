@@ -30,7 +30,7 @@ const AdminMfaVerification = () => {
   const [sending, setSending] = useState(false);
 
   useEffect(() => {
-    document.title = 'Verificação em duas etapas | Soliv';
+    document.title = 'Verificação em duas etapas | Veliv';
     let cancelled = false;
 
     const start = async () => {

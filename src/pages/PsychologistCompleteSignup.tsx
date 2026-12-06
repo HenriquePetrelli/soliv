@@ -23,7 +23,7 @@ const PsychologistCompleteSignup = () => {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    document.title = 'Concluir cadastro | Soliv';
+    document.title = 'Concluir cadastro | Veliv';
     void supabase.auth.getSession().then(({ data }) => {
       if (!data.session) navigate('/', { replace: true });
     });

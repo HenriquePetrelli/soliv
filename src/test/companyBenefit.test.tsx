@@ -134,7 +134,7 @@ describe('portal do RH', () => {
     expect(await screen.findByText('3 de 10')).toBeInTheDocument();
     expect(screen.getByText('EMPX2026')).toBeInTheDocument();
     expect(screen.getByText(/aparecem a partir de 5 colaboradores/)).toBeInTheDocument();
-    expect(screen.getByText(/não vê quem usa o Soliv/)).toBeInTheDocument();
+    expect(screen.getByText(/não vê quem usa o Veliv/)).toBeInTheDocument();
   });
 
   it('com 5+ colaboradores mostra só totais', async () => {
@@ -164,6 +164,6 @@ describe('portal do RH', () => {
 
   it('quem não é gestor não vê o portal', async () => {
     renderAt('/empresa');
-    expect(await screen.findByText('Você não é gestor de nenhuma empresa no Soliv.')).toBeInTheDocument();
+    expect(await screen.findByText('Você não é gestor de nenhuma empresa no Veliv.')).toBeInTheDocument();
   });
 });

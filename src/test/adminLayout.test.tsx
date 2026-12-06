@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ user: { email: 'admin@soliv.app' }, signOut: vi.fn() }),
+  useAuth: () => ({ user: { email: 'admin@veliv.app' }, signOut: vi.fn() }),
 }));
 vi.mock('@/hooks/useNotifications', () => ({ useNotifications: () => ({ unreadCount: 2 }) }));
 
@@ -54,7 +54,7 @@ describe('layout do admin', () => {
     const more = screen.getByRole('button', { name: 'Mais' });
     expect(more).toHaveAttribute('aria-current', 'page');
     fireEvent.click(more);
-    expect(screen.getByRole('dialog')).toHaveTextContent('admin@soliv.app');
+    expect(screen.getByRole('dialog')).toHaveTextContent('admin@veliv.app');
   });
 
   it('o sino leva às notificações', () => {

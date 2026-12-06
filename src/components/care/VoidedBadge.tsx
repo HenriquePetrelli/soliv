@@ -8,11 +8,11 @@ import { cn } from '@/lib/utils';
  */
 /** Explicação para o paciente no detalhe de uma consulta anulada. */
 export const VOIDED_APPOINTMENT_NOTE =
-  'A auditoria da Soliv viu que esta consulta não aconteceu como deveria. Ela não contou e voltou para você agendar de novo, se quiser com outro psicólogo.';
+  'A auditoria da Veliv viu que esta consulta não aconteceu como deveria. Ela não contou e voltou para você agendar de novo, se quiser com outro psicólogo.';
 
 /** Explicação para o psicólogo no detalhe de um atendimento anulado. */
 export const VOIDED_PSYCHOLOGIST_NOTE =
-  'A auditoria da Soliv anulou este atendimento: ele não entra no repasse (se já foi pago, o valor é descontado do próximo). Dúvidas, fale com o suporte.';
+  'A auditoria da Veliv anulou este atendimento: ele não entra no repasse (se já foi pago, o valor é descontado do próximo). Dúvidas, fale com o suporte.';
 
 const VoidedBadge = ({ className }: { className?: string }) => (
   <Badge

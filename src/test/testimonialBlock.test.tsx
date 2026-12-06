@@ -78,7 +78,7 @@ describe('depoimentos: aviso ao paciente', () => {
 
   it('mensagem genérica com até quando vale', () => {
     const msg = testimonialBlockMessage({ blocked: true, blocked_until: '2026-11-12T15:00:00Z' });
-    expect(msg).toMatch(/fugiu dos padrões do Soliv/);
+    expect(msg).toMatch(/fugiu dos padrões do Veliv/);
     expect(msg).toMatch(/afetando negativamente outras pessoas/);
     expect(msg).toMatch(/até 12 de novembro de 2026/);
     expect(testimonialBlockMessage({ blocked: true, blocked_until: null })).toMatch(/por tempo indeterminado/);

@@ -628,12 +628,12 @@ const SubscriptionPlans = () => {
           {!inStoreApp && (
             <p className="flex items-center gap-1.5">
               <Lock className="h-4 w-4" aria-hidden="true" />
-              Pagamento seguro pelo Stripe. O Soliv não guarda os dados do seu cartão.
+              Pagamento seguro pelo Stripe. O Veliv não guarda os dados do seu cartão.
             </p>
           )}
           {!fromCompany && (
             <p>
-              Sua empresa oferece o Soliv?{' '}
+              Sua empresa oferece o Veliv?{' '}
               <button type="button" className="font-medium text-primary underline-offset-2 hover:underline" onClick={() => navigate('/beneficio-empresa')}>
                 Usar o código da empresa
               </button>

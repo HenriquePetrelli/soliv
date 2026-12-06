@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isUntrustedFrame } from '@/lib/frameGuard';
 
-const own = 'https://soliv.lovable.app';
+const own = 'https://veliv.lovable.app';
 
 describe('isUntrustedFrame', () => {
   it('abre normalmente fora de iframe', () => {

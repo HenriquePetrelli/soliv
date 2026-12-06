@@ -1,4 +1,4 @@
-// Teste de carga do Soliv: cada VU é uma pessoa fazendo o que o app faz
+// Teste de carga do Veliv: cada VU é uma pessoa fazendo o que o app faz
 // (intervalos iguais aos do código depois das correções de 2026-11-27).
 import http from 'k6/http';
 import exec from 'k6/execution';

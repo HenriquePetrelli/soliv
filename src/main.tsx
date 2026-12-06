@@ -15,7 +15,7 @@ try {
 }
 silenceVerboseLogsInProduction(import.meta.env.PROD, window.location.search, storage)
 
-// Outro site exibindo o Soliv num iframe: não monta o app (clickjacking).
+// Outro site exibindo o Veliv num iframe: não monta o app (clickjacking).
 if (isUntrustedFrame(currentFrameContext())) {
   renderFrameBlockedNotice()
 } else {

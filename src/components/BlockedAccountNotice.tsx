@@ -38,7 +38,7 @@ const BlockedAccountNotice = () => {
             Conta bloqueada
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Sua conta foi bloqueada pela equipe do Soliv e não pode ser usada durante o bloqueio.
+            Sua conta foi bloqueada pela equipe do Veliv e não pode ser usada durante o bloqueio.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="space-y-3 text-sm">

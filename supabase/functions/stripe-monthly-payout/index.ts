@@ -104,10 +104,10 @@ Deno.serve(monitored("stripe-monthly-payout", async (req) => {
           currency: "brl",
           destination: accountId,
           transfer_group: logRow.id,
-          description: "Repasse Soliv",
+          description: "Repasse Veliv",
           metadata: { payment_log_id: logRow.id, psychologist_id: logRow.psychologist_id },
         },
-        { idempotencyKey: `soliv-payout-${logRow.id}` },
+        { idempotencyKey: `veliv-payout-${logRow.id}` },
       );
       await supabase.rpc("finalize_stripe_payout", { p_payment_log_id: logRow.id, p_transfer_id: tr.id });
       paid.push({ psychologist_id: logRow.psychologist_id, amount, transfer: tr.id });

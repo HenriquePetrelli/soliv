@@ -111,9 +111,9 @@ const Header = () => {
         <a
           href="#inicio"
           className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Soliv, voltar ao início"
+          aria-label="Veliv, voltar ao início"
         >
-          <img src="/soliv-logo.svg" alt="" className="h-7 w-auto" width={65} height={28} />
+          <img src="/veliv-logo.svg" alt="" className="h-7 w-auto" width={65} height={28} />
           <Wordmark className="h-[24px] text-primary" />
         </a>
 
@@ -474,7 +474,7 @@ const ForPsychologists = () => (
           <Stethoscope className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="flex-1">
-          <h2 className="text-xl font-semibold text-primary-foreground">É psicólogo? Atenda pelo Soliv</h2>
+          <h2 className="text-xl font-semibold text-primary-foreground">É psicólogo? Atenda pelo Veliv</h2>
           <p className="mt-1 text-sm text-primary-foreground/85">
             Agenda sua, consultas e SOS por vídeo, valor fixo e repasse semanal.
           </p>
@@ -491,8 +491,8 @@ const ForPsychologists = () => (
 
 const FAQ = [
   {
-    q: 'O Soliv substitui a terapia?',
-    a: 'Não. O Soliv aproxima você de psicólogos de verdade, em consultas e no SOS. As ferramentas de autocuidado ajudam no dia a dia, entre um atendimento e outro.',
+    q: 'O Veliv substitui a terapia?',
+    a: 'Não. O Veliv aproxima você de psicólogos de verdade, em consultas e no SOS. As ferramentas de autocuidado ajudam no dia a dia, entre um atendimento e outro.',
   },
   {
     q: 'Como funciona o SOS?',
@@ -511,7 +511,7 @@ const FAQ = [
     a: 'Sim. O plano grátis inclui respiração guiada, sons terapêuticos, até 3 hábitos e a leitura da comunidade. O SOS e as consultas começam nos planos pagos, sem fidelidade.',
   },
   {
-    q: 'Minha empresa pode oferecer o Soliv?',
+    q: 'Minha empresa pode oferecer o Veliv?',
     a: 'Pode. A empresa contrata vagas de um plano e cada pessoa entra com um código. O RH vê só o uso geral, nunca quem usa o quê.',
   },
 ];
@@ -588,7 +588,7 @@ const Footer = () => (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
       <div className="max-w-xs">
         <div className="flex items-center gap-2">
-          <img src="/soliv-logo.svg" alt="" className="h-6 w-auto" width={56} height={24} />
+          <img src="/veliv-logo.svg" alt="" className="h-6 w-auto" width={56} height={24} />
           <Wordmark className="h-[24px] text-primary" />
         </div>
         <p className="mt-3 text-sm text-muted-foreground">Conectando pessoas em busca de bem-estar emocional.</p>
@@ -604,7 +604,7 @@ const Footer = () => (
     </div>
     <div className="border-t border-border/70">
       <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted-foreground sm:px-6">
-        © {new Date().getFullYear()} Soliv. O Soliv não é um serviço de emergência médica.
+        © {new Date().getFullYear()} Veliv. O Veliv não é um serviço de emergência médica.
       </p>
     </div>
   </footer>

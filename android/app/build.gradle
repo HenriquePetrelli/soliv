@@ -3,8 +3,8 @@ apply plugin: 'com.android.application'
 // Assinatura de release: a chave fica FORA do repositório.
 // - Na sua máquina: android/keystore.properties (ignorado pelo git), com
 //   storeFile, storePassword, keyAlias e keyPassword.
-// - No GitHub Actions: variáveis SOLIV_KEYSTORE_FILE, SOLIV_KEYSTORE_PASSWORD,
-//   SOLIV_KEY_ALIAS e SOLIV_KEY_PASSWORD (vindas dos secrets).
+// - No GitHub Actions: variáveis VELIV_KEYSTORE_FILE, VELIV_KEYSTORE_PASSWORD,
+//   VELIV_KEY_ALIAS e VELIV_KEY_PASSWORD (vindas dos secrets).
 // Sem chave, o build de release sai sem assinatura (serve só para conferir).
 def keystoreProps = new Properties()
 def keystorePropsFile = rootProject.file('keystore.properties')
@@ -12,19 +12,19 @@ if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
 def signingValue = { String prop, String env -> keystoreProps.getProperty(prop) ?: System.getenv(env) }
-def releaseStoreFile = signingValue('storeFile', 'SOLIV_KEYSTORE_FILE')
+def releaseStoreFile = signingValue('storeFile', 'VELIV_KEYSTORE_FILE')
 def hasReleaseSigning = releaseStoreFile && rootProject.file(releaseStoreFile).exists()
 
 // Versão: o Play recusa versionCode repetido. No GitHub Actions vem do número
-// da execução (SOLIV_VERSION_CODE); na sua máquina, de -PversionCode=N ou 1.
-def appVersionCode = (project.findProperty('versionCode') ?: System.getenv('SOLIV_VERSION_CODE') ?: '1') as Integer
-def appVersionName = (project.findProperty('versionName') ?: System.getenv('SOLIV_VERSION_NAME') ?: '1.0.0') as String
+// da execução (VELIV_VERSION_CODE); na sua máquina, de -PversionCode=N ou 1.
+def appVersionCode = (project.findProperty('versionCode') ?: System.getenv('VELIV_VERSION_CODE') ?: '1') as Integer
+def appVersionName = (project.findProperty('versionName') ?: System.getenv('VELIV_VERSION_NAME') ?: '1.0.0') as String
 
 android {
-    namespace "br.com.soliv.app"
+    namespace "br.com.veliv.app"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "br.com.soliv.app"
+        applicationId "br.com.veliv.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode appVersionCode
@@ -40,9 +40,9 @@ android {
         release {
             if (hasReleaseSigning) {
                 storeFile rootProject.file(releaseStoreFile)
-                storePassword signingValue('storePassword', 'SOLIV_KEYSTORE_PASSWORD')
-                keyAlias signingValue('keyAlias', 'SOLIV_KEY_ALIAS')
-                keyPassword signingValue('keyPassword', 'SOLIV_KEY_PASSWORD')
+                storePassword signingValue('storePassword', 'VELIV_KEYSTORE_PASSWORD')
+                keyAlias signingValue('keyAlias', 'VELIV_KEY_ALIAS')
+                keyPassword signingValue('keyPassword', 'VELIV_KEY_PASSWORD')
             }
         }
     }

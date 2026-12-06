@@ -9,7 +9,7 @@ const auth = vi.hoisted(() => ({
 }));
 const toastMock = vi.hoisted(() => vi.fn());
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { auth } }));
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ signOut: vi.fn(), user: { email: 'admin@soliv.com' } }) }));
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ signOut: vi.fn(), user: { email: 'admin@veliv.com' } }) }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: toastMock }) }));
 vi.mock('@/components/ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/components/PushNotificationToggle', () => ({ PushNotificationToggle: () => null }));
