@@ -303,7 +303,7 @@ _Cartão de teste `4242 4242 4242 4242`; para pedir autenticação, `4000 0025 0
 - [ ] `s08-02` Visitante → Cadastro com código + `ana@empresa.com` ⇒ entra Completo
 - [ ] `s08-03` Visitante → Cadastro com código + `joao@gmail.com` ⇒ recusa pelo domínio
 - [ ] `s08-04` Terceira pessoa com o código (2 vagas ocupadas) ⇒ "As vagas acabaram"
-- [ ] `s08-05` RH → Portal da empresa → desligar colaborador ⇒ vaga volta; plano vale até o fim do mês
+- [ ] `s08-05` RH → Portal da empresa → desligar colaborador ⇒ vaga volta; plano vale por mais 30 dias
 - [ ] `s08-10` Colaborador desligado pelo RH → usar o mesmo código de novo ⇒ "Seu acesso ao benefício desta empresa foi encerrado pelo RH"
 - [ ] `s08-11` Colaborador → Sair do benefício → usar o código de novo ⇒ volta a ter o plano
 - [ ] `s08-12` Com "Confirmar e-mail" ligado → cadastro com e-mail @empresa e o código ⇒ a vaga só é ocupada depois de confirmar o e-mail; ao confirmar, entra Completo sozinho

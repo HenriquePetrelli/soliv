@@ -373,7 +373,7 @@ serve(monitored("appointments", async (req) => {
       // Cota de consulta no servidor (Flex e Completo, 1x/mês) — a checagem
       // da tela pode ser pulada chamando este endpoint direto. No Flex, a
       // consulta e o SOS dividem o mesmo atendimento do mês.
-      let subscriberRow: { subscribed: boolean | null; subscription_tier: string | null; subscription_end: string | null; cancel_at_period_end: boolean | null; appointments_used_this_month: boolean; appointments_last_used: string | null; sos_used_this_month: boolean | null; sos_last_used: string | null } | null = null;
+      let subscriberRow: { subscribed: boolean | null; subscription_tier: string | null; subscription_end: string | null; cancel_at_period_end: boolean | null; entitlement_source: string | null; appointments_used_this_month: boolean; appointments_last_used: string | null; sos_used_this_month: boolean | null; sos_last_used: string | null } | null = null;
       let isFlex = false;
       // Sem cota do plano (sem plano, Essencial ou cota do mês usada): usa
       // uma consulta avulsa já paga, se houver (tabela extra_credits).
@@ -388,7 +388,7 @@ serve(monitored("appointments", async (req) => {
       if (finalAppointmentType === 'regular') {
         const { data: subRow } = await supabase
           .from('subscribers')
-          .select('subscribed, subscription_tier, subscription_end, cancel_at_period_end, appointments_used_this_month, appointments_last_used, sos_used_this_month, sos_last_used')
+          .select('subscribed, subscription_tier, subscription_end, cancel_at_period_end, entitlement_source, appointments_used_this_month, appointments_last_used, sos_used_this_month, sos_last_used')
           .eq('user_id', user.id)
           .maybeSingle();
         subscriberRow = subRow;
@@ -420,12 +420,20 @@ serve(monitored("appointments", async (req) => {
           throw new Error('Limite mensal de atendimento já utilizado em um SOS (FLEX: SOS ou consulta, 1x/mês).');
         }
 
-        // Plano que não vai renovar: a consulta depois do fim seria cancelada
-        // quando o plano terminar, então nem é marcada.
-        if (!useExtraCredit && subRow?.cancel_at_period_end && subRow.subscription_end &&
+        // Plano que não vai renovar (assinatura cancelada, ou plano da empresa
+        // com data para acabar, como nos 30 dias depois da saída do benefício):
+        // a consulta depois do fim seria cancelada quando o plano terminar,
+        // então nem é marcada.
+        const fromOrganization = subRow?.entitlement_source === 'organization';
+        if (!useExtraCredit && (subRow?.cancel_at_period_end || fromOrganization) && subRow?.subscription_end &&
             new Date(scheduled_at).getTime() >= new Date(subRow.subscription_end).getTime()) {
-          const endLabel = new Date(subRow.subscription_end).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-          throw new Error(`Seu plano termina em ${endLabel}. Agende até essa data ou renove o plano.`);
+          // Na empresa, subscription_end é a meia-noite depois do último dia de
+          // acesso: mostra o último dia.
+          const endAt = new Date(subRow.subscription_end).getTime() - (fromOrganization ? 1 : 0);
+          const endLabel = new Date(endAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+          throw new Error(fromOrganization
+            ? `O plano pela empresa vale até ${endLabel}. Agende até essa data ou escolha um plano.`
+            : `Seu plano termina em ${endLabel}. Agende até essa data ou renove o plano.`);
         }
 
       }

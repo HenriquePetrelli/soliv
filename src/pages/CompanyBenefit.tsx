@@ -81,6 +81,12 @@ const CompanyBenefit = () => {
                   <p className="text-sm text-muted-foreground">
                     {benefit.endsOn ? `Válido até ${formatDate(benefit.endsOn)}.` : 'Válido enquanto durar o contrato da sua empresa.'}
                   </p>
+                  {benefit.leaving && benefit.endsOn && (
+                    <p role="note" className="mt-2 text-sm text-foreground">
+                      Você saiu do benefício. Até {formatDate(benefit.endsOn)} você ainda pode usar o SOS e agendar
+                      consultas para até essa data.
+                    </p>
+                  )}
                 </div>
               </div>
               <ul className="space-y-1.5">
@@ -104,9 +110,11 @@ const CompanyBenefit = () => {
                 A sua empresa paga o plano, mas não vê o que você faz no app: nem atendimentos, nem humor, diário ou
                 hábitos. O RH recebe só números gerais de uso da empresa toda.
               </p>
-              <Button variant="ghost" className="w-full text-destructive hover:text-destructive" onClick={() => setLeaveOpen(true)}>
-                Sair do benefício
-              </Button>
+              {!benefit.leaving && (
+                <Button variant="ghost" className="w-full text-destructive hover:text-destructive" onClick={() => setLeaveOpen(true)}>
+                  Sair do benefício
+                </Button>
+              )}
             </section>
           ) : (
             <form onSubmit={handleJoin} className="space-y-4 rounded-2xl border border-border bg-card p-5">
@@ -160,8 +168,8 @@ const CompanyBenefit = () => {
           <AlertDialogHeader>
             <AlertDialogTitle>Sair do benefício da empresa?</AlertDialogTitle>
             <AlertDialogDescription>
-              Você perde o plano {benefit?.tier} na hora e libera a vaga. Seus dados continuam no app. Para voltar, use o
-              código de novo.
+              A vaga é liberada na hora, mas você continua com o plano {benefit?.tier} por mais 30 dias: dá para usar o
+              SOS e agendar consultas para até essa data. Seus dados continuam no app. Para voltar, use o código de novo.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -171,7 +179,7 @@ const CompanyBenefit = () => {
               onClick={async () => {
                 try {
                   await leave();
-                  toast.success('Você saiu do benefício da empresa.');
+                  toast.success('Você saiu do benefício. O plano continua por mais 30 dias.');
                 } catch {
                   toast.error('Não foi possível sair agora. Tente de novo.');
                 }
