@@ -36,7 +36,7 @@ export const joinErrorMessage = (result: Pick<JoinResult, 'error' | 'domain'>): 
     case 'already_member':
       return 'Você já tem o benefício de outra empresa. Saia dele antes de usar este código.';
     case 'too_many_attempts':
-      return 'Muitas tentativas de código. Aguarde 15 minutos e tente de novo.';
+      return 'Muitas tentativas de código. Aguarde 5 minutos e tente de novo.';
     case 'removed_by_company':
       return 'Seu acesso ao benefício desta empresa foi encerrado pelo RH. Se foi engano, fale com o RH.';
     case 'email_not_confirmed':
