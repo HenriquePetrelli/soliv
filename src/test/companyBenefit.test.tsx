@@ -100,7 +100,9 @@ describe('benefício da empresa (colaborador)', () => {
     expect(screen.getByText(/continua com o plano Essencial por mais 30 dias/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(leave).toHaveBeenCalled());
-    expect(await screen.findByText('Válido até 06/01/2027.')).toBeInTheDocument();
+    expect(await screen.findByText('Você saiu do benefício da Empresa X')).toBeInTheDocument();
+    expect(screen.getByText('O plano Essencial continua até 06/01/2027 e depois acaba.')).toBeInTheDocument();
+    expect(screen.queryByText('Plano Essencial pela Empresa X')).not.toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent('Até 06/01/2027 você ainda pode usar o SOS e agendar consultas');
     expect(screen.queryByRole('button', { name: 'Sair do benefício' })).not.toBeInTheDocument();
     expect(checkSubscription).toHaveBeenCalled();

@@ -21,7 +21,7 @@ vi.mock('@/components/DailyMoodToggle', () => ({ DailyMoodToggle: () => null }))
 vi.mock('@/components/PushNotificationToggle', () => ({ PushNotificationToggle: () => null }));
 vi.mock('@/components/EditSymptomsModal', () => ({ default: () => null }));
 
-const company = { benefit: null as null | { tier: string; organizationName: string }, managedOrganizationIds: [] as string[] };
+const company = { benefit: null as null | { tier: string; organizationName: string; leaving?: boolean; endsOn?: string | null }, managedOrganizationIds: [] as string[] };
 vi.mock('@/hooks/useCompanyBenefit', () => ({ useCompanyBenefit: () => company }));
 
 import Profile from '@/pages/Profile';
@@ -50,6 +50,13 @@ describe('Perfil: benefício da empresa', () => {
     renderProfile();
     expect(await screen.findByText('Benefício da empresa')).toBeInTheDocument();
     expect(screen.getByText('Plano Essencial pela Empresa Teste')).toBeInTheDocument();
+  });
+
+  it('quem saiu do benefício vê até quando o plano continua', async () => {
+    company.benefit = { tier: 'Essencial', organizationName: 'Empresa Teste', leaving: true, endsOn: '2027-01-06' };
+    renderProfile();
+    expect(await screen.findByText('Benefício da empresa')).toBeInTheDocument();
+    expect(screen.getByText('Você saiu. Plano Essencial até 06/01/2027')).toBeInTheDocument();
   });
 
   it('não leva o gestor do RH ao portal pelo perfil (o portal fica na Home)', async () => {

@@ -114,6 +114,12 @@ describe('Resumo do plano na Home', () => {
     expect(screen.getByText('Benefício da Acme')).toBeInTheDocument();
   });
 
+  it('plano da empresa com data para acabar (saiu do benefício): mostra o último dia', () => {
+    subscription = paid({ entitlementSource: 'organization', organizationName: 'Acme', subscriptionEnd: '2027-01-07T03:00:00Z' });
+    renderIn(<HomeAllowanceLine />);
+    expect(screen.getByText('Benefício da Acme até 6 de jan.')).toBeInTheDocument();
+  });
+
   it('plano grátis: convite para conhecer os planos', () => {
     subscription = paid({ subscribed: false, subscriptionTier: null });
     renderIn(<HomeAllowanceLine />);

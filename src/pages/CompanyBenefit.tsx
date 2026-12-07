@@ -75,20 +75,33 @@ const CompanyBenefit = () => {
               <div className="flex items-start gap-3">
                 <Building2 className="mt-0.5 h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
                 <div>
-                  <h2 className="text-base font-semibold text-foreground">
-                    Plano {benefit.tier} pela {benefit.organizationName}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    {benefit.endsOn ? `Válido até ${formatDate(benefit.endsOn)}.` : 'Válido enquanto durar o contrato da sua empresa.'}
-                  </p>
-                  {benefit.leaving && benefit.endsOn && (
-                    <p role="note" className="mt-2 text-sm text-foreground">
-                      Você saiu do benefício. Até {formatDate(benefit.endsOn)} você ainda pode usar o SOS e agendar
-                      consultas para até essa data.
-                    </p>
+                  {benefit.leaving && benefit.endsOn ? (
+                    <>
+                      <h2 className="text-base font-semibold text-foreground">
+                        Você saiu do benefício da {benefit.organizationName}
+                      </h2>
+                      <p className="text-sm text-muted-foreground">
+                        O plano {benefit.tier} continua até {formatDate(benefit.endsOn)} e depois acaba.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <h2 className="text-base font-semibold text-foreground">
+                        Plano {benefit.tier} pela {benefit.organizationName}
+                      </h2>
+                      <p className="text-sm text-muted-foreground">
+                        {benefit.endsOn ? `Válido até ${formatDate(benefit.endsOn)}.` : 'Válido enquanto durar o contrato da sua empresa.'}
+                      </p>
+                    </>
                   )}
                 </div>
               </div>
+              {benefit.leaving && benefit.endsOn && (
+                <p role="note" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
+                  Até {formatDate(benefit.endsOn)} você ainda pode usar o SOS e agendar consultas para até essa data. Depois,
+                  as consultas marcadas para mais tarde são canceladas, a menos que você tenha outro plano.
+                </p>
+              )}
               <ul className="space-y-1.5">
                 {PLAN_INCLUDES[benefit.tier].map((item) => (
                   <li key={item} className="flex items-start gap-2 text-sm text-foreground">
@@ -97,7 +110,7 @@ const CompanyBenefit = () => {
                   </li>
                 ))}
               </ul>
-              {personalSubscriptionTier && (
+              {personalSubscriptionTier && !(benefit.leaving && benefit.endsOn) && (
                 <div role="note" className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-foreground">
                   Você ainda paga uma assinatura própria ({personalSubscriptionTier}). Como a empresa já cobre o seu plano,
                   você pode cancelá-la.{' '}

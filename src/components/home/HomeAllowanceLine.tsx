@@ -98,8 +98,15 @@ const HomeAllowanceLine = () => {
 
   const end = dayMonth(subscription.subscriptionEnd);
   const fromCompany = subscription.entitlementSource === 'organization';
+  // Plano da empresa com data para acabar (saída ou fim do contrato): o fim é a
+  // meia-noite seguinte ao último dia, então mostra o dia anterior.
+  const companyLastDay = fromCompany && subscription.subscriptionEnd
+    ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', timeZone: 'America/Sao_Paulo' }).format(
+        new Date(new Date(subscription.subscriptionEnd).getTime() - 1),
+      )
+    : null;
   const planNote = fromCompany
-    ? `Benefício ${subscription.organizationName ? `da ${subscription.organizationName}` : 'da empresa'}`
+    ? `Benefício ${subscription.organizationName ? `da ${subscription.organizationName}` : 'da empresa'}${companyLastDay ? ` até ${companyLastDay}` : ''}`
     : end
       ? subscription.cancelAtPeriodEnd
         ? `Ativo até ${end}`
