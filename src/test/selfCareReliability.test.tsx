@@ -3,9 +3,8 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Wind } from 'lucide-react';
 
-const addActivity = vi.fn();
-const updateActivityTime = vi.fn();
-vi.mock('@/hooks/usePatientStatistics', () => ({ usePatientStatistics: () => ({ addActivity, updateActivityTime }) }));
+const recordPractice = vi.fn(async () => 'saved');
+vi.mock('@/hooks/usePatientStatistics', () => ({ usePatientStatistics: () => ({ recordPractice }) }));
 vi.mock('@/hooks/useAchievements', () => ({ useAchievements: () => ({ checkAchievements: vi.fn() }) }));
 vi.mock('@/components/PageHeader', () => ({ default: ({ title }: { title: string }) => <h1>{title}</h1> }));
 vi.mock('@/components/PatientBottomNav', () => ({ default: () => <div /> }));
@@ -26,8 +25,7 @@ const technique = {
 };
 
 beforeEach(() => {
-  addActivity.mockClear();
-  updateActivityTime.mockClear();
+  recordPractice.mockClear();
   sessionStorage.clear();
 });
 
@@ -74,11 +72,17 @@ describe('respiração: registro', () => {
   it('conta uma vez, só com 1 minuto ou mais', () => {
     const { unmount } = render(<CompletionScreen onViewOtherOptions={() => {}} onBackToHome={() => {}} duration={0} />);
     expect(screen.getByText(/menos de 1 minuto/)).toBeInTheDocument();
-    expect(addActivity).not.toHaveBeenCalled();
+    expect(recordPractice).not.toHaveBeenCalled();
     unmount();
     render(<CompletionScreen onViewOtherOptions={() => {}} onBackToHome={() => {}} duration={3} />);
-    expect(addActivity).toHaveBeenCalledTimes(1);
-    expect(updateActivityTime).toHaveBeenCalledWith('breathing', 3);
+    expect(recordPractice).toHaveBeenCalledTimes(1);
+    expect(recordPractice).toHaveBeenCalledWith('Respiração Guiada', 'breathing', 3);
+  });
+
+  it('sem internet, avisa que o tempo será registrado quando a conexão voltar', async () => {
+    recordPractice.mockResolvedValueOnce('queued');
+    render(<CompletionScreen onViewOtherOptions={() => {}} onBackToHome={() => {}} duration={4} />);
+    expect(await screen.findByText(/será registrado quando a conexão voltar/)).toBeInTheDocument();
   });
 });
 
@@ -97,12 +101,12 @@ describe('sons: "Como você se sente?"', () => {
     const first = renderFeedback(state);
     first.unmount();
     renderFeedback(state);
-    expect(updateActivityTime).toHaveBeenCalledTimes(1);
-    expect(updateActivityTime).toHaveBeenCalledWith('sound', 10);
+    expect(recordPractice).toHaveBeenCalledTimes(1);
+    expect(recordPractice).toHaveBeenCalledWith('Sons Terapêuticos: Chuva', 'sound', 10);
   });
 
   it('sessão curta (menos de 1 minuto) não conta', () => {
     renderFeedback({ sound: { id: 'rain', name: 'Chuva' }, duration: '0', sessionId: 's-2' });
-    expect(updateActivityTime).not.toHaveBeenCalled();
+    expect(recordPractice).not.toHaveBeenCalled();
   });
 });

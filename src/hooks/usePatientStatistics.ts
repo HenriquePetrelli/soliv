@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { recordGoalActivity } from './useWeeklyGoals';
+import { recordPractice as recordPracticeFor, type PracticeTimeType, type RecordResult } from '@/lib/practiceSync';
 
 interface Activity {
   name: string;
@@ -128,6 +129,18 @@ export const usePatientStatistics = ({ load = true }: { load?: boolean } = {}) =
     }
   }, [user]);
 
+  /**
+   * Atividade + tempo de uma prática, guardados no aparelho se não houver
+   * internet (enviados quando a conexão volta). Diz o que aconteceu.
+   */
+  const recordPractice = useCallback(
+    async (activityName: string, timeType: PracticeTimeType, minutes: number): Promise<RecordResult> => {
+      if (!user) return 'failed';
+      return recordPracticeFor(user.id, { activityName, timeType, minutes });
+    },
+    [user],
+  );
+
   const updateStreak = useCallback(async () => {
     if (!user) return;
 
@@ -156,6 +169,7 @@ export const usePatientStatistics = ({ load = true }: { load?: boolean } = {}) =
     loading,
     addActivity,
     updateActivityTime,
+    recordPractice,
     updateStreak,
     refreshStatistics: fetchStatistics
   };

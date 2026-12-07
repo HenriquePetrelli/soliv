@@ -12,6 +12,7 @@ import MainLayout from "@/components/MainLayout";
 import BackgroundWrapper from "@/components/BackgroundWrapper";
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import PendingFeedbackGate from "@/components/sos/PendingFeedbackGate";
+import PendingPracticeSync from "@/components/PendingPracticeSync";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import DeferredMount from "@/components/DeferredMount";
 import BlockedAccountNoticeHost from "@/components/BlockedAccountNoticeHost";
@@ -490,6 +491,7 @@ const App = () => {
                   </Routes>
                   </Suspense>
                   <PendingFeedbackGate />
+                  <PendingPracticeSync />
                   <BlockedAccountNoticeHost />
                   <DeferredMount>
                     <Suspense fallback={null}>
