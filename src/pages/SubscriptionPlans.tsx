@@ -345,6 +345,12 @@ const SubscriptionPlans = () => {
                   <p className="text-lg font-semibold text-foreground">
                     Plano {subscriptionTier} pela {organizationName}
                   </p>
+                  {subscriptionEnd && (
+                    <p className="text-sm font-medium text-foreground">
+                      Válido até{' '}
+                      {new Date(new Date(subscriptionEnd).getTime() - 1).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
+                    </p>
+                  )}
                   {!personalSubscriptionTier && (
                     <p className="text-sm text-muted-foreground">Sua empresa paga o plano. Não há cobrança para você.</p>
                   )}

@@ -223,7 +223,11 @@ const Profile = () => {
           <SettingsRow
             icon={<Building2 />}
             title="Benefício da empresa"
-            description={`Plano ${companyBenefit.tier} pela ${companyBenefit.organizationName}`}
+            description={
+              companyBenefit.leaving && companyBenefit.endsOn
+                ? `Você saiu. Plano ${companyBenefit.tier} até ${new Date(`${companyBenefit.endsOn}T12:00:00`).toLocaleDateString('pt-BR')}`
+                : `Plano ${companyBenefit.tier} pela ${companyBenefit.organizationName}`
+            }
             onClick={() => navigate('/beneficio-empresa')}
           />
         )}
