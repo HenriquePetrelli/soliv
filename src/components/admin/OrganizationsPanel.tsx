@@ -109,11 +109,21 @@ export const OrganizationsPanel = () => {
     );
   };
 
+  const activeMembers = editing && editing !== 'new' ? memberCounts[editing.id] ?? 0 : 0;
+  const seatsBelowMembers = editing !== 'new' && Number(form.seats) >= 1 && Number(form.seats) < activeMembers;
+  const seatsBelowMembersMessage = `A empresa tem ${activeMembers} colaboradores ativos. Remova ${
+    activeMembers - Number(form.seats)
+  } em "Pessoas" antes de reduzir para ${form.seats} vagas.`;
+
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     const seats = Number(form.seats);
     if (!form.name.trim() || !(seats >= 1)) {
       toast.error('Informe o nome e o número de vagas.');
+      return;
+    }
+    if (seatsBelowMembers) {
+      toast.error(seatsBelowMembersMessage);
       return;
     }
     const price = form.price_per_seat.trim() ? Number(form.price_per_seat.replace(',', '.')) : null;
@@ -313,7 +323,19 @@ export const OrganizationsPanel = () => {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="org-seats">Vagas</Label>
-                <Input id="org-seats" type="number" min="1" {...field('seats')} />
+                <Input
+                  id="org-seats"
+                  type="number"
+                  min="1"
+                  aria-invalid={seatsBelowMembers}
+                  aria-describedby={seatsBelowMembers ? 'org-seats-warning' : undefined}
+                  {...field('seats')}
+                />
+                {seatsBelowMembers && (
+                  <p id="org-seats-warning" role="alert" className="text-xs text-destructive">
+                    {seatsBelowMembersMessage}
+                  </p>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label>Status</Label>
@@ -365,7 +387,7 @@ export const OrganizationsPanel = () => {
               <Label htmlFor="org-notes">Observações internas</Label>
               <Textarea id="org-notes" rows={2} {...field('notes')} />
             </div>
-            <Button type="submit" className="w-full" disabled={saving}>
+            <Button type="submit" className="w-full" disabled={saving || seatsBelowMembers}>
               {saving ? 'Salvando...' : 'Salvar'}
             </Button>
           </form>

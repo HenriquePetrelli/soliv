@@ -67,6 +67,13 @@ SELECT pg_temp.act_as('b0000000-0000-0000-0000-00000000000b');
 SELECT pg_temp.check(public.join_organization('EMPX2026') ->> 'error' = 'no_seats', 'sem vaga, não entra');
 RESET role;
 SELECT pg_temp.check(public.check_organization_code('EMPX2026') ->> 'error' = 'no_seats', 'sem vaga, a tela de cadastro recusa o código');
+DO $$ BEGIN
+  UPDATE public.organizations SET seats = 0 WHERE id = 'e0000000-0000-0000-0000-00000000000e';
+  RAISE EXCEPTION 'FALHOU: reduziu as vagas abaixo dos colaboradores ativos';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM LIKE 'FALHOU%' THEN RAISE; END IF;
+  RAISE NOTICE 'ok: não reduz vagas abaixo dos colaboradores ativos';
+END $$;
 
 -- 3. Stripe sem assinatura não derruba o plano da empresa
 RESET role;
