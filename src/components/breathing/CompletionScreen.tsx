@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { RotateCcw, Home, Clock, CheckCircle } from "lucide-react";
+import PracticeSaveStatus from "@/components/PracticeSaveStatus";
+import type { RecordResult } from "@/lib/practiceSync";
 import { usePatientStatistics } from "@/hooks/usePatientStatistics";
 import { useAchievements } from "@/hooks/useAchievements";
 
@@ -18,19 +20,23 @@ const CompletionScreen = ({
   duration = 5,
   techniqueName,
 }: CompletionScreenProps) => {
-  const { addActivity, updateActivityTime } = usePatientStatistics({ load: false });
+  const { recordPractice } = usePatientStatistics({ load: false });
   const { checkAchievements } = useAchievements();
 
   // Conta uma vez só (a tela pode montar de novo) e só a partir de 1 minuto
   // feito: terminar antes registra os minutos que a pessoa praticou.
   const recordedRef = useRef(false);
   const minutes = Math.floor(duration);
+  const [saveStatus, setSaveStatus] = useState<RecordResult | null>(null);
   useEffect(() => {
     if (recordedRef.current || minutes < 1) return;
     recordedRef.current = true;
-    addActivity("Respiração Guiada");
-    updateActivityTime("breathing", minutes);
-    checkAchievements();
+    // Sem internet a prática fica guardada no aparelho e é enviada quando a
+    // conexão volta; a tela diz isso em vez de perder o tempo em silêncio.
+    void recordPractice("Respiração Guiada", "breathing", minutes).then((result) => {
+      setSaveStatus(result);
+      if (result === "saved") checkAchievements();
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -68,6 +74,8 @@ const CompletionScreen = ({
               Duração: {formatDuration()}
             </p>
           </div>
+
+          <PracticeSaveStatus status={saveStatus} />
 
           <div className="space-y-3 pt-2">
             <Button onClick={onViewOtherOptions} className="w-full">

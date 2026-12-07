@@ -53,10 +53,13 @@ export const getCurrentWeekRange = (now: Date = new Date()): { weekStart: string
  * humor...). O servidor soma numa operação só, um passo por dia nas metas
  * "todo dia" e nos desafios, e devolve as que acabaram de ser concluídas.
  */
-export const recordGoalActivity = async (category: string): Promise<string[]> => {
+export const recordGoalActivity = async (
+  category: string,
+  localDate: string = todayLocal(),
+): Promise<string[]> => {
   const { data, error } = await supabase.rpc('record_goal_progress' as never, {
     p_category: category,
-    p_local_date: todayLocal(),
+    p_local_date: localDate,
   } as never);
   if (error) {
     console.error('Error recording goal progress:', error);
