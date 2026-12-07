@@ -105,8 +105,24 @@ SELECT pg_temp.check(
 );
 UPDATE public.organizations SET status = 'paused' WHERE id = 'e0000000-0000-0000-0000-00000000000e';
 SELECT pg_temp.check(
+  (SELECT subscribed AND subscription_tier = 'Essencial'
+          AND (subscription_end AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date + 31
+   FROM public.subscribers WHERE user_id = 'a0000000-0000-0000-0000-00000000000a'),
+  'contrato pausado: plano continua por 30 dias'
+);
+SELECT pg_temp.check(
+  (SELECT can_use FROM public.can_use_sos('a0000000-0000-0000-0000-00000000000a')),
+  'contrato pausado: SOS liberado nos 30 dias'
+);
+SELECT pg_temp.check(
+  EXISTS (SELECT 1 FROM public.notifications WHERE patient_id = 'a0000000-0000-0000-0000-00000000000a' AND title = 'Benefício da empresa terminando'),
+  'contrato pausado: colaborador é avisado do prazo'
+);
+UPDATE public.organizations SET ended_at = now() - interval '31 days' WHERE id = 'e0000000-0000-0000-0000-00000000000e';
+SELECT public.expire_organization_entitlements();
+SELECT pg_temp.check(
   (SELECT NOT subscribed AND subscription_tier IS NULL FROM public.subscribers WHERE user_id = 'a0000000-0000-0000-0000-00000000000a'),
-  'contrato pausado tira o acesso'
+  'contrato pausado há mais de 30 dias tira o acesso'
 );
 UPDATE public.organizations SET status = 'active' WHERE id = 'e0000000-0000-0000-0000-00000000000e';
 SELECT pg_temp.check(
@@ -115,10 +131,15 @@ SELECT pg_temp.check(
 );
 
 -- 6. Vencimento pela rotina diária
-UPDATE public.organizations SET starts_on = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 30, ends_on = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1 WHERE id = 'e0000000-0000-0000-0000-00000000000e';
+UPDATE public.organizations SET starts_on = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 60, ends_on = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1 WHERE id = 'e0000000-0000-0000-0000-00000000000e';
+SELECT pg_temp.check(
+  (SELECT subscribed FROM public.subscribers WHERE user_id = 'a0000000-0000-0000-0000-00000000000a'),
+  'contrato vencido ontem: plano continua por 30 dias'
+);
+UPDATE public.organizations SET ends_on = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 31 WHERE id = 'e0000000-0000-0000-0000-00000000000e';
 SELECT pg_temp.check(
   (SELECT NOT subscribed FROM public.subscribers WHERE user_id = 'a0000000-0000-0000-0000-00000000000a'),
-  'contrato vencido tira o acesso'
+  'contrato vencido há mais de 30 dias tira o acesso'
 );
 UPDATE public.organizations SET ends_on = NULL WHERE id = 'e0000000-0000-0000-0000-00000000000e';
 
@@ -127,8 +148,21 @@ SELECT pg_temp.act_as('a0000000-0000-0000-0000-00000000000a');
 SELECT public.leave_organization();
 RESET role;
 SELECT pg_temp.check(
+  (SELECT subscribed AND (subscription_end AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date + 31
+   FROM public.subscribers WHERE user_id = 'a0000000-0000-0000-0000-00000000000a'),
+  'quem sai mantém o plano por 30 dias'
+);
+SELECT pg_temp.check(
+  (SELECT access_until = (now() AT TIME ZONE 'America/Sao_Paulo')::date + 30
+   FROM public.organization_members WHERE user_id = 'a0000000-0000-0000-0000-00000000000a' AND role = 'member'),
+  'prazo de 30 dias fica registrado no vínculo'
+);
+UPDATE public.organization_members SET access_until = (now() AT TIME ZONE 'America/Sao_Paulo')::date - 1
+WHERE user_id = 'a0000000-0000-0000-0000-00000000000a' AND role = 'member';
+SELECT public.expire_organization_entitlements();
+SELECT pg_temp.check(
   (SELECT NOT subscribed FROM public.subscribers WHERE user_id = 'a0000000-0000-0000-0000-00000000000a'),
-  'quem sai perde o acesso'
+  'passados os 30 dias, quem saiu perde o acesso'
 );
 
 -- 8. Portal do RH: só gestor (ou admin), e uso só com 5+ colaboradores
@@ -204,7 +238,7 @@ SELECT pg_temp.check(
   'com 5+ colaboradores, o RH vê só o total de SOS do mês'
 );
 
--- 11. Desligamento pelo RH: acesso até o fim do mês, vaga livre na hora, sem revelar quem usa
+-- 11. Desligamento pelo RH: acesso por 30 dias, vaga livre na hora, sem revelar quem usa
 SELECT pg_temp.act_as('c0000000-0000-0000-0000-00000000000c');
 SELECT pg_temp.check(
   (public.remove_organization_member_by_email('e0000000-0000-0000-0000-00000000000e', 'C1@EMPRESA.COM.BR') ->> 'ok')::boolean,
@@ -217,12 +251,12 @@ SELECT pg_temp.check(
 SELECT pg_temp.as_service();
 SELECT pg_temp.check(
   (SELECT subscribed FROM public.subscribers WHERE user_id = '90000000-0000-0000-0000-000000000001'),
-  'desligado mantém o acesso até o fim do mês'
+  'desligado mantém o acesso por 30 dias'
 );
 SELECT pg_temp.check(
-  (SELECT subscription_end::date = (date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month - 1 day')::date + 1
+  (SELECT (subscription_end AT TIME ZONE 'America/Sao_Paulo')::date = (now() AT TIME ZONE 'America/Sao_Paulo')::date + 31
    FROM public.subscribers WHERE user_id = '90000000-0000-0000-0000-000000000001'),
-  'fim do acesso fica registrado (último dia do mês)'
+  'fim do acesso fica registrado (30 dias depois do desligamento)'
 );
 SELECT pg_temp.check(
   (SELECT count(*) FROM public.organization_members WHERE organization_id = 'e0000000-0000-0000-0000-00000000000e' AND role = 'member' AND status = 'active') = 5,

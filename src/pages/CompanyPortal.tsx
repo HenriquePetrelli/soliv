@@ -56,7 +56,7 @@ const CompanyPortal = () => {
   const [offboardResult, setOffboardResult] = useState<string | null>(null);
   const [offboarding, setOffboarding] = useState(false);
 
-  // Desligamento: o acesso vai até o fim do mês e a vaga fica livre na hora.
+  // Desligamento: o acesso vai por mais 30 dias e a vaga fica livre na hora.
   // A resposta é a mesma exista ou não alguém com o e-mail (sigilo).
   const offboard = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -76,7 +76,7 @@ const CompanyPortal = () => {
     }
     const until = (result as unknown as { access_until?: string })?.access_until;
     setOffboardResult(
-      `Pronto. Se ${offboardEmail.trim()} estiver usando o benefício, o acesso vai até ${until ? formatDate(until) : 'o fim do mês'}.`,
+      `Pronto. Se ${offboardEmail.trim()} estiver usando o benefício, o acesso vai até ${until ? formatDate(until) : 'daqui a 30 dias'}.`,
     );
     setOffboardEmail('');
     load();
@@ -213,7 +213,7 @@ const CompanyPortal = () => {
                   Desligamento
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Quando alguém sair da empresa, informe o e-mail. A pessoa mantém o acesso até o fim do mês e a vaga fica
+                  Quando alguém sair da empresa, informe o e-mail. A pessoa mantém o acesso por mais 30 dias e a vaga fica
                   livre na hora.
                 </p>
                 <div className="space-y-1.5">

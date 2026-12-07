@@ -8,7 +8,13 @@ import { parsePlanTier, type PlanTier } from '@/lib/plans';
 export interface CompanyBenefit {
   tier: PlanTier;
   organizationName: string;
+  /** Último dia de acesso (inclui os 30 dias depois que o benefício termina). */
   endsOn: string | null;
+  /**
+   * A pessoa já saiu (ou foi desligada) e está nos 30 dias depois da saída:
+   * ainda tem o plano, mas não há mais o que sair.
+   */
+  leaving: boolean;
 }
 
 /**
@@ -41,8 +47,18 @@ export const useCompanyBenefit = () => {
       supabase.from('organization_members').select('organization_id, role, status').eq('user_id', user.id),
     ]);
     const row = entitlement.data?.[0];
+    const activeMember = (memberships.data ?? []).some(
+      (m) => m.role === 'member' && m.status === 'active' && (!row?.organization_id || m.organization_id === row.organization_id),
+    );
     setBenefit(
-      row && parsePlanTier(row.tier) ? { tier: parsePlanTier(row.tier) as PlanTier, organizationName: row.organization_name, endsOn: row.ends_on } : null,
+      row && parsePlanTier(row.tier)
+        ? {
+            tier: parsePlanTier(row.tier) as PlanTier,
+            organizationName: row.organization_name,
+            endsOn: row.ends_on,
+            leaving: !activeMember,
+          }
+        : null,
     );
     setManagedOrganizationIds(
       (memberships.data ?? []).filter((m) => m.role === 'manager' && m.status === 'active').map((m) => m.organization_id),

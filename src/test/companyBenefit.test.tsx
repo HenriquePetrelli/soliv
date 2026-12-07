@@ -84,19 +84,26 @@ describe('benefício da empresa (colaborador)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Esta empresa atingiu o limite de cadastros vinculados');
   });
 
-  it('sai do benefício com confirmação', async () => {
-    entitled = { tier: 'Essencial', organization_name: 'Empresa X', ends_on: '2026-12-31' };
+  it('sai do benefício com confirmação e mantém o plano por 30 dias', async () => {
+    fakeDb.seed('organization_members', [{ user_id: 'patient-1', organization_id: 'org-1', role: 'member', status: 'active' }]);
+    entitled = { tier: 'Essencial', organization_name: 'Empresa X', ends_on: null };
     const leave = vi.fn(() => {
-      entitled = null;
+      // O banco marca a saída e dá 30 dias de acesso.
+      fakeDb.tables.organization_members = [{ user_id: 'patient-1', organization_id: 'org-1', role: 'member', status: 'removed' }];
+      entitled = { tier: 'Essencial', organization_name: 'Empresa X', ends_on: '2027-01-06' };
       return { data: null, error: null };
     });
     fakeDb.rpcHandlers.leave_organization = leave;
     renderAt('/beneficio-empresa');
-    expect(await screen.findByText('Válido até 31/12/2026.')).toBeInTheDocument();
+    expect(await screen.findByText('Válido enquanto durar o contrato da sua empresa.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sair do benefício' }));
+    expect(screen.getByText(/continua com o plano Essencial por mais 30 dias/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Sair' }));
     await waitFor(() => expect(leave).toHaveBeenCalled());
-    expect(await screen.findByLabelText('Código da empresa')).toBeInTheDocument();
+    expect(await screen.findByText('Válido até 06/01/2027.')).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('Até 06/01/2027 você ainda pode usar o SOS e agendar consultas');
+    expect(screen.queryByRole('button', { name: 'Sair do benefício' })).not.toBeInTheDocument();
+    expect(checkSubscription).toHaveBeenCalled();
   });
 
   it('avisa quem ainda paga assinatura própria com o plano da empresa ativo', async () => {
@@ -148,17 +155,17 @@ describe('portal do RH', () => {
     expect(screen.getByText('4')).toBeInTheDocument();
   });
 
-  it('desliga um colaborador pelo e-mail com acesso até o fim do mês', async () => {
+  it('desliga um colaborador pelo e-mail com acesso por mais 30 dias', async () => {
     fakeDb.seed('organization_members', [{ user_id: 'patient-1', organization_id: 'org-1', role: 'manager', status: 'active' }]);
     fakeDb.rpcHandlers.get_organization_dashboard = () => ({ data: dashboard, error: null });
-    const remove = vi.fn((_db: unknown, _params: Record<string, unknown>) => ({ data: { ok: true, access_until: '2026-10-31' }, error: null }));
+    const remove = vi.fn((_db: unknown, _params: Record<string, unknown>) => ({ data: { ok: true, access_until: '2026-11-30' }, error: null }));
     fakeDb.rpcHandlers.remove_organization_member_by_email = remove;
     renderAt('/empresa');
 
     fireEvent.change(await screen.findByLabelText('E-mail do colaborador'), { target: { value: 'ana@empresa.com.br ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Encerrar acesso' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('o acesso vai até 31/10/2026');
+    expect(await screen.findByRole('status')).toHaveTextContent('o acesso vai até 30/11/2026');
     expect(remove.mock.calls[0][1]).toEqual({ p_org: 'org-1', p_email: 'ana@empresa.com.br' });
   });
 

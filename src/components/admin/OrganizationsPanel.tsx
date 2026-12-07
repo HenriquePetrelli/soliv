@@ -186,7 +186,7 @@ export const OrganizationsPanel = () => {
       .eq('id', member.member_id);
     if (error) toast.error('Não foi possível remover.');
     else {
-      toast.success('Removido. O acesso pela empresa acabou.');
+      toast.success('Removido. A vaga foi liberada e a pessoa mantém o plano por mais 30 dias.');
       if (membersOf) openMembers(membersOf);
       load();
     }
@@ -296,7 +296,7 @@ export const OrganizationsPanel = () => {
         <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing === 'new' ? 'Nova empresa' : 'Editar empresa'}</DialogTitle>
-            <DialogDescription>Mudanças de plano, status ou vigência valem na hora para todos os colaboradores.</DialogDescription>
+            <DialogDescription>Mudanças de plano valem na hora para todos os colaboradores. Ao pausar, encerrar ou vencer o contrato, eles mantêm o plano por mais 30 dias.</DialogDescription>
           </DialogHeader>
           <form onSubmit={save} className="space-y-3">
             <div className="space-y-1.5">
