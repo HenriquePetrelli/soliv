@@ -4,7 +4,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, RotateCcw, Home } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { usePatientStatistics } from "@/hooks/usePatientStatistics";
-import { useAchievements } from "@/hooks/useAchievements";
 import PatientBottomNav from "@/components/PatientBottomNav";
 import PracticeSaveStatus from "@/components/PracticeSaveStatus";
 import type { RecordResult } from "@/lib/practiceSync";
@@ -15,7 +14,6 @@ const SoundFeedback = () => {
   const { sound, duration, isPlaylist, totalSounds, sessionId } = location.state || {};
   const { recordPractice } = usePatientStatistics({ load: false });
   const [saveStatus, setSaveStatus] = useState<RecordResult | null>(null);
-  const { checkAchievements } = useAchievements();
 
   // Conta uma vez por sessão ouvida: voltar a esta tela (botão voltar,
   // recarregar) não soma o tempo de novo.
@@ -40,7 +38,6 @@ const SoundFeedback = () => {
     }
     void recordPractice(`Sons Terapêuticos: ${sound.name}`, 'sound', minutes).then((result) => {
       setSaveStatus(result);
-      if (result === 'saved') checkAchievements();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

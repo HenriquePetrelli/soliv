@@ -42,7 +42,7 @@ import { SkeletonList } from "@/components/skeletons/Skeletons";
 const Statistics = () => {
   const navigate = useNavigate();
   const { statistics, loading, updateStreak, refreshStatistics } = usePatientStatistics();
-  const { achievements, loading: achievementsLoading, checkAchievements, unlockAchievement } = useAchievements();
+  const { achievements, loading: achievementsLoading, checkAchievements } = useAchievements();
   const { journalEntriesCount, supportGroupParticipationCount, appointmentCompletionRate, loading: engagementLoading } =
     usePatientEngagementMetrics();
   const { items: feed, loading: feedLoading } = useActivityFeed();
@@ -59,12 +59,6 @@ const Statistics = () => {
     init();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // "Seus Padrões": desbloqueia quando aparece o primeiro padrão (depois de as conquistas carregarem).
-  const [insightFound, setInsightFound] = useState(false);
-  useEffect(() => {
-    if (insightFound && !achievementsLoading) void unlockAchievement("Seus Padrões");
-  }, [insightFound, achievementsLoading, unlockAchievement]);
 
   const achievedCount = achievements.filter((a) => a.achieved).length;
   const streak = statistics?.streak_days || 0;
@@ -115,7 +109,7 @@ const Statistics = () => {
 
       {/* 2. Como estou */}
       <MoodTrendChart />
-      <InsightsCard onInsightFound={() => setInsightFound(true)} />
+      <InsightsCard />
 
       {/* 3. O que estou praticando */}
       <WeeklyGoalsSection />

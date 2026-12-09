@@ -55,6 +55,7 @@ import { endEmergencySession } from '@/lib/endEmergencySession';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import { SessionValidationError, validateWebRTCSession } from '@/utils/session-validation';
 import RemoteAbsentPanel from '@/components/calls/RemoteAbsentPanel';
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 import { ControlButton, ParticipantTile, QualityBadge } from '@/components/calls/CallParts';
 import PostCrisisPlanDialog from '@/components/calls/PostCrisisPlanDialog';
 import { FeedbackModal } from '@/components/sos/FeedbackModal';
@@ -137,6 +138,15 @@ const VideoCallRoom = ({
   const homeRoute = userType === 'psychologist' ? (isSos ? '/psychologist-dashboard' : '/psicologo/consultas') : isSos ? '/home' : '/appointments';
 
   const [phase, setPhase] = useState<'call' | 'ended' | 'redirected' | 'forfeited'>('call');
+
+  // "Comprometido com a Terapia": a consulta conta como concluída no banco
+  // (às vezes pelo lado do psicólogo, um instante depois); confere ao terminar.
+  useEffect(() => {
+    if (phase !== 'ended' || isSos || userType !== 'patient') return;
+    requestAchievementCheck();
+    // Sem cancelar ao sair da tela: o aviso aparece em qualquer lugar do app.
+    setTimeout(requestAchievementCheck, 5000);
+  }, [phase, isSos, userType]);
   const [endedMessage, setEndedMessage] = useState<string | null>(null);
   const [sessionProblem, setSessionProblem] = useState<string | null>(null);
   const [initTimedOut, setInitTimedOut] = useState(false);

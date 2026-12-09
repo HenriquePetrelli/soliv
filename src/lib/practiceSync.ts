@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { recordGoalActivity, todayLocal } from '@/hooks/useWeeklyGoals';
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 
 /**
  * Registro de práticas (respiração, sons) que funciona sem internet.
@@ -153,6 +154,7 @@ export const recordPractice = async (
   };
   try {
     await send(entry, false);
+    requestAchievementCheck();
     return 'saved';
   } catch (e) {
     if (e instanceof NetworkError) {
@@ -193,6 +195,7 @@ export const flushPendingPractices = (userId: string) => {
         }
       }
     }
+    if (saved.length > 0) requestAchievementCheck();
     return { saved, failed };
   })().finally(() => {
     flushing = null;
