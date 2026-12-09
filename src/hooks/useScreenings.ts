@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Instrument, Screening, Severity } from '@/lib/screenings';
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 
 const normalize = (row: Record<string, unknown>): Screening => ({
   id: String(row.id),
@@ -71,6 +72,7 @@ export const useScreenings = () => {
       }
       const saved = normalize(row as Record<string, unknown>);
       setHistory((prev) => [...prev.filter((s) => s.id !== saved.id), saved]);
+      requestAchievementCheck();
       return saved;
     },
     [user?.id],

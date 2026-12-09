@@ -1,8 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import AchievementMedal from './AchievementMedal';
-import { achievementTheme } from './achievementIcons';
+import { Sparkles, X } from 'lucide-react';
+import { achievementIcon, achievementTheme } from './achievementIcons';
 
 export interface CelebratedAchievement {
   title: string;
@@ -10,88 +8,106 @@ export interface CelebratedAchievement {
   icon: string;
 }
 
-const PARTICLES = 22;
-const PHRASES = ['Mandou bem!', 'Que orgulho!', 'Isso aí!', 'Arrasou!', 'Continue assim!'];
+const SPARKS = 10;
+/** Igual à duração do toast (celebrateAchievement): a barra mostra quanto falta. */
+const DURATION_S = 5;
 
-/** Toast animado: a medalha "salta", confetes estouram em volta e o texto entra logo depois. */
+/**
+ * Aviso de conquista: cartão limpo com a medalha brilhando à esquerda, o nome
+ * da conquista em destaque e uma barra fina que mostra quanto tempo falta.
+ */
 const AchievementToast = ({ achievement, onClose }: { achievement: CelebratedAchievement; onClose: () => void }) => {
   const reduce = useReducedMotion();
   const theme = achievementTheme(achievement.icon);
-  const phrase = PHRASES[achievement.title.length % PHRASES.length];
-  const colors = [theme.color, '#7C3AED', '#F97316', '#10B981', '#0EA5E9'];
+  const Icon = achievementIcon(achievement.icon);
 
   return (
-    <div
+    <motion.div
       role="status"
       aria-live="polite"
-      className="relative flex w-[min(92vw,380px)] items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xl"
+      initial={reduce ? false : { opacity: 0, y: -16, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+      className="relative w-[min(92vw,380px)] overflow-hidden rounded-[22px] border border-border/60 bg-card shadow-[0_12px_40px_-12px_rgba(15,23,42,0.35)]"
     >
-      <div className="relative">
-        {!reduce &&
-          Array.from({ length: PARTICLES }, (_, i) => {
-            const angle = (i / PARTICLES) * Math.PI * 2;
-            const distance = 46 + (i % 4) * 12;
-            const round = i % 3 === 0;
-            return (
-              <motion.span
-                key={i}
-                aria-hidden="true"
-                className={cn('absolute left-1/2 top-1/2 z-10', round ? 'h-2 w-2 rounded-full' : 'h-3 w-1.5 rounded-[2px]')}
-                style={{ backgroundColor: colors[i % colors.length], marginLeft: -4, marginTop: -6 }}
-                initial={{ x: 0, y: 0, opacity: 1, scale: 0.4, rotate: 0 }}
-                animate={{
-                  x: Math.cos(angle) * distance,
-                  y: [0, Math.sin(angle) * distance, Math.sin(angle) * distance + 14],
-                  opacity: [1, 1, 0],
-                  scale: 1,
-                  rotate: i % 2 ? 260 : -260,
-                }}
-                transition={{ duration: 1.3, delay: 0.12, ease: 'easeOut' }}
-              />
-            );
-          })}
-        {!reduce && (
-          <motion.span
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full"
-            style={{ backgroundColor: theme.color }}
-            initial={{ scale: 1, opacity: 0.45 }}
-            animate={{ scale: 1.9, opacity: 0 }}
-            transition={{ duration: 1.1, delay: 0.1, repeat: 1, repeatDelay: 0.4, ease: 'easeOut' }}
-          />
-        )}
+      {/* Brilho suave da cor da conquista atrás da medalha */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full blur-2xl"
+        style={{ backgroundColor: theme.color, opacity: 0.18 }}
+      />
+
+      <div className="relative flex items-center gap-4 px-4 py-4 pr-10">
+        <div className="relative shrink-0">
+          {!reduce &&
+            Array.from({ length: SPARKS }, (_, i) => {
+              const angle = (i / SPARKS) * Math.PI * 2;
+              return (
+                <motion.span
+                  key={i}
+                  aria-hidden="true"
+                  className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full"
+                  style={{ backgroundColor: theme.color, marginLeft: -3, marginTop: -3 }}
+                  initial={{ x: 0, y: 0, opacity: 0, scale: 0.5 }}
+                  animate={{ x: Math.cos(angle) * 38, y: Math.sin(angle) * 38, opacity: [0, 1, 0], scale: 1 }}
+                  transition={{ duration: 0.9, delay: 0.15, ease: 'easeOut' }}
+                />
+              );
+            })}
+          <motion.div
+            initial={reduce ? false : { scale: 0.4, rotate: -20 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 16 }}
+            className="relative flex h-14 w-14 items-center justify-center rounded-2xl"
+            style={{
+              background: `linear-gradient(145deg, ${theme.color}, ${theme.color}CC)`,
+              boxShadow: `0 8px 20px -6px ${theme.color}99, inset 0 1px 0 rgba(255,255,255,0.35)`,
+            }}
+          >
+            <Icon className="h-7 w-7 text-white drop-shadow-sm" aria-hidden="true" />
+          </motion.div>
+        </div>
+
         <motion.div
-          className="relative"
-          initial={reduce ? false : { scale: 0, rotate: -30 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: 'spring', stiffness: 380, damping: 14 }}
+          className="min-w-0 flex-1"
+          initial={reduce ? false : { opacity: 0, x: 8 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.12, duration: 0.3 }}
         >
-          <AchievementMedal icon={achievement.icon} achieved size="md" />
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+            style={{ color: theme.color, backgroundColor: theme.soft.replace(/0\.08\)$/, '0.12)') }}
+          >
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Nova conquista
+          </span>
+          <p className="mt-1.5 break-words text-[15px] font-bold leading-tight text-foreground">{achievement.title}</p>
+          <p className="mt-0.5 break-words text-[13px] leading-snug text-muted-foreground">{achievement.description}</p>
         </motion.div>
       </div>
-
-      <motion.div
-        className="min-w-0 flex-1"
-        initial={reduce ? false : { opacity: 0, x: 12 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.2, duration: 0.3 }}
-      >
-        <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: theme.color }}>
-          Conquista desbloqueada · {phrase}
-        </p>
-        <p className="mt-0.5 break-words text-base font-bold text-foreground">{achievement.title}</p>
-        <p className="break-words text-sm text-muted-foreground">{achievement.description}</p>
-      </motion.div>
 
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-2 top-2 rounded-full p-1 text-muted-foreground hover:bg-muted"
+        className="absolute right-2.5 top-2.5 rounded-full p-1.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
         aria-label="Fechar"
       >
         <X className="h-4 w-4" />
       </button>
-    </div>
+
+      {/* Tempo restante */}
+      {!reduce && (
+      <div className="h-1 w-full bg-muted/60">
+        <motion.div
+          className="h-full origin-left"
+          style={{ backgroundColor: theme.color }}
+          initial={{ scaleX: 1 }}
+          animate={{ scaleX: 0 }}
+          transition={{ duration: DURATION_S, ease: 'linear' }}
+        />
+      </div>
+      )}
+    </motion.div>
   );
 };
 
