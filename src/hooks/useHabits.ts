@@ -246,6 +246,7 @@ export const useHabits = () => {
         .select('id')
         .single();
       if (insertError) throw insertError;
+      requestAchievementCheck();
       await load();
       return data.id as string;
     },

@@ -5,7 +5,6 @@ import { RotateCcw, Home, Clock, CheckCircle } from "lucide-react";
 import PracticeSaveStatus from "@/components/PracticeSaveStatus";
 import type { RecordResult } from "@/lib/practiceSync";
 import { usePatientStatistics } from "@/hooks/usePatientStatistics";
-import { useAchievements } from "@/hooks/useAchievements";
 
 interface CompletionScreenProps {
   onViewOtherOptions: () => void;
@@ -21,7 +20,6 @@ const CompletionScreen = ({
   techniqueName,
 }: CompletionScreenProps) => {
   const { recordPractice } = usePatientStatistics({ load: false });
-  const { checkAchievements } = useAchievements();
 
   // Conta uma vez só (a tela pode montar de novo) e só a partir de 1 minuto
   // feito: terminar antes registra os minutos que a pessoa praticou.
@@ -35,7 +33,6 @@ const CompletionScreen = ({
     // conexão volta; a tela diz isso em vez de perder o tempo em silêncio.
     void recordPractice("Respiração Guiada", "breathing", minutes).then((result) => {
       setSaveStatus(result);
-      if (result === "saved") checkAchievements();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

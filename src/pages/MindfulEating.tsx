@@ -7,7 +7,7 @@ import PageHeader from '@/components/PageHeader';
 import PatientBottomNav from '@/components/PatientBottomNav';
 import { MINDFUL_EATING_STEPS, startOfStep, stepAt, totalSeconds } from '@/lib/mindfulEating';
 import { usePatientStatistics } from '@/hooks/usePatientStatistics';
-import { useAchievements } from '@/hooks/useAchievements';
+import { requestAchievementUnlock } from '@/lib/achievementEvents';
 
 const STEPS = MINDFUL_EATING_STEPS;
 const TOTAL = totalSeconds(STEPS);
@@ -22,7 +22,6 @@ const MindfulEating = () => {
   const { index, remaining } = stepAt(STEPS, elapsed);
   const finished = index >= STEPS.length;
   const { addActivity } = usePatientStatistics({ load: false });
-  const { loading: achievementsLoading, unlockAchievement } = useAchievements();
   const logged = useRef(false);
 
   // Ao terminar: entra no histórico e desbloqueia a conquista (uma vez por sessão).
@@ -32,8 +31,8 @@ const MindfulEating = () => {
       logged.current = true;
       void addActivity('Comer com Atenção');
     }
-    if (!achievementsLoading) void unlockAchievement('Comer com Atenção');
-  }, [finished, started, achievementsLoading, addActivity, unlockAchievement]);
+    requestAchievementUnlock('Comer com Atenção');
+  }, [finished, started, addActivity]);
 
   useEffect(() => {
     if (!running || finished) return;

@@ -5,6 +5,7 @@ import { useHabits } from '@/hooks/useHabits';
 import { usePatientMoodHistory } from '@/hooks/usePatientMoodHistory';
 import { computeInsights, daysWithData } from '@/lib/insights';
 import { ProgressSection } from './ProgressSection';
+import { requestAchievementUnlock } from '@/lib/achievementEvents';
 
 /** Quantos dias com humor e hábitos registrados costumam bastar para aparecer algo. */
 const DAYS_TO_START = 7;
@@ -13,7 +14,7 @@ const DAYS_TO_START = 7;
  * "Seus padrões": o que o humor tem a ver com sono, movimento, água, cafeína,
  * tela e atividades, a partir do que a própria pessoa registra.
  */
-const InsightsCard = ({ max = 3, onInsightFound }: { max?: number; onInsightFound?: () => void }) => {
+const InsightsCard = ({ max = 3 }: { max?: number }) => {
   const { habits, events, loading: habitsLoading } = useHabits();
   const { entries, loading: moodLoading } = usePatientMoodHistory(60);
 
@@ -23,9 +24,8 @@ const InsightsCard = ({ max = 3, onInsightFound }: { max?: number; onInsightFoun
 
   // Conquista "Seus Padrões" na primeira vez que aparece um padrão.
   useEffect(() => {
-    if (insights.length > 0) onInsightFound?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [insights.length > 0]);
+    if (insights.length > 0) requestAchievementUnlock('Seus Padrões');
+  }, [insights.length]);
 
   if (habitsLoading || moodLoading) return <Skeleton className="h-32 w-full rounded-2xl" />;
 

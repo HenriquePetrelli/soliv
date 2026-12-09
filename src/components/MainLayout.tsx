@@ -12,6 +12,7 @@ import { useIdentityVerification } from "@/contexts/IdentityVerificationContext"
 import { supabase } from "@/integrations/supabase/client";
 import { getPatientHomeRow } from "@/lib/patientHomeRow";
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 
 // Só o psicólogo usa (no /chat): fora do pacote do paciente.
 const PsychologistLayout = lazy(() => import("@/components/psychologist/layout/PsychologistLayout"));
@@ -59,7 +60,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   useEffect(() => {
     if (!user?.id || !isPatient) return;
     // A consulta do Supabase só é enviada quando alguém espera por ela (.then).
-    void supabase.rpc('update_patient_streak', { p_patient_id: user.id }).then(() => undefined);
+    void supabase.rpc('update_patient_streak', { p_patient_id: user.id }).then(() => requestAchievementCheck());
   }, [user?.id, isPatient]);
 
   const handleSOSConfirm = () => {
