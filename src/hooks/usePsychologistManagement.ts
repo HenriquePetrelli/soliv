@@ -171,6 +171,27 @@ export const usePsychologistManagement = () => {
     }
   };
 
+  /**
+   * Confirma o CRP como ATIVO sem o atalho do navegador: o admin conferiu no
+   * CFP por conta própria. A justificativa é obrigatória e vai para a auditoria.
+   */
+  const confirmCrpManually = async (psychologistId: string, notes: string) => {
+    try {
+      const { data: result, error } = await supabase.functions.invoke('psychologist-management?action=crp-manual', {
+        method: 'POST',
+        body: { psychologist_id: psychologistId, notes },
+      });
+      if (error) throw error;
+      if (!result.success) throw new Error(result.error || 'Erro ao confirmar o CRP');
+      setPendingPsychologists((list) => list.map((p) => (p.id === psychologistId ? { ...p, ...result.data } : p)));
+      return { success: true as const, data: result.data as PsychologistData };
+    } catch (error: unknown) {
+      console.error('Erro ao confirmar CRP manualmente:', error);
+      toast.error(getFriendlyErrorMessage(error, 'Erro ao confirmar o CRP'));
+      return { success: false as const, error: errorText(error) };
+    }
+  };
+
   const rejectPsychologist = async (psychologistId: string, adminUserId: string, rejectionReason?: string) => {
     setLoading(true);
     try {
@@ -275,6 +296,7 @@ export const usePsychologistManagement = () => {
     approvePsychologist,
     rejectPsychologist,
     verifyCrp,
+    confirmCrpManually,
     checkPsychologistApproval,
     validateCrpUnique
   };
