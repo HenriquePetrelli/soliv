@@ -4,6 +4,7 @@ import { getSessionUser } from '@/lib/currentUser';
 import { useToast } from '@/hooks/use-toast';
 import { fromZonedTime } from 'date-fns-tz';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 
 export const JOURNAL_DAILY_LIMIT = 2;
 const LIMIT_MESSAGE = 'Limite diário de 2 anotações atingido. Tente novamente amanhã.';
@@ -107,6 +108,7 @@ export const usePrivateJournal = () => {
 
       setEntries(prev => [data, ...prev]);
       toast({ title: 'Anotação criada' });
+      requestAchievementCheck();
 
       return data;
     } catch (error) {

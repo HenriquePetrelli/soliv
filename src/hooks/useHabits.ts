@@ -11,6 +11,7 @@ import {
   type UserHabit,
 } from '@/lib/habits';
 import { fetchHabitsSnapshot, takePrefetchedHabits } from '@/lib/habitsSnapshot';
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 
 
 export interface HabitDraft {
@@ -92,6 +93,7 @@ const sendEvent = (userId: string, event: PendingEvent): Promise<SendResult> => 
       // 23505: já tinha chegado (a resposta anterior se perdeu).
       if (!error || error.code === '23505') {
         removePending(userId, event.id);
+        requestAchievementCheck();
         return 'ok';
       }
       if (isNetworkError(error)) return 'offline';
@@ -367,6 +369,7 @@ export const useHabits = () => {
         details: { triggers, ...(note ? { note: note.slice(0, 500) } : {}) },
       });
       if (insertError) throw insertError;
+      requestAchievementCheck();
       await load();
     },
     [user?.id, load],
@@ -380,6 +383,7 @@ export const useHabits = () => {
         p_note: note?.trim() || null,
       });
       if (rpcError) throw rpcError;
+      requestAchievementCheck();
       await load();
     },
     [load],

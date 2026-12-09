@@ -8,6 +8,7 @@ import { SubscriptionProvider } from "@/contexts/SubscriptionContext";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { lazy, Suspense, type ReactNode } from "react";
 import RouteGuard from "@/components/RouteGuard";
+import AchievementWatcher from "@/components/achievements/AchievementWatcher";
 import MainLayout from "@/components/MainLayout";
 import BackgroundWrapper from "@/components/BackgroundWrapper";
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
@@ -145,6 +146,7 @@ const App = () => {
             <SubscriptionProvider>
               <Toaster />
               <Sonner />
+              <AchievementWatcher />
               <AuthLinkNotice />
               <BrowserRouter>
                 <RouteSeo />

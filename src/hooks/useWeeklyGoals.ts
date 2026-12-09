@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { forgetPatientHomeRow } from '@/lib/patientHomeRow';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { requestAchievementCheck } from '@/lib/achievementEvents';
 
 export interface WeeklyGoalTemplate {
   id: string;
@@ -67,6 +68,7 @@ export const recordGoalActivity = async (
   }
   const done = ((data ?? []) as { title: string; completed_now: boolean }[]).filter((r) => r.completed_now).map((r) => r.title);
   done.forEach((title) => toast.success(`Meta da semana concluída: ${title}`));
+  requestAchievementCheck();
   return done;
 };
 
