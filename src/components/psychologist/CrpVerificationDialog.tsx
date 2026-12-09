@@ -3,8 +3,19 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertTriangle, BadgeCheck, Bookmark, ClipboardPaste, ExternalLink, Loader2, SearchX, SkipForward, Square } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Hand, Bookmark, ClipboardPaste, ExternalLink, Loader2, SearchX, SkipForward, Square } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import type { PsychologistData } from '@/hooks/usePsychologistManagement';
 import {
@@ -12,6 +23,7 @@ import {
   CFP_ORIGIN,
   CFP_SEARCH_URL,
   CFP_WINDOW_NAME,
+  CRP_MANUAL_MIN_NOTES,
   isCfpActive,
   matchCfpRows,
   parseCfpCapture,
@@ -29,6 +41,10 @@ interface CrpVerificationDialogProps {
     psychologistId: string,
     row: CfpRow | null,
     notes?: string,
+  ) => Promise<{ success: true; data: PsychologistData } | { success: false; error: string }>;
+  confirmCrpManually: (
+    psychologistId: string,
+    notes: string,
   ) => Promise<{ success: true; data: PsychologistData } | { success: false; error: string }>;
   onVerified: (updated: PsychologistData) => void;
   /** Verificação de rotina: posição na fila e como pular ou encerrar. */
@@ -72,12 +88,16 @@ const CfpRowCard = ({ row, selected, onSelect }: { row: CfpRow; selected?: boole
   </button>
 );
 
-export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verifyCrp, onVerified, routine }: CrpVerificationDialogProps) => {
+export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verifyCrp, confirmCrpManually, onVerified, routine }: CrpVerificationDialogProps) => {
   const [capture, setCapture] = useState<CfpCapture | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasted, setPasted] = useState('');
   const [chosen, setChosen] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualNotes, setManualNotes] = useState('');
+  const [manualChecked, setManualChecked] = useState(false);
+  const [manualConfirmOpen, setManualConfirmOpen] = useState(false);
   const bookmarkletRef = useRef<HTMLAnchorElement>(null);
 
   const crp = parseCrp(psychologist.crp_number);
@@ -94,6 +114,10 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
     setPasted('');
     setPasteOpen(false);
     setChosen(null);
+    setManualOpen(false);
+    setManualNotes('');
+    setManualChecked(false);
+    setManualConfirmOpen(false);
   }, [open, psychologist.id]);
 
   // Resultado enviado pelo atalho, da janela do CFP aberta pelo botão abaixo.
@@ -153,6 +177,19 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
     else toast.warning('Verificação salva: CRP sem situação ativa no CFP');
     onVerified(result.data);
     // Na rotina, quem chamou passa para o próximo; fora dela, fecha.
+    if (!routine) onOpenChange(false);
+  };
+
+  const manualNotesOk = manualNotes.trim().length >= CRP_MANUAL_MIN_NOTES;
+
+  const saveManual = async () => {
+    setSaving(true);
+    const result = await confirmCrpManually(psychologist.id, manualNotes.trim());
+    setSaving(false);
+    setManualConfirmOpen(false);
+    if (!result.success) return;
+    toast.success('CRP confirmado como ativo (manual)');
+    onVerified(result.data);
     if (!routine) onOpenChange(false);
   };
 
@@ -306,6 +343,77 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
               )}
             </div>
           )}
+
+          <div className="rounded-md border p-3 space-y-3">
+            <button
+              type="button"
+              className="w-full flex items-center gap-2 font-medium text-left"
+              onClick={() => setManualOpen((v) => !v)}
+              disabled={!crp}
+            >
+              <Hand className="h-4 w-4" />
+              Aprovar CRP manualmente
+              <span className="ml-auto text-xs font-normal text-muted-foreground">{manualOpen ? 'fechar' : 'sem o atalho'}</span>
+            </button>
+
+            {manualOpen && crp && (
+              <div className="space-y-3">
+                <p className="text-muted-foreground">
+                  Use quando você conferiu o CFP por conta própria e o atalho não leu o resultado. Fica registrado na
+                  auditoria como confirmação manual, com o seu nome e a justificativa.
+                </p>
+                <Textarea
+                  value={manualNotes}
+                  onChange={(e) => setManualNotes(e.target.value)}
+                  placeholder="Como conferiu? Ex.: busca por nome no cadastro.cfp.org.br em 08/12, 08ª Região, situação ATIVO, inscrição 2015."
+                  rows={3}
+                  maxLength={1000}
+                />
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <Checkbox checked={manualChecked} onCheckedChange={(v) => setManualChecked(v === true)} className="mt-0.5" />
+                  <span>
+                    Conferi no CFP que o CRP <strong>{psychologist.crp_number}</strong> está <strong>ATIVO</strong> em nome de{' '}
+                    <strong>{psychologist.full_name}</strong>.
+                  </span>
+                </label>
+                <Button
+                  className="w-full"
+                  onClick={() => setManualConfirmOpen(true)}
+                  disabled={!manualChecked || !manualNotesOk || saving}
+                >
+                  <BadgeCheck className="h-4 w-4 mr-2" />
+                  Confirmar CRP ativo
+                </Button>
+                {!manualNotesOk && manualNotes.length > 0 && (
+                  <p className="text-xs text-muted-foreground">Escreva pelo menos {CRP_MANUAL_MIN_NOTES} caracteres.</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <AlertDialog open={manualConfirmOpen} onOpenChange={setManualConfirmOpen}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Confirmar CRP ativo manualmente?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {psychologist.full_name} · CRP {psychologist.crp_number} passa a constar como ATIVO no CFP a partir de hoje.
+                  {psychologist.approval_status === 'pending' ? ' Depois disso o botão Aprovar do cadastro fica liberado.' : ''}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={saving}>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void saveManual();
+                  }}
+                  disabled={saving}
+                >
+                  {saving ? 'Salvando…' : 'Confirmar'}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
 
           <details className="rounded-md border p-3">
             <summary className="cursor-pointer font-medium flex items-center gap-2">

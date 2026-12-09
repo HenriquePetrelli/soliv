@@ -61,7 +61,8 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
     getPsychologistDetails,
     approvePsychologist,
     rejectPsychologist,
-    verifyCrp
+    verifyCrp,
+    confirmCrpManually
   } = usePsychologistManagement();
 
   useEffect(() => {
@@ -891,6 +892,7 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
           onOpenChange={(o) => { if (!o) finishRoutine(routine, true); }}
           psychologist={routineTarget}
           verifyCrp={verifyCrp}
+          confirmCrpManually={confirmCrpManually}
           onVerified={handleCrpVerified}
           routine={{
             position: routine.index + 1,
@@ -905,6 +907,7 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
           onOpenChange={(o) => { if (!o) setCrpTarget(null); }}
           psychologist={crpTarget}
           verifyCrp={verifyCrp}
+          confirmCrpManually={confirmCrpManually}
           onVerified={handleCrpVerified}
         />
       )}

@@ -35,6 +35,9 @@ export const CRP_RECHECK_DAYS = 180;
 /** Para aprovar um cadastro, a consulta ao CFP tem de ser recente. */
 export const CRP_APPROVAL_MAX_AGE_DAYS = 30;
 
+/** Confirmação manual: tamanho mínimo da justificativa (o banco exige o mesmo). */
+export const CRP_MANUAL_MIN_NOTES = 10;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_ROWS = 500;
 const MAX_FIELD = 200;

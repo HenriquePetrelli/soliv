@@ -4,7 +4,7 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { adminMfaSatisfied } from "../_shared/adminMfa.ts";
 import { errorMessage } from '../_shared/errors.ts';
 import { monitored } from "../_shared/monitoring.ts";
-import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, crpStatusFromRow, rowMatchesCrp, sanitizeCfpRow } from "../_shared/crp.ts";
+import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, CRP_MANUAL_MIN_NOTES, crpStatusFromRow, parseCrp, rowMatchesCrp, sanitizeCfpRow } from "../_shared/crp.ts";
 import { EMAIL_FROM } from "../_shared/email.ts";
 
 const corsHeaders = {
@@ -498,6 +498,74 @@ const handler = async (req: Request): Promise<Response> => {
         target_id: psychologist.user_id ?? null,
         target_name: psychologist.full_name ?? null,
         details: { status, context, cfp_situacao: row?.situacao ?? null },
+      });
+
+      return new Response(JSON.stringify({ success: true, data: updated }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Confirmação manual do CRP como ATIVO: o admin conferiu no site do CFP
+    // sem o atalho do navegador (atalho não instalado, CFP mudou a página,
+    // consulta feita por telefone/e-mail ao CRP regional etc.).
+    // Corpo: { psychologist_id, notes } — a justificativa é obrigatória e fica
+    // no histórico e na Auditoria, marcada como "manual".
+    if (req.method === 'POST' && action === 'crp-manual') {
+      const body = await req.json() as { psychologist_id?: unknown; notes?: unknown };
+      const psychologistId = typeof body.psychologist_id === 'string' ? body.psychologist_id : '';
+      validateInput({ psychologist_id: psychologistId }, ['psychologist_id']);
+
+      const notes = typeof body.notes === 'string' ? body.notes.trim().slice(0, 1000) : '';
+      if (notes.length < CRP_MANUAL_MIN_NOTES) {
+        throw new Error(`Descreva como o CRP foi conferido (mínimo de ${CRP_MANUAL_MIN_NOTES} caracteres).`);
+      }
+
+      const { data: psychologist, error: fetchError } = await supabase
+        .from('psychologists')
+        .select('id, user_id, full_name, crp_number, approval_status')
+        .eq('id', psychologistId)
+        .single();
+      if (fetchError || !psychologist) throw new Error('Psicólogo não encontrado');
+      if (!parseCrp(psychologist.crp_number)) {
+        throw new Error('O CRP cadastrado não tem número legível. Corrija o cadastro antes de confirmar.');
+      }
+
+      const context = psychologist.approval_status === 'pending' ? 'aprovacao' : 'rotina';
+      const verifiedAt = new Date().toISOString();
+
+      const { error: historyError } = await supabase.from('crp_verifications').insert({
+        psychologist_id: psychologist.id,
+        crp_number: psychologist.crp_number,
+        status: 'ativo',
+        context,
+        method: 'manual',
+        cfp_situacao: 'ATIVO',
+        notes,
+        verified_by: user.id,
+        verified_at: verifiedAt,
+      });
+      if (historyError) throw historyError;
+
+      const { data: updated, error: updateError } = await supabase
+        .from('psychologists')
+        .update({
+          crp_status: 'ativo',
+          crp_situacao: 'ATIVO',
+          crp_verified_at: verifiedAt,
+          crp_verified_by: user.id,
+        })
+        .eq('id', psychologist.id)
+        .select('*')
+        .single();
+      if (updateError) throw updateError;
+
+      await supabase.from('admin_audit_log').insert({
+        admin_id: user.id,
+        action: 'verify_psychologist_crp',
+        target_type: 'psychologist',
+        target_id: psychologist.user_id ?? null,
+        target_name: psychologist.full_name ?? null,
+        details: { status: 'ativo', context, method: 'manual', notes },
       });
 
       return new Response(JSON.stringify({ success: true, data: updated }), {

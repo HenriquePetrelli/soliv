@@ -37,7 +37,7 @@ describe('Verificar CRP no CFP (painel)', () => {
   it('recebe o resultado do atalho, acha o CRP e salva a linha confirmada', async () => {
     const verifyCrp = vi.fn().mockResolvedValue({ success: true, data: { ...psychologist, crp_status: 'ativo' } });
     const onVerified = vi.fn();
-    render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={verifyCrp} onVerified={onVerified} />);
+    render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={verifyCrp} confirmCrpManually={vi.fn()} onVerified={onVerified} />);
 
     expect(screen.getByText(/Aguardando o resultado do CFP/)).toBeInTheDocument();
     sendFromCfp(capture('ATIVO'));
@@ -48,7 +48,7 @@ describe('Verificar CRP no CFP (painel)', () => {
   });
 
   it('ignora mensagens de outros sites', () => {
-    render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} onVerified={vi.fn()} />);
+    render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} confirmCrpManually={vi.fn()} onVerified={vi.fn()} />);
     sendFromCfp(capture('ATIVO'), 'https://malicioso.example');
     expect(screen.queryByRole('button', { name: /Confirmar/ })).not.toBeInTheDocument();
   });
@@ -61,11 +61,42 @@ describe('Verificar CRP no CFP (painel)', () => {
         onOpenChange={vi.fn()}
         psychologist={{ ...psychologist, crp_number: '08/77777' }}
         verifyCrp={verifyCrp}
-        onVerified={vi.fn()}
+        confirmCrpManually={vi.fn()} onVerified={vi.fn()}
       />,
     );
     sendFromCfp(capture('ATIVO'));
     fireEvent.click(await screen.findByRole('button', { name: /Marcar como não encontrado/ }));
     await waitFor(() => expect(verifyCrp).toHaveBeenCalledWith('p1', null, expect.any(String)));
+  });
+
+  it('aprovação manual: exige justificativa e a confirmação antes de salvar', async () => {
+    const confirmCrpManually = vi.fn().mockResolvedValue({ success: true, data: { ...psychologist, crp_status: 'ativo' } });
+    const onVerified = vi.fn();
+    render(
+      <CrpVerificationDialog
+        open
+        onOpenChange={vi.fn()}
+        psychologist={psychologist}
+        verifyCrp={vi.fn()}
+        confirmCrpManually={confirmCrpManually}
+        onVerified={onVerified}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Aprovar CRP manualmente/ }));
+    const confirmar = screen.getByRole('button', { name: /Confirmar CRP ativo/ });
+    expect(confirmar).toBeDisabled();
+
+    fireEvent.change(screen.getByPlaceholderText(/Como conferiu/), { target: { value: 'curto' } });
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(confirmar).toBeDisabled();
+
+    fireEvent.change(screen.getByPlaceholderText(/Como conferiu/), { target: { value: 'Busca por nome no CFP, 08ª Região, ATIVO' } });
+    expect(confirmar).toBeEnabled();
+    fireEvent.click(confirmar);
+
+    fireEvent.click(await screen.findByRole('button', { name: /^Confirmar$/ }));
+    await waitFor(() => expect(onVerified).toHaveBeenCalled());
+    expect(confirmCrpManually).toHaveBeenCalledWith('p1', 'Busca por nome no CFP, 08ª Região, ATIVO');
   });
 });
