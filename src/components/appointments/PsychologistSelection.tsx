@@ -56,6 +56,8 @@ export const PsychologistSelection: React.FC<PsychologistSelectionProps> = ({
         .from('psychologists')
         .select('id, user_id, full_name, specialization, bio, crp_number, city, state, address, approved, total_appointments, average_rating, ratings_count')
         .eq('approved', true)
+        // Sem CRP conferido (suspenso ou em troca): não aparece para novos pedidos.
+        .eq('crp_access', 'liberado')
         .order('full_name', { ascending: true });
   
       if (error) throw error;

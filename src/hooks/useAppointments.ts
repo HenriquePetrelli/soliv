@@ -80,7 +80,8 @@ export const useAppointments = () => {
         .from('psychologists')
         .select('user_id, full_name, specialization')
         .eq('approved', true)
-        .eq('approval_status', 'approved');
+        .eq('approval_status', 'approved')
+        .eq('crp_access', 'liberado');
         
       setPsychologists(psychologistsData?.map(p => ({
         user_id: p.user_id,

@@ -22,7 +22,15 @@ export interface LoginState {
   admin_mfa_required?: boolean;
   profile: { user_type: string | null; full_name: string | null } | null;
   patient: BlockInfo | null;
-  psychologist: (BlockInfo & { approved: boolean | null; approval_status: string | null }) | null;
+  psychologist:
+    | (BlockInfo & {
+        approved: boolean | null;
+        approval_status: string | null;
+        /** corrigivel: pode reenviar o CRP; fraude: não. */
+        rejection_kind?: string | null;
+        rejected_at?: string | null;
+      })
+    | null;
   registration: { status: string | null; rejected_at: string | null; rejection_reason: string | null } | null;
   rejection: {
     is_rejected: boolean | null;

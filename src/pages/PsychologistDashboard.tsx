@@ -18,6 +18,7 @@ import { PixModal } from '@/components/psychologist/PixModal';
 import { WeeklyScheduleModal } from '@/components/psychologist/WeeklyScheduleModal';
 import { FirstTimeAvailabilityModal } from '@/components/psychologist/FirstTimeAvailabilityModal';
 import ActiveCallBanner from '@/components/sos/ActiveCallBanner';
+import CrpNoticeBanner from '@/components/psychologist/CrpNoticeBanner';
 import { getWeekStartISO } from '@/lib/psychologistAvailability';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import type { Tables } from '@/integrations/supabase/types';
@@ -169,6 +170,8 @@ const PsychologistDashboard = () => {
       />
 
       <ActiveCallBanner />
+
+      <CrpNoticeBanner />
 
       {/* Disponibilidade para o SOS: a decisão mais importante do dia. */}
       <Card className={isOnline ? 'border-emerald-500/40' : 'border-border/60'}>

@@ -56,7 +56,7 @@ Deno.serve(monitored("admin-delete-psychologist", async (req: Request): Promise<
 
     const { data: psych, error: fetchError } = await supabase
       .from("psychologists")
-      .select("id, user_id, full_name")
+      .select("id, user_id, full_name, crp_number")
       .eq("id", psychologistId)
       .maybeSingle();
 
@@ -74,6 +74,22 @@ Deno.serve(monitored("admin-delete-psychologist", async (req: Request): Promise<
     if (archiveError) {
       console.error("Erro ao arquivar repasses:", archiveError);
       return json({ error: "Não foi possível arquivar os repasses. Nada foi excluído." }, 500);
+    }
+
+    // 1b. Prova mínima da exclusão (nome, CRP, quem excluiu), guardada por 5
+    //     anos. O histórico das consultas ao CFP também fica (psychologist_id
+    //     vira NULL). Sem o registro, nada é apagado.
+    const { error: recordError } = await supabase.from("psychologist_decision_records").insert({
+      user_id: userId,
+      psychologist_id: psych.id,
+      full_name: psych.full_name ?? null,
+      crp_number: psych.crp_number ?? null,
+      decision: "exclusao_admin",
+      decided_by: user.id,
+    });
+    if (recordError) {
+      console.error("Erro ao registrar a exclusão:", recordError);
+      return json({ error: "Não foi possível registrar a exclusão. Nada foi excluído." }, 500);
     }
 
     // 2. Consultas: as futuras são canceladas (paciente avisado, consulta do

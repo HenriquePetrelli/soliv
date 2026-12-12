@@ -35,6 +35,16 @@ export interface PsychologistData {
   crp_status?: 'ativo' | 'irregular' | 'nao_encontrado' | null;
   crp_situacao?: string | null;
   crp_verified_at?: string | null;
+  /** O que pode fazer agora: liberado, só as consultas já marcadas (troca de CRP) ou suspenso. */
+  crp_access?: 'liberado' | 'so_agendadas' | 'suspenso' | null;
+  crp_grace_until?: string | null;
+  crp_scheduled_grace_until?: string | null;
+  crp_pending_reason?: 'rotina' | 'troca' | 'reenvio' | 'admin' | 'vencido' | null;
+  crp_previous_number?: string | null;
+  crp_change_requested_at?: string | null;
+  crp_resubmissions?: number | null;
+  rejection_kind?: 'corrigivel' | 'fraude' | null;
+  rejected_at?: string | null;
 }
 
 export interface PsychologistRegistration {
@@ -192,7 +202,12 @@ export const usePsychologistManagement = () => {
     }
   };
 
-  const rejectPsychologist = async (psychologistId: string, adminUserId: string, rejectionReason?: string) => {
+  const rejectPsychologist = async (
+    psychologistId: string,
+    adminUserId: string,
+    rejectionReason?: string,
+    rejectionKind: 'corrigivel' | 'fraude' = 'corrigivel',
+  ) => {
     setLoading(true);
     try {
       const { data: result, error } = await supabase.functions.invoke('psychologist-management?action=reject', {
@@ -200,7 +215,8 @@ export const usePsychologistManagement = () => {
         body: {
           psychologist_id: psychologistId,
           admin_user_id: adminUserId,
-          rejection_reason: rejectionReason
+          rejection_reason: rejectionReason,
+          rejection_kind: rejectionKind,
         },
       });
 
