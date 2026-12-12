@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   buildCfpBookmarkletSource,
+  buildCfpFillRequest,
   canApproveWithCrp,
   crpCheckState,
   crpStatusFromRow,
@@ -162,5 +163,61 @@ describe('CRP: atalho do navegador na página do CFP', () => {
     expect(writeText).toHaveBeenCalled();
     expect(alert).toHaveBeenCalledWith(expect.stringContaining('2 resultado(s)'));
     Object.defineProperty(window, 'opener', { value: null, configurable: true });
+  });
+
+  it('sem resultados: pede o CRP ao painel e preenche região e nº de registro', async () => {
+    document.body.innerHTML = `
+      <input type="text" placeholder="Insira o nome da Psicóloga(o) que deseja encontrar..." value="fulana">
+      <select id="uf"><option value="">Todas</option><option value="7">Rio Grande do Sul - CRP 7ª Região</option><option value="8">Paraná - CRP 8ª Região</option><option value="18">Mato Grosso - CRP 18ª Região</option></select>
+      <label for="reg">Número de registro</label><input id="reg" type="text" placeholder="00000">
+      <button>BUSCA AVANÇADA</button><button>BUSCAR</button>`;
+    const panel = { closed: false, postMessage: vi.fn() };
+    Object.defineProperty(window, 'opener', { value: panel, configurable: true });
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    new Function(buildCfpBookmarkletSource('https://app.veliv.test'))();
+    expect(panel.postMessage).toHaveBeenCalledWith({ source: 'veliv-cfp', type: 'ready' }, 'https://app.veliv.test');
+
+    // Resposta de outro site é ignorada.
+    window.dispatchEvent(new MessageEvent('message', { data: { source: 'veliv-panel', type: 'fill', region: 7, registration: '1', crp: 'x' }, origin: 'https://malicioso.example', source: panel as unknown as Window }));
+    expect((document.getElementById('reg') as HTMLInputElement).value).toBe('');
+
+    window.dispatchEvent(new MessageEvent('message', { data: { source: 'veliv-panel', type: 'fill', region: 8, registration: '09958', crp: '08/09958' }, origin: 'https://app.veliv.test', source: panel as unknown as Window }));
+    expect((document.getElementById('uf') as HTMLSelectElement).value).toBe('8');
+    expect((document.getElementById('reg') as HTMLInputElement).value).toBe('09958');
+    expect((document.querySelector('input[placeholder^="Insira"]') as HTMLInputElement).value).toBe('');
+    expect(document.body.textContent).toContain('CRP 08/09958 preenchido');
+
+    // Quando a tabela aparece, lê e envia sozinho.
+    const table = document.createElement('table');
+    table.innerHTML = '<thead><tr><th>Situação</th><th>Nome</th><th>Região</th><th>Nº de registro</th></tr></thead><tbody><tr><td>ATIVO</td><td>ADRIANA</td><td>08ª Região - PR</td><td>09958</td></tr></tbody>';
+    document.body.appendChild(table);
+    await new Promise((r) => setTimeout(r, 0));
+    const sent = panel.postMessage.mock.calls.map((c) => parseCfpCapture(c[0])).find(Boolean);
+    expect(sent?.rows).toHaveLength(1);
+    expect(sent?.query).toBe('nº 09958');
+    Object.defineProperty(window, 'opener', { value: null, configurable: true });
+  });
+
+  it('CFP aberto por fora: pergunta o CRP', () => {
+    document.body.innerHTML = `
+      <select id="uf"><option value="6">São Paulo - CRP 6ª Região</option></select>
+      <input id="reg" type="text" placeholder="00000">`;
+    Object.defineProperty(window, 'opener', { value: null, configurable: true });
+    vi.spyOn(window, 'prompt').mockReturnValue('CRP 06/123456');
+    new Function(buildCfpBookmarkletSource('https://app.veliv.test'))();
+    expect((document.getElementById('uf') as HTMLSelectElement).value).toBe('6');
+    expect((document.getElementById('reg') as HTMLInputElement).value).toBe('123456');
+  });
+});
+
+describe('CRP: pedido de preenchimento do painel', () => {
+  it('região pelo prefixo e número com 5 dígitos', () => {
+    expect(buildCfpFillRequest('08/9958')).toMatchObject({ region: 8, registration: '09958' });
+    expect(buildCfpFillRequest('CRP 06/123456')).toMatchObject({ region: 6, registration: '123456' });
+    expect(buildCfpFillRequest('09958')).toMatchObject({ region: null, registration: '09958' });
+    expect(buildCfpFillRequest('sem número')).toBeNull();
   });
 });
