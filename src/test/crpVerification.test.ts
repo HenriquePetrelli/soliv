@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   buildCfpBookmarkletSource,
   buildCfpFillRequest,
+  buildCfpSearchUrl,
   canApproveWithCrp,
   crpCheckState,
   crpStatusFromRow,
@@ -201,6 +202,20 @@ describe('CRP: atalho do navegador na página do CFP', () => {
     Object.defineProperty(window, 'opener', { value: null, configurable: true });
   });
 
+  it('CRP no endereço da aba: preenche sem depender do painel', () => {
+    document.body.innerHTML = `
+      <select id="uf"><option value="">Estado...</option><option value="8">Paraná - CRP 8ª Região</option></select>
+      <label for="reg">Número de registro</label><input id="reg" type="text" placeholder="00000">`;
+    Object.defineProperty(window, 'opener', { value: null, configurable: true });
+    const prompt = vi.spyOn(window, 'prompt');
+    window.location.hash = '#veliv-crp=08%2F09958';
+    new Function(buildCfpBookmarkletSource('https://app.veliv.test'))();
+    window.location.hash = '';
+    expect(prompt).not.toHaveBeenCalled();
+    expect((document.getElementById('uf') as HTMLSelectElement).value).toBe('8');
+    expect((document.getElementById('reg') as HTMLInputElement).value).toBe('09958');
+  });
+
   it('CFP aberto por fora: pergunta o CRP', () => {
     document.body.innerHTML = `
       <select id="uf"><option value="6">São Paulo - CRP 6ª Região</option></select>
@@ -214,6 +229,11 @@ describe('CRP: atalho do navegador na página do CFP', () => {
 });
 
 describe('CRP: pedido de preenchimento do painel', () => {
+  it('endereço do CFP leva o CRP no fragmento', () => {
+    expect(buildCfpSearchUrl('08/09958')).toBe('https://cadastro.cfp.org.br/#veliv-crp=08%2F09958');
+    expect(buildCfpSearchUrl('')).toBe('https://cadastro.cfp.org.br/');
+  });
+
   it('região pelo prefixo e número com 5 dígitos', () => {
     expect(buildCfpFillRequest('08/9958')).toMatchObject({ region: 8, registration: '09958' });
     expect(buildCfpFillRequest('CRP 06/123456')).toMatchObject({ region: 6, registration: '123456' });

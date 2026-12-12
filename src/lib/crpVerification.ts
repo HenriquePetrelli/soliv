@@ -7,6 +7,16 @@ import { parseCrp } from '../../supabase/functions/_shared/crp';
 export const CFP_SEARCH_URL = 'https://cadastro.cfp.org.br/';
 export const CFP_ORIGIN = 'https://cadastro.cfp.org.br';
 
+/**
+ * Endereço do CFP com o CRP no fragmento (#veliv-crp=08%2F09958). O fragmento
+ * não vai ao servidor do CFP; o atalho lê dali, então preenche mesmo quando a
+ * aba perdeu a ligação com o painel (window.opener).
+ */
+export const buildCfpSearchUrl = (crpNumber: string | null | undefined): string => {
+  const crp = (crpNumber ?? '').trim();
+  return crp ? `${CFP_SEARCH_URL}#veliv-crp=${encodeURIComponent(crp)}` : CFP_SEARCH_URL;
+};
+
 /** Nome da janela do CFP aberta pelo painel (reaproveitada entre consultas). */
 export const CFP_WINDOW_NAME = 'veliv-cfp';
 
@@ -41,7 +51,8 @@ export const isCfpReadyMessage = (data: unknown): boolean =>
 /**
  * Código do atalho do navegador. Roda na página do CFP e faz uma de duas coisas:
  *
- * 1. Sem resultados na tela: preenche a busca exata. Pede o CRP à janela do
+ * 1. Sem resultados na tela: preenche a busca exata. O CRP vem do endereço
+ *    (#veliv-crp=…, posto pelo botão do painel); sem ele, pede à janela do
  *    painel que abriu o CFP (postMessage, só com a origem do painel); se o CFP
  *    foi aberto por fora, pergunta o CRP. Escolhe a região pelo prefixo do CRP
  *    ("08/…" → "CRP 8ª Região"), abre a busca avançada e põe o número de
@@ -123,14 +134,17 @@ var before=readRows().length,stop=false;
 var mo=new MutationObserver(function(){if(stop)return;var rows=readRows();if(rows.length&&rows.length!==before){stop=true;mo.disconnect();sendRows(rows);if(banner)banner.remove();}});
 mo.observe(document.body,{childList:true,subtree:true});
 setTimeout(function(){stop=true;mo.disconnect();},600000);}
-function ask(){
-var v=prompt('Veliv: CRP para buscar (ex.: 08/09958)');if(!v)return;
-var gs=v.match(/\\d+/g);if(!gs)return;
+function fromText(v){
+var gs=(v||'').match(/\\d+/g);if(!gs)return false;
 var r=gs.length>1?Number(gs[0]):null,num=(gs.length>1?gs.slice(1).join(''):gs[0]).replace(/^0+(?=\\d)/,'');
 while(num.length<5)num='0'+num;
-fill({region:r,registration:num,crp:v.trim()});}
+fill({region:r,registration:num.slice(0,12),crp:v.trim().slice(0,40)});return true;}
+function ask(){var v=prompt('Veliv: CRP para buscar (ex.: 08/09958)');if(v)fromText(v);}
 var rows=readRows();
 if(rows.length){sendRows(rows);return;}
+var hm=location.hash.match(/veliv-crp=([^&]+)/),hv='';
+try{hv=hm?decodeURIComponent(hm[1]):'';}catch(e){}
+if(hv&&fromText(hv))return;
 var op=null;try{if(window.opener&&!window.opener.closed)op=window.opener;}catch(e){}
 if(!op){ask();return;}
 var got=false;
