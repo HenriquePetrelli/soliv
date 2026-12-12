@@ -47,6 +47,24 @@ describe('Verificar CRP no CFP (painel)', () => {
     expect(verifyCrp).toHaveBeenCalledWith('p1', expect.objectContaining({ registro: '09958', situacao: 'ATIVO' }), 'Busca no CFP: "adriana"');
   });
 
+  it('atalho pronto na busca do CFP: responde com região e número do CRP', () => {
+    render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} confirmCrpManually={vi.fn()} onVerified={vi.fn()} />);
+    const postMessage = vi.fn();
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: { source: 'veliv-cfp', type: 'ready' },
+          origin: 'https://cadastro.cfp.org.br',
+          source: { postMessage } as unknown as Window,
+        }),
+      );
+    });
+    expect(postMessage).toHaveBeenCalledWith(
+      { source: 'veliv-panel', type: 'fill', region: 8, registration: '09958', crp: '08/09958' },
+      'https://cadastro.cfp.org.br',
+    );
+  });
+
   it('ignora mensagens de outros sites', () => {
     render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} confirmCrpManually={vi.fn()} onVerified={vi.fn()} />);
     sendFromCfp(capture('ATIVO'), 'https://malicioso.example');

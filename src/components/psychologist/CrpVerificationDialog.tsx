@@ -20,11 +20,13 @@ import { toast } from 'sonner';
 import type { PsychologistData } from '@/hooks/usePsychologistManagement';
 import {
   buildCfpBookmarkletHref,
+  buildCfpFillRequest,
   CFP_ORIGIN,
   CFP_SEARCH_URL,
   CFP_WINDOW_NAME,
   CRP_MANUAL_MIN_NOTES,
   isCfpActive,
+  isCfpReadyMessage,
   matchCfpRows,
   parseCfpCapture,
   parseCrp,
@@ -125,6 +127,13 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
     if (!open) return;
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== CFP_ORIGIN) return;
+      // O atalho rodou na busca do CFP: manda região e número para ele preencher.
+      if (isCfpReadyMessage(event.data)) {
+        const request = buildCfpFillRequest(psychologist.crp_number);
+        const target = event.source as Window | null;
+        if (request && target) target.postMessage(request, CFP_ORIGIN);
+        return;
+      }
       const parsed = parseCfpCapture(event.data);
       if (!parsed) return;
       setCapture(parsed);
@@ -134,7 +143,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [open]);
+  }, [open, psychologist.crp_number]);
 
   const match = useMemo(() => (capture ? matchCfpRows(psychologist, capture.rows) : null), [capture, psychologist]);
 
@@ -146,13 +155,13 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
   }, [match, chosen]);
 
   const openCfp = async () => {
-    const copied = await copyText(psychologist.full_name);
+    const copied = await copyText(psychologist.crp_number);
     const win = window.open(CFP_SEARCH_URL, CFP_WINDOW_NAME, 'popup,width=1150,height=850');
     if (!win) {
       toast.error('O navegador bloqueou a janela do CFP. Permita pop-ups para o painel e tente de novo.');
       return;
     }
-    toast.info(copied ? 'Nome copiado: cole na busca do CFP' : 'Digite o nome na busca do CFP');
+    toast.info('No CFP, clique no atalho "Veliv: ler CFP" para preencher região e número' + (copied ? ' (CRP copiado)' : ''));
   };
 
   const handlePaste = () => {
@@ -237,21 +246,19 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
           )}
 
           <ol className="list-decimal pl-5 space-y-1 text-muted-foreground">
-            <li>Abra o CFP pelo botão abaixo (o nome já vai copiado).</li>
+            <li>Abra o CFP pelo botão abaixo.</li>
             <li>
-              Cole o nome
-              {crp?.region ? <>, escolha a <strong>{String(crp.region).padStart(2, '0')}ª Região</strong></> : ''}, resolva o
-              reCAPTCHA e clique em Buscar.
+              Na busca do CFP, clique no atalho <strong>Veliv: ler CFP</strong>: ele escolhe a{' '}
+              {crp?.region ? <strong>{crp.region}ª Região</strong> : 'região'} e põe o nº de registro{' '}
+              {crp ? <strong>{crp.registration.padStart(5, '0')}</strong> : ''} (busca exata, sem nome).
             </li>
-            <li>
-              Na página de resultados, clique no atalho <strong>Veliv: ler CFP</strong> da barra de favoritos.
-            </li>
+            <li>Resolva o reCAPTCHA e clique em Buscar. O resultado volta sozinho para cá.</li>
           </ol>
 
           <div className="flex flex-col sm:flex-row gap-2">
             <Button onClick={openCfp} className="flex-1" disabled={!crp}>
               <ExternalLink className="h-4 w-4 mr-2" />
-              Abrir CFP e copiar nome
+              Abrir CFP
             </Button>
             <Button variant="outline" onClick={() => setPasteOpen((v) => !v)} className="flex-1">
               <ClipboardPaste className="h-4 w-4 mr-2" />
@@ -437,9 +444,10 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
                 Veliv: ler CFP
               </a>
               <p>
-                O atalho só lê a tabela de resultados que já está na tela do CFP e manda para este painel. A busca e o
-                reCAPTCHA continuam com você.
+                O atalho preenche a região e o nº de registro na busca do CFP e, depois que você busca, lê a tabela de
+                resultados e manda para este painel. O reCAPTCHA e o clique em Buscar continuam com você.
               </p>
+              <p>Já tinha o atalho? Apague o antigo e arraste este de novo: o antigo só lê a tabela.</p>
             </div>
           </details>
         </div>
