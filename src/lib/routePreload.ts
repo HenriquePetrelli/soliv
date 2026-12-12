@@ -63,6 +63,7 @@ const page = {
   EmergencyCall: () => import("@/pages/EmergencyCall"),
   PsychologistDashboard: () => import("@/pages/PsychologistDashboard"),
   PsychologistProfile: () => import("@/pages/PsychologistProfile"),
+  PsychologistCrp: () => import("@/pages/PsychologistCrp"),
   PsychologistConsultations: () => import("@/pages/PsychologistConsultations"),
   PsychologistAvailability: () => import("@/pages/PsychologistAvailability"),
   PsychologistSupport: () => import("@/pages/PsychologistSupport"),
@@ -79,6 +80,7 @@ export const ROUTE_LOADERS: [string, Loader][] = [
   ["/patient-signup", page.PatientSignUp],
   ["/psychologist-signup", page.PsychologistSignUpPublic],
   ["/psicologo/concluir-cadastro", page.PsychologistCompleteSignup],
+  ["/psicologo/reenviar-crp", page.PsychologistCrp],
   ["/termos", page.LegalDocument],
   ["/termos-psicologo", page.LegalDocument],
   ["/privacidade", page.LegalDocument],
@@ -128,6 +130,7 @@ export const ROUTE_LOADERS: [string, Loader][] = [
   ["/emergency/call/:requestId", page.EmergencyCall],
   ["/psychologist-dashboard", page.PsychologistDashboard],
   ["/psychologist-profile", page.PsychologistProfile],
+  ["/psicologo/crp", page.PsychologistCrp],
   ["/psicologo/consultas", page.PsychologistConsultations],
   ["/psychologist-availability", page.PsychologistAvailability],
   ["/psicologo/suporte", page.PsychologistSupport],
@@ -164,6 +167,7 @@ const PSYCHOLOGIST_LAYOUT_ROUTES = new Set([
   "/psychologist-payments",
   "/psychologist-profile",
   "/psychologist-notifications",
+  "/psicologo/crp",
 ]);
 
 export const preloadRoute = (pathname: string) => {

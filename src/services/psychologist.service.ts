@@ -172,6 +172,37 @@ export class PsychologistService {
     }
   }
 
+  /**
+   * Reenvio ou troca do CRP pelo próprio psicólogo (cadastro recusado como
+   * corrigível, aprovado com CRP pendente, ou mudança de região). O servidor
+   * decide o que acontece (psychologist-management, action=crp-resubmit).
+   */
+  static async resubmitCrp(
+    crpNumber: string,
+    documentFile: File,
+  ): Promise<{ success: true; kind: 'reenvio_cadastro' | 'troca' | 'reenvio' } | { success: false; error: string }> {
+    const documentValidation = this.validateFile(documentFile);
+    if (!documentValidation.valid) return { success: false, error: documentValidation.error || 'Documento inválido.' };
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { success: false, error: 'Entre na sua conta para reenviar o CRP.' };
+
+    const upload = await this.uploadDocument(documentFile, user.id);
+    if (!upload.success || !upload.url) return { success: false, error: upload.error || 'Não foi possível enviar o documento.' };
+
+    const { data, error } = await supabase.functions.invoke('psychologist-management?action=crp-resubmit', {
+      body: { crp_number: crpNumber.trim(), document_url: upload.url },
+    });
+    if (error || !data?.success) {
+      let message = data?.error as string | undefined;
+      const context = (error as { context?: Response } | null)?.context;
+      if (!message && context && typeof context.json === 'function') {
+        message = await context.json().then((b: { error?: string }) => b?.error).catch(() => undefined);
+      }
+      return { success: false, error: message || 'Não foi possível reenviar o CRP agora. Tente de novo.' };
+    }
+    return { success: true, kind: data.kind };
+  }
+
   /** Envia o documento e cria o cadastro pendente; tira os dados pessoais do login. */
   private static async submitRegistration(userId: string, formData: PsychologistFormData, documentFile: File) {
     {

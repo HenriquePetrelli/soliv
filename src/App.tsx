@@ -93,6 +93,7 @@ const SubscriptionCancel = lazy(() => import("./pages/SubscriptionCancel"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const PsychologistDashboard = lazy(() => import("./pages/PsychologistDashboard"));
 const PsychologistProfile = lazy(() => import("./pages/PsychologistProfile"));
+const PsychologistCrp = lazy(() => import("./pages/PsychologistCrp"));
 const PsychologistConsultations = lazy(() => import("./pages/PsychologistConsultations"));
 const PsychologistAvailability = lazy(() => import("./pages/PsychologistAvailability"));
 const SafetyPlans = lazy(() => import("./pages/SafetyPlans"));
@@ -175,6 +176,11 @@ const App = () => {
                   <Route path="/patient-signup" element={
                     <RouteGuard allowedUserTypes={['public']}>
                       <PatientSignUp />
+                    </RouteGuard>
+                  } />
+                  <Route path="/psicologo/reenviar-crp" element={
+                    <RouteGuard allowedUserTypes={['public']}>
+                      <PsychologistCrp standalone />
                     </RouteGuard>
                   } />
                   <Route path="/psicologo/concluir-cadastro" element={
@@ -446,6 +452,11 @@ const App = () => {
                     <Route path="/psychologist-payments" element={
                       <RouteGuard allowedUserTypes={['psychologist']}>
                         <PsychologistPayments />
+                      </RouteGuard>
+                    } />
+                    <Route path="/psicologo/crp" element={
+                      <RouteGuard allowedUserTypes={['psychologist']}>
+                        <PsychologistCrp />
                       </RouteGuard>
                     } />
                     <Route path="/psychologist-profile" element={

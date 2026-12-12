@@ -519,6 +519,22 @@ serve(monitored("psychologist-schedule", async (req) => {
       if (!(PSYCHOLOGIST_TRANSITIONS[appointment.status] ?? []).includes(status)) {
         throw new HttpError('Esta consulta não pode mais ser alterada desse jeito.', 409);
       }
+      // CRP: aceitar pedido ou propor horário só com o CRP liberado; abrir a
+      // sala de uma consulta já marcada também vale durante a troca de CRP
+      // (prazo de 3 dias úteis). Recusar e concluir continuam liberados.
+      if (status === 'scheduled' || status === 'reschedule_proposed' || status === 'in_progress') {
+        const rule = status === 'in_progress' ? 'psychologist_can_hold_scheduled' : 'psychologist_can_attend';
+        const { data: allowed, error: ruleError } = await supabase.rpc(rule, { p_user_id: user.id });
+        if (ruleError) throw ruleError;
+        if (allowed !== true) {
+          throw new HttpError(
+            status === 'in_progress'
+              ? 'Seus atendimentos estão suspensos até o CRP ser conferido. Reenvie o CRP pelo app.'
+              : 'Enquanto o CRP não for conferido, você não aceita pedidos nem remarca consultas.',
+            403,
+          );
+        }
+      }
       if (status === 'scheduled') {
         if (startMs <= nowMs) {
           throw new HttpError('O horário desta consulta já passou. Recuse ou proponha outro horário.', 409);

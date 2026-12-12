@@ -89,7 +89,7 @@ const screen = (title: string, body: ReactNode, maxWidth?: string) => (
  */
 const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }[] = [
   // Públicas: só o fundo (a tela de entrada aparece em seguida).
-  { match: /^\/($|entrar|signup-type|patient-signup|psychologist-signup|psicologo\/concluir-cadastro|admin\/verificacao|reset-password|termos|privacidade)/, render: () => <PublicPageSkeleton /> },
+  { match: /^\/($|entrar|signup-type|patient-signup|psychologist-signup|psicologo\/concluir-cadastro|psicologo\/reenviar-crp|admin\/verificacao|reset-password|termos|privacidade)/, render: () => <PublicPageSkeleton /> },
 
   // Paciente, telas com a barra do app (sem cabeçalho roxo).
   { match: /^\/home\/?$/, render: () => <HomeSkeleton /> },
@@ -143,6 +143,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/psychologist-dashboard/, render: () => <PsychologistDashboardSkeleton /> },
   { match: /^\/psicologo\/consultas/, render: () => <PsychologistConsultationsSkeleton /> },
   { match: /^\/psychologist-profile/, render: () => <PsychologistProfileBodySkeleton /> },
+  { match: /^\/psicologo\/crp/, render: () => screen("Meu CRP", <FormCardSkeleton fields={2} />, "max-w-xl") },
   { match: /^\/psychologist-availability/, render: () => <PsychologistAvailabilitySkeleton /> },
   { match: /^\/psychologist-payments/, render: () => <PsychologistPaymentsSkeleton /> },
   { match: /^\/psychologist-notifications/, render: () => <PsychologistNotificationsSkeleton /> },

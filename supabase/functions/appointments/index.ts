@@ -172,7 +172,8 @@ serve(monitored("appointments", async (req) => {
           .from('psychologists')
           .select('user_id, full_name, specialization')
           .eq('approved', true)
-          .eq('approval_status', 'approved');
+          .eq('approval_status', 'approved')
+          .eq('crp_access', 'liberado');
 
         if (error) throw error;
 
@@ -351,14 +352,15 @@ serve(monitored("appointments", async (req) => {
       // approval, e.g. set up before rejection).
       const { data: targetPsychologist } = await supabase
         .from('psychologists')
-        .select('approved, approval_status, is_blocked, blocked_until')
+        .select('approved, approval_status, is_blocked, blocked_until, crp_access')
         .eq('user_id', psychologist_id)
         .maybeSingle();
 
       const psychBlocked = targetPsychologist?.is_blocked === true &&
         (!targetPsychologist?.blocked_until || new Date(targetPsychologist.blocked_until) > new Date());
 
-      if (!targetPsychologist || !targetPsychologist.approved || targetPsychologist.approval_status !== 'approved' || psychBlocked) {
+      // CRP sem conferência (suspenso ou em troca): não recebe pedidos novos.
+      if (!targetPsychologist || !targetPsychologist.approved || targetPsychologist.approval_status !== 'approved' || psychBlocked || targetPsychologist.crp_access !== 'liberado') {
         throw new Error('Psicólogo indisponível para agendamento.');
       }
 

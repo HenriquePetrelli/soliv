@@ -210,3 +210,108 @@ export const crpCheckState = (p: CrpVerificationFields, now = new Date()): CrpCh
 
 /** Precisa de atenção na verificação de rotina (tudo que não está "ok"). */
 export const needsCrpCheck = (p: CrpVerificationFields, now = new Date()): boolean => crpCheckState(p, now) !== 'ok';
+
+// ---------------------------------------------------------------------------
+// CRP pendente, reenvio e recusa (migração 20261212034351).
+
+/** Sem CRP ATIVO conferido há mais que isto, o psicólogo fica suspenso (180 da rotina + 15 de folga). */
+export const CRP_SUSPEND_AFTER_DAYS = 195;
+
+/** Troca de CRP: as consultas já marcadas seguem por estes dias úteis. */
+export const CRP_SWAP_SCHEDULED_BUSINESS_DAYS = 3;
+
+/** Recusa corrigível: dá para reenviar o CRP por este prazo; depois a conta é apagada. */
+export const CRP_RESUBMIT_WINDOW_DAYS = 90;
+
+/** Recusa por fraude: a conta é apagada depois deste prazo (CPF/CRP ficam impedidos por 12 meses). */
+export const FRAUD_PURGE_AFTER_DAYS = 30;
+
+/** Reenvios do cadastro recusado (corrigível) aceitos no total. */
+export const CRP_MAX_RESUBMISSIONS = 3;
+
+/** Pedidos de troca/reenvio do CRP por psicólogo aprovado, a cada 30 dias. */
+export const CRP_MAX_CHANGE_REQUESTS_30D = 3;
+
+/** Registro mínimo da decisão (recusa/exclusão) e consultas ao CFP: guardados por 5 anos. */
+export const DECISION_RETENTION_YEARS = 5;
+
+export type CrpAccess = 'liberado' | 'so_agendadas' | 'suspenso';
+export type CrpPendingReason = 'rotina' | 'troca' | 'reenvio' | 'admin' | 'vencido';
+export type RejectionKind = 'corrigivel' | 'fraude';
+
+/**
+ * Mesma regra de public.crp_access_for (banco):
+ * - liberado: CRP ATIVO conferido nos últimos 195 dias, ou dentro do aviso;
+ * - so_agendadas: troca de CRP, só as consultas já marcadas, até o prazo;
+ * - suspenso: o resto.
+ */
+export const crpAccessFor = (
+  p: {
+    crp_status?: string | null;
+    crp_verified_at?: string | null;
+    crp_grace_until?: string | null;
+    crp_scheduled_grace_until?: string | null;
+  },
+  now = new Date(),
+): CrpAccess => {
+  const t = now.getTime();
+  const at = (iso?: string | null) => {
+    const v = iso ? new Date(iso).getTime() : NaN;
+    return Number.isFinite(v) ? v : null;
+  };
+  const verified = at(p.crp_verified_at);
+  if (p.crp_status === 'ativo' && verified !== null && verified >= t - CRP_SUSPEND_AFTER_DAYS * DAY_MS) return 'liberado';
+  const grace = at(p.crp_grace_until);
+  if (grace !== null && grace > t) return 'liberado';
+  const scheduled = at(p.crp_scheduled_grace_until);
+  if (scheduled !== null && scheduled > t) return 'so_agendadas';
+  return 'suspenso';
+};
+
+/** Chave do CRP (região/número sem zeros), igual a public.crp_key: "08/09958" → "8/9958". */
+export const crpKey = (crp: string | null | undefined): string | null => {
+  const groups = (crp ?? '').match(/\d+/g);
+  if (!groups || groups.length === 0) return null;
+  const strip = (v: string) => v.replace(/^0+/, '');
+  if (groups.length === 1) return `/${strip(groups[0]) || '0'}`;
+  return `${strip(groups[0])}/${strip(groups.slice(1).join('')) || '0'}`;
+};
+
+/** Os dois CRPs são o mesmo registro (mesma região e número)? */
+export const sameCrp = (a: string | null | undefined, b: string | null | undefined): boolean => {
+  const ka = crpKey(a);
+  return ka !== null && ka === crpKey(b);
+};
+
+/** Dias inteiros desde a data (Infinity se não houver). */
+export const daysSinceIso = (iso: string | null | undefined, now = new Date()): number => daysSince(iso, now);
+
+/** O cadastro recusado ainda pode reenviar o CRP? */
+export const canResubmitRejected = (
+  p: { rejection_kind?: string | null; rejected_at?: string | null; crp_resubmissions?: number | null },
+  now = new Date(),
+): { ok: true } | { ok: false; reason: string } => {
+  if (p.rejection_kind === 'fraude') return { ok: false, reason: 'Este cadastro não pode ser reenviado. Fale com o suporte.' };
+  if (daysSince(p.rejected_at, now) > CRP_RESUBMIT_WINDOW_DAYS) {
+    return { ok: false, reason: `O prazo de ${CRP_RESUBMIT_WINDOW_DAYS} dias para reenviar o CRP terminou. Faça um novo cadastro.` };
+  }
+  if ((p.crp_resubmissions ?? 0) >= CRP_MAX_RESUBMISSIONS) {
+    return { ok: false, reason: 'Você já reenviou o CRP o número máximo de vezes. Fale com o suporte.' };
+  }
+  return { ok: true };
+};
+
+/** Na fila do CRP do painel: conferência vencida/com problema ou pedido de reenvio/troca em aberto. */
+export const needsCrpAttention = (
+  p: CrpVerificationFields & { crp_pending_reason?: string | null },
+  now = new Date(),
+): boolean => needsCrpCheck(p, now) || !!p.crp_pending_reason;
+
+/** Texto do motivo da pendência, para o painel. */
+export const CRP_PENDING_REASON_LABEL: Record<CrpPendingReason, string> = {
+  rotina: 'CFP não mostrou ATIVO',
+  troca: 'Pediu troca de CRP',
+  reenvio: 'Reenviou o CRP',
+  admin: 'CRP alterado pelo admin',
+  vencido: 'Conferência vencida',
+};

@@ -213,23 +213,17 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
             return;
           }
 
-          if (registrationData.status === 'rejected') {
-            // Check if rejection is within 3 days
-            if (registrationData.rejected_at) {
-              const rejectedDate = new Date(registrationData.rejected_at);
-              const daysSinceRejection = Math.floor((Date.now() - rejectedDate.getTime()) / (1000 * 60 * 60 * 24));
-
-              if (daysSinceRejection <= 3) {
-                toast.error("Seu cadastro foi recusado. O motivo foi enviado para o seu e-mail.", {
-                  duration: 5000,
-                });
-                await supabase.auth.signOut();
-                return;
-              }
+          if (registrationData.status === 'rejected' || state.psychologist?.approval_status === 'rejected') {
+            // Recusa corrigível (CRP irregular, documento errado): a pessoa
+            // entra para reenviar o CRP. Por fraude: só o aviso.
+            if (state.psychologist && state.psychologist.rejection_kind !== 'fraude') {
+              navigate('/psicologo/reenviar-crp');
+              setPassword("");
+              return;
             }
-
-            // After 3 days - show generic message (data should be cleaned up)
-            toast.error("Login ou senha incorretos.");
+            toast.error("Seu cadastro não foi aprovado. O motivo foi enviado para o seu e-mail.", {
+              duration: 6000,
+            });
             await supabase.auth.signOut();
             return;
           }

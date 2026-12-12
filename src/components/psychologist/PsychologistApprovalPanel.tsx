@@ -24,9 +24,9 @@ import { ContentTransition } from '@/components/skeletons/ContentTransition';
 import { extractDocumentRef, openStorageDocument } from '@/lib/storageDocument';
 
 import { EmptyState } from '@/components/EmptyState';
-import { CrpStatusBadge } from './CrpStatusBadge';
+import { CrpAccessBadge, CrpStatusBadge } from './CrpStatusBadge';
 import { CrpVerificationDialog } from './CrpVerificationDialog';
-import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, needsCrpCheck } from '@/lib/crpVerification';
+import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, needsCrpAttention } from '@/lib/crpVerification';
 import { ErrorState } from '@/components/ErrorState';
 import { formatPhone } from '@/lib/phone';
 
@@ -39,6 +39,7 @@ interface PsychologistApprovalPanelProps {
 export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: PsychologistApprovalPanelProps) => {
   const [selectedPsychologist, setSelectedPsychologist] = useState<PsychologistData | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [rejectionKind, setRejectionKind] = useState<'corrigivel' | 'fraude'>('corrigivel');
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected' | 'crp'>('pending');
   const [editOpen, setEditOpen] = useState(false);
   const [blockTarget, setBlockTarget] = useState<PsychologistData | null>(null);
@@ -90,11 +91,12 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
   };
 
   const handleReject = async (psychologistId: string) => {
-    const result = await rejectPsychologist(psychologistId, adminUserId, rejectionReason);
+    const result = await rejectPsychologist(psychologistId, adminUserId, rejectionReason, rejectionKind);
     if (result.success) {
       setDetailsOpen(false);
       setSelectedPsychologist(null);
       setRejectionReason('');
+      setRejectionKind('corrigivel');
       onDataChange?.();
     }
   };
@@ -121,7 +123,7 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
     return pendingPsychologists.filter((psych) => {
       const statusOk =
         filter === 'all' ||
-        (filter === 'crp' ? psych.approval_status === 'approved' && needsCrpCheck(psych) : psych.approval_status === filter);
+        (filter === 'crp' ? psych.approval_status === 'approved' && needsCrpAttention(psych) : psych.approval_status === filter);
       if (!statusOk) return false;
       if (!term) return true;
       return (
@@ -135,7 +137,7 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
   // Verificação de rotina: aprovados com CRP nunca conferido, conferido há
   // mais de 6 meses ou com problema na última consulta ao CFP.
   const crpDueCount = useMemo(
-    () => pendingPsychologists.filter((p) => p.approval_status === 'approved' && needsCrpCheck(p)).length,
+    () => pendingPsychologists.filter((p) => p.approval_status === 'approved' && needsCrpAttention(p)).length,
     [pendingPsychologists]
   );
 
@@ -146,10 +148,18 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
   };
 
   const startRoutine = () => {
-    // Problemas da última consulta primeiro, depois nunca conferidos, depois os mais antigos.
-    const rank = (p: PsychologistData) => (p.crp_status === 'irregular' || p.crp_status === 'nao_encontrado' ? 0 : p.crp_verified_at ? 2 : 1);
+    // Pedidos de troca/reenvio primeiro, depois problemas da última consulta,
+    // depois nunca conferidos, depois os mais antigos.
+    const rank = (p: PsychologistData) =>
+      p.crp_pending_reason === 'troca' || p.crp_pending_reason === 'reenvio' || p.crp_pending_reason === 'admin'
+        ? 0
+        : p.crp_status === 'irregular' || p.crp_status === 'nao_encontrado'
+          ? 1
+          : p.crp_verified_at
+            ? 3
+            : 2;
     const ids = pendingPsychologists
-      .filter((p) => p.approval_status === 'approved' && needsCrpCheck(p))
+      .filter((p) => p.approval_status === 'approved' && needsCrpAttention(p))
       .sort((a, b) => rank(a) - rank(b) || (a.crp_verified_at ?? '').localeCompare(b.crp_verified_at ?? ''))
       .map((p) => p.id);
     if (ids.length === 0) {
@@ -375,7 +385,10 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
                     <TableCell className="text-muted-foreground">{psychologist.crp_number}</TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <button type="button" onClick={() => setCrpTarget(psychologist)} title="Verificar CRP no CFP">
-                        <CrpStatusBadge psychologist={psychologist} />
+                        <span className="flex flex-wrap gap-1">
+                          <CrpStatusBadge psychologist={psychologist} />
+                          {psychologist.approval_status === 'approved' && <CrpAccessBadge psychologist={psychologist} />}
+                        </span>
                       </button>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
@@ -547,7 +560,9 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
                           )}
                           {selectedPsychologist.rejection_reason && (
                             <div className="mt-4">
-                              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Motivo da Rejeição</label>
+                              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                                Motivo da Rejeição{selectedPsychologist.rejection_kind === 'fraude' ? ' · fraude' : selectedPsychologist.rejection_kind === 'corrigivel' ? ' · pode reenviar o CRP' : ''}
+                              </label>
                               <div className="text-sm p-3 bg-destructive/10 border border-destructive/20 rounded-md mt-1">
                                 {selectedPsychologist.rejection_reason}
                               </div>
@@ -598,11 +613,20 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
                             <div>
                               <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">CRP</label>
                               <p className="text-sm text-muted-foreground mt-1">{selectedPsychologist.crp_number}</p>
+                              {selectedPsychologist.crp_previous_number && selectedPsychologist.crp_previous_number !== selectedPsychologist.crp_number && (
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  Anterior: {selectedPsychologist.crp_previous_number}
+                                  {selectedPsychologist.crp_change_requested_at
+                                    ? ` · pedido em ${new Date(selectedPsychologist.crp_change_requested_at).toLocaleDateString('pt-BR')}`
+                                    : ''}
+                                </p>
+                              )}
                             </div>
                             <div className="sm:col-span-2">
                               <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Situação no CFP</label>
                               <div className="mt-1 flex flex-wrap items-center gap-2">
                                 <CrpStatusBadge psychologist={selectedPsychologist} />
+                                {selectedPsychologist.approval_status === 'approved' && <CrpAccessBadge psychologist={selectedPsychologist} />}
                                 <Button variant="outline" size="sm" onClick={() => setCrpTarget(selectedPsychologist)}>
                                   <ShieldCheck className="h-4 w-4 mr-2" />
                                   Verificar no CFP
@@ -801,19 +825,40 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
                                     Informe o motivo da rejeição para {selectedPsychologist.full_name}:
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
+                                <div className="space-y-2 text-sm" role="radiogroup" aria-label="Tipo da recusa">
+                                  {([
+                                    ['corrigivel', 'Corrigível', 'CRP irregular, não encontrado ou documento ilegível. Pode reenviar o CRP em até 90 dias; sem reenvio, os dados são apagados.'],
+                                    ['fraude', 'Fraude', 'Documento falso ou CRP de outra pessoa. Não pode reenviar; CPF e CRP ficam impedidos de novo cadastro por 12 meses.'],
+                                  ] as const).map(([value, label, hint]) => (
+                                    <label key={value} className={`flex cursor-pointer gap-2 rounded-md border p-3 ${rejectionKind === value ? 'border-primary bg-primary/5' : ''}`}>
+                                      <input
+                                        type="radio"
+                                        name="rejection-kind"
+                                        value={value}
+                                        checked={rejectionKind === value}
+                                        onChange={() => setRejectionKind(value)}
+                                        className="mt-1"
+                                      />
+                                      <span>
+                                        <span className="font-medium">{label}</span>
+                                        <span className="block text-muted-foreground">{hint}</span>
+                                      </span>
+                                    </label>
+                                  ))}
+                                </div>
                                 <Textarea
-                                  placeholder="Motivo da rejeição (opcional)"
+                                  placeholder={rejectionKind === 'fraude' ? 'Motivo da rejeição (obrigatório, fica no registro da decisão)' : 'Motivo da rejeição (vai no e-mail)'}
                                   value={rejectionReason}
                                   onChange={(e) => setRejectionReason(e.target.value)}
                                   className="my-4"
                                 />
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel onClick={() => setRejectionReason('')}>
+                                  <AlertDialogCancel onClick={() => { setRejectionReason(''); setRejectionKind('corrigivel'); }}>
                                     Cancelar
                                   </AlertDialogCancel>
                                   <AlertDialogAction
                                     onClick={() => handleReject(selectedPsychologist.id)}
-                                    disabled={loading}
+                                    disabled={loading || (rejectionKind === 'fraude' && rejectionReason.trim().length < 10)}
                                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                   >
                                     Confirmar Rejeição

@@ -4,7 +4,7 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import { adminMfaSatisfied } from "../_shared/adminMfa.ts";
 import { errorMessage } from '../_shared/errors.ts';
 import { monitored } from "../_shared/monitoring.ts";
-import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, CRP_MANUAL_MIN_NOTES, crpStatusFromRow, parseCrp, rowMatchesCrp, sanitizeCfpRow } from "../_shared/crp.ts";
+import { canApproveWithCrp, canResubmitRejected, CRP_APPROVAL_MAX_AGE_DAYS, CRP_MANUAL_MIN_NOTES, CRP_MAX_CHANGE_REQUESTS_30D, CRP_RESUBMIT_WINDOW_DAYS, crpStatusFromRow, parseCrp, rowMatchesCrp, sameCrp, sanitizeCfpRow, type RejectionKind } from "../_shared/crp.ts";
 import { EMAIL_FROM } from "../_shared/email.ts";
 
 const corsHeaders = {
@@ -26,6 +26,8 @@ interface ApprovalRequest {
 
 interface RejectionRequest extends ApprovalRequest {
   rejection_reason?: string;
+  /** corrigivel (padrão): pode reenviar o CRP por 90 dias. fraude: CPF/CRP impedidos por 12 meses. */
+  rejection_kind?: RejectionKind;
 }
 
 // Nome e motivo vêm de texto livre (do psicólogo e do admin): escapar antes de pôr no HTML do e-mail.
@@ -65,7 +67,7 @@ const generateApprovalEmail = (name: string) => `
 </html>
 `;
 
-const generateRejectionEmail = (name: string, reason?: string) => `
+const generateRejectionEmail = (name: string, reason: string | undefined, kind: RejectionKind) => `
 <!DOCTYPE html>
 <html>
 <head>
@@ -82,7 +84,9 @@ const generateRejectionEmail = (name: string, reason?: string) => `
     
     ${reason ? `<p><strong>Motivo:</strong> ${escapeHtml(reason)}</p>` : ''}
     
-    <p>Você pode tentar se cadastrar novamente após verificar e corrigir as informações necessárias.</p>
+    ${kind === 'corrigivel'
+      ? `<p>Se você regularizou o CRP (ou enviou o documento errado), entre no app com o seu e-mail e senha e use <strong>Reenviar CRP</strong> em até ${CRP_RESUBMIT_WINDOW_DAYS} dias. Depois desse prazo, os dados do cadastro são apagados.</p>`
+      : '<p>Este cadastro não pode ser reenviado.</p>'}
     
     <p>Se tiver dúvidas, entre em contato conosco.</p>
     
@@ -232,6 +236,14 @@ const handler = async (req: Request): Promise<Response> => {
         ...(insertData.cpf ? [supabase.from('psychologists').select('id').eq('cpf', insertData.cpf).limit(1)] : []),
       ];
       const duplicates = await Promise.all(duplicateChecks);
+      // Recusa por fraude nos últimos 12 meses: mesma mensagem (não revela o motivo).
+      const { data: signupBlocked } = await supabase.rpc('psychologist_signup_blocked', {
+        p_cpf: insertData.cpf,
+        p_crp: insertData.crp_number,
+      });
+      if (signupBlocked === true) {
+        throw new Error('Já existe um cadastro com estes dados (CRP, CPF ou e-mail).');
+      }
       if (duplicates.some((r) => (r.data ?? []).length > 0)) {
         throw new Error('Já existe um cadastro com estes dados (CRP, CPF ou e-mail).');
       }
@@ -272,6 +284,148 @@ const handler = async (req: Request): Promise<Response> => {
       }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         status: 201,
+      });
+    }
+
+    // Reenviar ou trocar o CRP (o próprio psicólogo)
+    //
+    // - cadastro recusado como corrigível: volta para análise (até 90 dias da
+    //   recusa e no máximo 3 reenvios);
+    // - cadastro aprovado: com número novo é troca (mudança de região): sem
+    //   SOS e sem pedidos novos até o admin conferir; as consultas já marcadas
+    //   seguem por 3 dias úteis (o banco calcula). Com o mesmo número é
+    //   reenvio (ex.: regularizou a anuidade): fica pendente para o admin
+    //   conferir de novo no CFP;
+    // - cadastro ainda em análise: atualiza o CRP e o documento.
+    // O documento já foi enviado pelo app para a pasta da própria conta.
+    if (req.method === 'POST' && action === 'crp-resubmit') {
+      const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+      const crpNumber = typeof body?.crp_number === 'string' ? body.crp_number.trim() : '';
+      const documentUrl = typeof body?.document_url === 'string' ? body.document_url.trim() : '';
+      if (!crpNumber || crpNumber.length > 30 || !parseCrp(crpNumber)?.region) {
+        throw new Error('Informe o CRP com a região, no formato 08/09958.');
+      }
+      // Só um documento da pasta da própria conta no bucket "documents".
+      const escapedBase = supabaseUrl.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&');
+      const ownDocument = new RegExp(`^${escapedBase}/storage/v1/object/public/documents/${user.id}/[A-Za-z0-9._-]+$`);
+      if (!documentUrl || documentUrl.length > 2048 || !ownDocument.test(documentUrl)) {
+        throw new Error('Envie o documento do CRP (PDF, JPG ou PNG).');
+      }
+
+      const { data: psych, error: psychError } = await supabase
+        .from('psychologists')
+        .select('id, user_id, full_name, email, cpf, crp_number, approval_status, rejection_kind, rejected_at, reviewed_at, crp_resubmissions')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (psychError) throw psychError;
+      if (!psych) throw new Error('Cadastro de psicólogo não encontrado.');
+
+      // CRP de outra conta ou impedido por fraude: mesma mensagem.
+      const [{ data: others }, { data: blocked }] = await Promise.all([
+        supabase.from('psychologists').select('id, crp_number').neq('id', psych.id).ilike('crp_number', `%${parseCrp(crpNumber)!.registration}%`),
+        supabase.rpc('psychologist_signup_blocked', { p_cpf: psych.cpf, p_crp: crpNumber }),
+      ]);
+      if (blocked === true || (others ?? []).some((o: { crp_number: string }) => sameCrp(o.crp_number, crpNumber))) {
+        throw new Error('Este CRP não pode ser usado. Fale com o suporte.');
+      }
+
+      const now = new Date().toISOString();
+      const sameNumber = sameCrp(psych.crp_number, crpNumber);
+      let kind: 'reenvio_cadastro' | 'troca' | 'reenvio';
+      let updates: Record<string, unknown>;
+
+      if (psych.approval_status === 'rejected') {
+        const check = canResubmitRejected({
+          rejection_kind: psych.rejection_kind,
+          rejected_at: psych.rejected_at ?? psych.reviewed_at,
+          crp_resubmissions: psych.crp_resubmissions,
+        });
+        if (!check.ok) throw new Error(check.reason);
+        kind = 'reenvio_cadastro';
+        updates = {
+          approval_status: 'pending',
+          approved: false,
+          crp_number: crpNumber,
+          document_url: documentUrl,
+          submitted_at: now,
+          rejection_reason: null,
+          rejection_kind: null,
+          rejected_at: null,
+          reviewed_at: null,
+          reviewed_by: null,
+          crp_resubmissions: (psych.crp_resubmissions ?? 0) + 1,
+          crp_change_requested_at: now,
+        };
+      } else if (psych.approval_status === 'approved') {
+        const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+        const { count } = await supabase
+          .from('crp_change_requests')
+          .select('id', { count: 'exact', head: true })
+          .eq('psychologist_id', psych.id)
+          .gte('created_at', since);
+        if ((count ?? 0) >= CRP_MAX_CHANGE_REQUESTS_30D) {
+          throw new Error('Você já enviou o CRP várias vezes neste mês. Aguarde a conferência ou fale com o suporte.');
+        }
+        kind = sameNumber ? 'reenvio' : 'troca';
+        updates = {
+          document_url: documentUrl,
+          crp_change_requested_at: now,
+          crp_pending_reason: kind,
+          ...(sameNumber ? {} : { crp_number: crpNumber, crp_previous_number: psych.crp_number }),
+        };
+      } else {
+        kind = 'reenvio_cadastro';
+        updates = { crp_number: crpNumber, document_url: documentUrl, submitted_at: now, crp_change_requested_at: now };
+      }
+
+      // Pedido anterior ainda aberto fica substituído por este.
+      await supabase
+        .from('crp_change_requests')
+        .update({ resolved_at: now, resolution: 'substituido' })
+        .eq('psychologist_id', psych.id)
+        .is('resolved_at', null);
+
+      const { data: updated, error: updateError } = await supabase
+        .from('psychologists')
+        .update(updates)
+        .eq('id', psych.id)
+        .select('id, approval_status, crp_number, crp_access, crp_scheduled_grace_until, crp_pending_reason')
+        .single();
+      if (updateError) throw updateError;
+
+      const { error: requestError } = await supabase.from('crp_change_requests').insert({
+        psychologist_id: psych.id,
+        user_id: user.id,
+        kind,
+        previous_crp: psych.crp_number,
+        new_crp: crpNumber,
+        document_url: documentUrl,
+      });
+      if (requestError) console.error('Erro ao registrar o pedido de CRP:', requestError);
+
+      if (kind === 'reenvio_cadastro' && psych.approval_status === 'rejected') {
+        await supabase
+          .from('psychologist_registrations')
+          .update({ status: 'pending', submitted_at: now, rejected_at: null, rejection_reason: null, reviewed_at: null, reviewed_by: null })
+          .eq('user_id', user.id);
+      }
+      if (!sameNumber) {
+        await supabase.from('profiles').update({ crp: crpNumber }).eq('user_id', user.id);
+      }
+
+      try {
+        await resend.emails.send({
+          from: EMAIL_FROM,
+          to: [psych.email],
+          subject: 'CRP recebido - Veliv',
+          html: generatePendingEmail(psych.full_name ?? ''),
+        });
+      } catch (emailError) {
+        console.error('Falha ao enviar e-mail do reenvio:', emailError);
+      }
+
+      return new Response(JSON.stringify({ success: true, kind, data: updated }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
@@ -338,7 +492,17 @@ const handler = async (req: Request): Promise<Response> => {
           blocked_at,
           crp_status,
           crp_situacao,
-          crp_verified_at
+          crp_verified_at,
+          crp_access,
+          crp_grace_until,
+          crp_scheduled_grace_until,
+          crp_pending_reason,
+          crp_previous_number,
+          crp_change_requested_at,
+          crp_resubmissions,
+          rejection_kind,
+          rejection_reason,
+          rejected_at
         `)
         .order('submitted_at', { ascending: false });
       
@@ -575,9 +739,13 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Rejeitar psicólogo
     if (req.method === 'POST' && action === 'reject') {
-      const { psychologist_id, rejection_reason }: RejectionRequest = await req.json();
+      const { psychologist_id, rejection_reason, rejection_kind: rawKind }: RejectionRequest = await req.json();
 
       validateInput({ psychologist_id }, ['psychologist_id']);
+      const rejectionKind: RejectionKind = rawKind === 'fraude' ? 'fraude' : 'corrigivel';
+      if (rejectionKind === 'fraude' && String(rejection_reason ?? '').trim().length < 10) {
+        throw new Error('Recusa por fraude exige o motivo (pelo menos 10 caracteres).');
+      }
 
       // Buscar dados do psicólogo antes da rejeição
       const { data: psychologist, error: fetchError } = await supabase
@@ -596,7 +764,8 @@ const handler = async (req: Request): Promise<Response> => {
       const { error: rejectionError } = await supabase.rpc('handle_psychologist_rejection', {
         psychologist_id: psychologist_id,
         admin_id: user.id,
-        rejection_reason: rejection_reason || null
+        rejection_reason: rejection_reason || null,
+        rejection_kind: rejectionKind,
       });
       
       if (rejectionError) throw rejectionError;
@@ -607,7 +776,7 @@ const handler = async (req: Request): Promise<Response> => {
         target_type: 'psychologist',
         target_id: psychologist.user_id ?? null,
         target_name: psychologist.full_name ?? null,
-        details: rejection_reason ? { reason: String(rejection_reason).slice(0, 1000) } : {},
+        details: { kind: rejectionKind, ...(rejection_reason ? { reason: String(rejection_reason).slice(0, 1000) } : {}) },
       });
 
       // Enviar email de rejeição (a recusa já valeu; falha no e-mail não vira erro).
@@ -616,7 +785,7 @@ const handler = async (req: Request): Promise<Response> => {
           from: EMAIL_FROM,
           to: [psychologist.email],
           subject: 'Cadastro não aprovado - Veliv',
-          html: generateRejectionEmail(psychologist.full_name, rejection_reason),
+          html: generateRejectionEmail(psychologist.full_name, rejection_reason, rejectionKind),
         });
       } catch (emailError) {
         console.error('Falha ao enviar e-mail de recusa:', emailError);

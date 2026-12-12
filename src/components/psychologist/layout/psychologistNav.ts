@@ -35,7 +35,7 @@ export const PSYCHOLOGIST_PROFILE_NAV: PsychologistNavItem = {
   label: 'Perfil',
   path: '/psychologist-profile',
   icon: User,
-  alsoActiveOn: ['/psychologist-payments', '/psicologo/suporte'],
+  alsoActiveOn: ['/psychologist-payments', '/psicologo/suporte', '/psicologo/crp'],
 };
 
 export const isNavActive = (item: PsychologistNavItem, pathname: string) =>

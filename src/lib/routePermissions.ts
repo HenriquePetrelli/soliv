@@ -6,7 +6,8 @@ export const ROUTE_PERMISSIONS = {
     '/signup-type',
     '/patient-signup',
     '/psychologist-signup',
-    '/psicologo/concluir-cadastro'
+    '/psicologo/concluir-cadastro',
+    '/psicologo/reenviar-crp'
   ],
   patient: [
     '/home',
@@ -54,6 +55,7 @@ export const ROUTE_PERMISSIONS = {
     '/psychologist-payments',
     '/psychologist-notifications',
     '/psicologo/consultas',
+    '/psicologo/crp', // situação do CRP, reenvio e troca
     '/consultation-call/', // rotas com parâmetro (id da consulta)
     '/chat', // chat disponível para psicólogos
     '/emergency-call', // psicólogo pode atender chamada

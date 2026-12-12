@@ -543,7 +543,7 @@ export type Database = {
           crp_number: string
           id: string
           notes: string | null
-          psychologist_id: string
+          psychologist_id: string | null
           status: string
           verified_at: string
           verified_by: string | null
@@ -558,7 +558,7 @@ export type Database = {
           crp_number: string
           id?: string
           notes?: string | null
-          psychologist_id: string
+          psychologist_id: string | null
           status: string
           verified_at?: string
           verified_by?: string | null
@@ -573,7 +573,7 @@ export type Database = {
           crp_number?: string
           id?: string
           notes?: string | null
-          psychologist_id?: string
+          psychologist_id?: string | null
           status?: string
           verified_at?: string
           verified_by?: string | null
@@ -2133,6 +2133,14 @@ export type Database = {
           crp_status: string | null
           crp_verified_at: string | null
           crp_verified_by: string | null
+          crp_access: string
+          crp_change_requested_at: string | null
+          crp_grace_until: string | null
+          crp_pending_reason: string | null
+          crp_previous_number: string | null
+          crp_resubmissions: number
+          crp_scheduled_grace_until: string | null
+          rejection_kind: string | null
           document_url: string | null
           documents: string[] | null
           email: string
@@ -2172,6 +2180,14 @@ export type Database = {
           crp_status?: string | null
           crp_verified_at?: string | null
           crp_verified_by?: string | null
+          crp_access?: string
+          crp_change_requested_at?: string | null
+          crp_grace_until?: string | null
+          crp_pending_reason?: string | null
+          crp_previous_number?: string | null
+          crp_resubmissions?: number
+          crp_scheduled_grace_until?: string | null
+          rejection_kind?: string | null
           document_url?: string | null
           documents?: string[] | null
           email: string
@@ -2211,6 +2227,14 @@ export type Database = {
           crp_status?: string | null
           crp_verified_at?: string | null
           crp_verified_by?: string | null
+          crp_access?: string
+          crp_change_requested_at?: string | null
+          crp_grace_until?: string | null
+          crp_pending_reason?: string | null
+          crp_previous_number?: string | null
+          crp_resubmissions?: number
+          crp_scheduled_grace_until?: string | null
+          rejection_kind?: string | null
           document_url?: string | null
           documents?: string[] | null
           email?: string
@@ -3837,6 +3861,14 @@ export type Database = {
       psychologist_can_attend: {
         Args: { p_user_id?: string }
         Returns: boolean
+      }
+      psychologist_can_hold_scheduled: {
+        Args: { p_user_id?: string }
+        Returns: boolean
+      }
+      get_my_crp_state: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       psychologist_in_consultation: {
         Args: { p_user_id: string }

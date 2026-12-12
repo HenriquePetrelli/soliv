@@ -8,7 +8,7 @@ import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { getSessionUser } from '@/lib/currentUser';
-import { KeyRound, Lock, Pencil, Check, MessageCircle, Wallet, BellRing, Palette, ScrollText, LockKeyhole } from 'lucide-react';
+import { KeyRound, Lock, Pencil, Check, MessageCircle, Wallet, BellRing, Palette, ScrollText, LockKeyhole, BadgeCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { SettingsRow, SettingsSection } from '@/components/settings/SettingsList';
 import { SignOutRows } from '@/components/settings/SignOutRows';
@@ -386,6 +386,12 @@ const PsychologistProfile = () => {
           title="Pagamentos"
           description="Repasses recebidos e valores a receber"
           onClick={() => navigate('/psychologist-payments')}
+        />
+        <SettingsRow
+          icon={<BadgeCheck />}
+          title="Meu CRP"
+          description="Situação no CFP, reenvio e mudança de região"
+          onClick={() => navigate('/psicologo/crp')}
         />
       </SettingsSection>
 

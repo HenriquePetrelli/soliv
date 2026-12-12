@@ -17,6 +17,7 @@ const renderLogin = () =>
         <Route path="/admin/verificacao" element={<p>Painel admin</p>} />
         <Route path="/home" element={<p>Home do paciente</p>} />
         <Route path="/psicologo/concluir-cadastro" element={<p>Concluir cadastro</p>} />
+        <Route path="/psicologo/reenviar-crp" element={<p>Reenviar CRP</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -83,6 +84,36 @@ describe('login', () => {
     renderLogin();
     login('psi@x.com');
     expect(await screen.findByText('Concluir cadastro')).toBeInTheDocument();
+  });
+
+  const rejectedState = (kind: 'corrigivel' | 'fraude') => ({
+    data: {
+      is_admin: false,
+      profile: { user_type: 'psychologist', full_name: 'Psi' },
+      patient: null,
+      psychologist: { approved: false, approval_status: 'rejected', is_blocked: false, blocked_until: null, blocked_reason: null, rejection_kind: kind, rejected_at: '2026-12-01T00:00:00Z' },
+      registration: { status: 'rejected', rejected_at: '2026-12-01T00:00:00Z', rejection_reason: 'CRP cancelado' },
+      rejection: { is_rejected: true, should_show_rejection_message: true, should_cleanup: false },
+    },
+    error: null,
+  });
+
+  it('recusa corrigível: entra para reenviar o CRP (mesmo depois de 3 dias)', async () => {
+    fakeDb.loginUsers['rec@x.com'] = { id: 'r1' };
+    fakeDb.rpcHandlers.get_login_state = () => rejectedState('corrigivel');
+    renderLogin();
+    login('rec@x.com');
+    expect(await screen.findByText('Reenviar CRP')).toBeInTheDocument();
+    expect(toastMock.error).not.toHaveBeenCalled();
+  });
+
+  it('recusa por fraude: só o aviso, e sai da conta', async () => {
+    fakeDb.loginUsers['fra@x.com'] = { id: 'f1' };
+    fakeDb.rpcHandlers.get_login_state = () => rejectedState('fraude');
+    renderLogin();
+    login('fra@x.com');
+    await waitFor(() => expect(toastMock.error).toHaveBeenCalledWith(expect.stringContaining('não foi aprovado'), expect.anything()));
+    expect(screen.queryByText('Reenviar CRP')).not.toBeInTheDocument();
   });
 
   it('senha errada sem bloqueio: mensagem de senha incorreta', async () => {
