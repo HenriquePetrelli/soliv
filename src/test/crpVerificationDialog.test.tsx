@@ -65,6 +65,16 @@ describe('Verificar CRP no CFP (painel)', () => {
     );
   });
 
+  it('abre o CFP numa aba normal (pop-up não tem barra de favoritos)', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+    render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} confirmCrpManually={vi.fn()} onVerified={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Abrir CFP/ }));
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    expect(open.mock.calls[0]).toHaveLength(2);
+    open.mockRestore();
+  });
+
   it('ignora mensagens de outros sites', () => {
     render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} confirmCrpManually={vi.fn()} onVerified={vi.fn()} />);
     sendFromCfp(capture('ATIVO'), 'https://malicioso.example');

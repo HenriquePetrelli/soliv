@@ -156,9 +156,10 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
 
   const openCfp = async () => {
     const copied = await copyText(psychologist.crp_number);
-    const win = window.open(CFP_SEARCH_URL, CFP_WINDOW_NAME, 'popup,width=1150,height=850');
+    // Aba normal, não pop-up: a janela pop-up não mostra a barra de favoritos, onde fica o atalho.
+    const win = window.open(CFP_SEARCH_URL, CFP_WINDOW_NAME);
     if (!win) {
-      toast.error('O navegador bloqueou a janela do CFP. Permita pop-ups para o painel e tente de novo.');
+      toast.error('O navegador bloqueou a aba do CFP. Permita pop-ups para o painel e tente de novo.');
       return;
     }
     toast.info('No CFP, clique no atalho "Veliv: ler CFP" para preencher região e número' + (copied ? ' (CRP copiado)' : ''));
@@ -246,7 +247,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
           )}
 
           <ol className="list-decimal pl-5 space-y-1 text-muted-foreground">
-            <li>Abra o CFP pelo botão abaixo.</li>
+            <li>Abra o CFP pelo botão abaixo (abre numa aba nova, com a barra de favoritos).</li>
             <li>
               Na busca do CFP, clique no atalho <strong>Veliv: ler CFP</strong>: ele escolhe a{' '}
               {crp?.region ? <strong>{crp.region}ª Região</strong> : 'região'} e põe o nº de registro{' '}
