@@ -71,7 +71,7 @@ describe('Verificar CRP no CFP (painel)', () => {
     render(<CrpVerificationDialog open onOpenChange={vi.fn()} psychologist={psychologist} verifyCrp={vi.fn()} confirmCrpManually={vi.fn()} onVerified={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Abrir CFP/ }));
     await waitFor(() => expect(open).toHaveBeenCalled());
-    expect(open.mock.calls[0]).toHaveLength(2);
+    expect(open.mock.calls[0]).toEqual(['https://cadastro.cfp.org.br/#veliv-crp=08%2F09958', 'veliv-cfp']);
     open.mockRestore();
   });
 

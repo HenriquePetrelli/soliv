@@ -21,8 +21,8 @@ import type { PsychologistData } from '@/hooks/usePsychologistManagement';
 import {
   buildCfpBookmarkletHref,
   buildCfpFillRequest,
+  buildCfpSearchUrl,
   CFP_ORIGIN,
-  CFP_SEARCH_URL,
   CFP_WINDOW_NAME,
   CRP_MANUAL_MIN_NOTES,
   isCfpActive,
@@ -157,7 +157,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
   const openCfp = async () => {
     const copied = await copyText(psychologist.crp_number);
     // Aba normal, não pop-up: a janela pop-up não mostra a barra de favoritos, onde fica o atalho.
-    const win = window.open(CFP_SEARCH_URL, CFP_WINDOW_NAME);
+    const win = window.open(buildCfpSearchUrl(psychologist.crp_number), CFP_WINDOW_NAME);
     if (!win) {
       toast.error('O navegador bloqueou a aba do CFP. Permita pop-ups para o painel e tente de novo.');
       return;
