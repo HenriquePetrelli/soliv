@@ -40,7 +40,7 @@ describe('Verificação de rotina do CRP (lista de psicólogos)', () => {
     verifyCrp.mockImplementation(async (id: string) => ({ success: true, data: { ...list.find((p) => p.id === id)!, crp_status: 'ativo' } }));
     render(<PsychologistApprovalPanel adminUserId="admin" />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Verificação de rotina do CRP \(2\)/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Verificar um por um \(2\)/ }));
     expect(await screen.findByText('Verificação de rotina · 1 de 2')).toBeInTheDocument();
     expect(screen.getByText(/Carla Nunca · CRP/)).toBeInTheDocument();
 
@@ -63,7 +63,7 @@ describe('Verificação de rotina do CRP (lista de psicólogos)', () => {
 
   it('encerrar no meio avisa quantos faltam', async () => {
     render(<PsychologistApprovalPanel adminUserId="admin" />);
-    fireEvent.click(screen.getByRole('button', { name: /Verificação de rotina do CRP/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Verificar um por um/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Encerrar rotina/ }));
     expect(toast.info).toHaveBeenCalledWith(expect.stringContaining('Faltam 2'));
   });

@@ -48,9 +48,26 @@ export const buildCfpFillRequest = (crpNumber: string | null | undefined): CfpFi
 export const isCfpReadyMessage = (data: unknown): boolean =>
   !!data && typeof data === 'object' && (data as Record<string, unknown>).source === 'veliv-cfp' && (data as Record<string, unknown>).type === 'ready';
 
+/** Lote: no máximo tantos CRPs por vez (o endereço leva a lista). */
+export const CFP_BATCH_MAX = 60;
+
 /**
- * Código do atalho do navegador. Roda na página do CFP e faz uma de duas coisas:
+ * Ritmo do lote, em ms: [espera antes da 1ª busca, pausa mínima entre buscas,
+ * acréscimo aleatório, tempo máximo esperando a resposta]. Pausa de 3 a 6 s:
+ * dá tempo para a página do CFP gerar o token do reCAPTCHA de novo e mantém
+ * um ritmo de pessoa, não de robô.
+ */
+export const CFP_BATCH_PACE_MS: [number, number, number, number] = [1500, 3000, 3000, 30000];
+
+/**
+ * Código do atalho do navegador. Roda na página do CFP e faz uma de três coisas:
  *
+ * 0. Lote (#veliv-lote=08/09958,06/12345 no endereço, posto pelo botão
+ *    "Verificar todos no CFP"): para cada CRP, preenche região e número,
+ *    clica em Buscar, espera a tabela, lê e manda ao painel, com 3 a 6 s
+ *    entre as buscas. O reCAPTCHA do CFP é o invisível (v3): a própria
+ *    página gera o token a cada busca, no navegador do admin; o atalho não
+ *    mexe nele. Ao fim, manda tudo de novo (ou mostra "Copiar", sem painel).
  * 1. Sem resultados na tela: preenche a busca exata. O CRP vem do endereço
  *    (#veliv-crp=…, posto pelo botão do painel); sem ele, pede à janela do
  *    painel que abriu o CFP (postMessage, só com a origem do painel); se o CFP
@@ -119,14 +136,17 @@ var s=JSON.stringify(p);
 function done(c){alert('Veliv: '+rows.length+' resultado(s) lido(s). '+(sent?'Enviado(s) ao painel: volte para a aba do Veliv.':(c?'Copiado(s): volte ao painel do Veliv e cole em "Colar resultado".':'Não foi possível enviar nem copiar. Abra o CFP pelo botão do painel.')));}
 function fb(){try{var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();done(ok);}catch(e){done(false);}}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){done(true);},fb);}else{fb();}}
-function fill(req){
-var reg=req.registration,miss=[];
+function prep(req){
+var miss=[];
 var g=regInput();
 if(!g||!g.offsetParent){var bs=document.querySelectorAll('button,a,input[type=button]');for(var i=0;i<bs.length;i++){if(low(t(bs[i])||bs[i].value).indexOf('avancada')>=0){bs[i].click();break;}}g=regInput();}
 var regionText=req.region?pickRegion(req.region):null;
 if(req.region&&!regionText)miss.push('região '+req.region);
-if(g)setVal(g,reg);else miss.push('nº de registro');
+if(g)setVal(g,req.registration);else miss.push('nº de registro');
 var n=nameInput();if(n&&n.value)setVal(n,'');
+return {miss:miss,regionText:regionText,input:g};}
+function fill(req){
+var pr=prep(req),miss=pr.miss,regionText=pr.regionText,g=pr.input;
 if(miss.length){say('não achei o campo de '+miss.join(' e ')+'. Preencha à mão: CRP '+req.crp+'.',true);}
 else{say('CRP '+req.crp+' preenchido'+(regionText?' ('+regionText+')':'')+'. Resolva o reCAPTCHA e clique em Buscar: o resultado vai sozinho para o painel.');}
 if(g)try{g.focus();}catch(e){}
@@ -134,12 +154,64 @@ var before=readRows().length,stop=false;
 var mo=new MutationObserver(function(){if(stop)return;var rows=readRows();if(rows.length&&rows.length!==before){stop=true;mo.disconnect();sendRows(rows);if(banner)banner.remove();}});
 mo.observe(document.body,{childList:true,subtree:true});
 setTimeout(function(){stop=true;mo.disconnect();},600000);}
-function fromText(v){
-var gs=(v||'').match(/\\d+/g);if(!gs)return false;
+function parseReq(v){
+var gs=(v||'').match(/\\d+/g);if(!gs)return null;
 var r=gs.length>1?Number(gs[0]):null,num=(gs.length>1?gs.slice(1).join(''):gs[0]).replace(/^0+(?=\\d)/,'');
 while(num.length<5)num='0'+num;
-fill({region:r,registration:num.slice(0,12),crp:v.trim().slice(0,40)});return true;}
+return {region:r,registration:num.slice(0,12),crp:v.trim().slice(0,40)};}
+function fromText(v){var r=parseReq(v);if(!r)return false;fill(r);return true;}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function busy(){return !!document.querySelector('.fa-spin');}
+function shown(){var hs=document.querySelectorAll('h1,h2,h3,h4');for(var i=0;i<hs.length;i++){if(low(t(hs[i])).indexOf('encontrad')>=0)return true;}return false;}
+function failMsg(){var a=document.querySelectorAll('.alert-danger,.invalid-feedback'),m=[];for(var i=0;i<a.length;i++){var x=t(a[i]);if(x)m.push(x);}return m.join(' ');}
+function searchBtn(){var bs=document.querySelectorAll('button,input[type=submit]');for(var i=0;i<bs.length;i++){var x=low(t(bs[i])||bs[i].value);if(x.indexOf('buscar')===0&&x.indexOf('avanc')<0)return bs[i];}return null;}
+function post(m){try{if(window.opener&&!window.opener.closed){window.opener.postMessage(m,O);return true;}}catch(e){}return false;}
+function copyOut(s,cb){function fb(){try{var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();cb(ok);}catch(e){cb(false);}}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){cb(true);},fb);}else{fb();}}
+var stopped=false;
+function bar(msg,bad,btn){say(msg,bad);if(btn){var b=document.createElement('button');b.textContent=btn.label;b.style.cssText='margin-left:12px;padding:4px 10px;border-radius:6px;border:0;background:#fff;color:#111;font:inherit;cursor:pointer';b.onclick=btn.onClick;banner.appendChild(b);}}
+function batch(list){
+var out=[],P=${JSON.stringify(CFP_BATCH_PACE_MS)},n=list.length;
+post({source:'veliv-cfp',version:2,type:'batch-start',total:n});
+function progress(i){bar('lote '+(i+1)+' de '+n+': CRP '+list[i]+'. Não feche esta aba.',false,{label:'Parar',onClick:function(){stopped=true;say('parando depois deste CRP…');}});}
+function one(i){
+var crp=list[i],item={source:'veliv-cfp',version:2,type:'batch-item',index:i,crp:crp,rows:[],query:''};
+progress(i);
+var req=parseReq(crp);
+if(!req){item.error='CRP sem número';return Promise.resolve(item);}
+var pr=prep(req);
+if(pr.miss.length){item.error='não achei o campo de '+pr.miss.join(' e ');return Promise.resolve(item);}
+var b=searchBtn();
+if(!b){item.error='não achei o botão Buscar';return Promise.resolve(item);}
+var tries=0;
+function attempt(){
+var old=document.querySelector('table');
+return sleep(i===0&&tries===0?P[0]:P[1]+Math.random()*P[2]).then(function(){
+b.click();
+var t0=Date.now();
+function check(){
+var tb=document.querySelector('table'),f=failMsg();
+if(!busy()&&shown()&&tb&&tb!==old){item.rows=readRows();item.query=query();return item;}
+if(!busy()&&f&&!shown()){if(tries++<1)return attempt();item.error=('CFP: '+f).slice(0,200);return item;}
+if(Date.now()-t0>P[3]){item.error='o CFP não respondeu a tempo';return item;}
+return sleep(200).then(check);}
+return sleep(300).then(check);});}
+return attempt();}
+function loop(i){
+if(i>=n||stopped)return finish();
+return one(i).then(function(item){out.push(item);post(item);return loop(i+1);},function(e){out.push({source:'veliv-cfp',version:2,type:'batch-item',index:i,crp:list[i],rows:[],query:'',error:String(e&&e.message||e).slice(0,200)});return loop(i+1);});}
+function finish(){
+var done={source:'veliv-cfp',version:2,type:'batch-done',total:n,stopped:stopped,items:out};
+var sent=post(done),s=JSON.stringify(done),bad=out.filter(function(x){return x.error;}).length;
+var msg=(stopped?'lote parado: ':'lote concluído: ')+out.length+' de '+n+' CRP(s) buscado(s)'+(bad?', '+bad+' com erro':'')+'. ';
+if(sent){bar(msg+'Resultados enviados ao painel: volte para a aba do Veliv.');}
+else{bar(msg+'Clique em Copiar e cole no painel do Veliv ("Colar resultado").',false,{label:'Copiar',onClick:function(){copyOut(s,function(ok){say(ok?'copiado. Cole no painel do Veliv em "Colar resultado".':'não deu para copiar. Abra o CFP pelo botão do painel e rode o lote de novo.',!ok);});}});}}
+return loop(0);}
 function ask(){var v=prompt('Veliv: CRP para buscar (ex.: 08/09958)');if(v)fromText(v);}
+var lm=location.hash.match(/veliv-lote=([^&]+)/);
+if(lm){var lv='';try{lv=decodeURIComponent(lm[1]);}catch(e){}
+var list=lv.split(',').map(function(x){return x.trim().slice(0,40);}).filter(Boolean).slice(0,${JSON.stringify(CFP_BATCH_MAX)});
+if(list.length){batch(list);return;}}
 var rows=readRows();
 if(rows.length){sendRows(rows);return;}
 var hm=location.hash.match(/veliv-crp=([^&]+)/),hv='';

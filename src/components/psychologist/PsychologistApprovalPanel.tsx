@@ -10,7 +10,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Eye, CheckCircle, XCircle, FileText, Download, MapPin, UserCheck, User, Users, Pencil, Ban, Unlock, Search, MoreHorizontal, Trash2, ChevronLeft, ChevronRight, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Eye, CheckCircle, XCircle, FileText, Download, MapPin, UserCheck, User, Users, Pencil, Ban, Unlock, Search, MoreHorizontal, Trash2, ChevronLeft, ChevronRight, ShieldCheck, AlertTriangle, ListChecks } from 'lucide-react';
 import { usePsychologistManagement, PsychologistData } from '@/hooks/usePsychologistManagement';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -26,6 +26,9 @@ import { extractDocumentRef, openStorageDocument } from '@/lib/storageDocument';
 import { EmptyState } from '@/components/EmptyState';
 import { CrpAccessBadge, CrpStatusBadge } from './CrpStatusBadge';
 import { CrpVerificationDialog } from './CrpVerificationDialog';
+import { CrpBatchDialog } from './CrpBatchDialog';
+import { crpBatchQueue } from '@/lib/crpBatch';
+import type { CfpCapture } from '@/lib/crpVerification';
 import { canApproveWithCrp, CRP_APPROVAL_MAX_AGE_DAYS, needsCrpAttention } from '@/lib/crpVerification';
 import { ErrorState } from '@/components/ErrorState';
 import { formatPhone } from '@/lib/phone';
@@ -53,6 +56,10 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
   const [crpTarget, setCrpTarget] = useState<PsychologistData | null>(null);
   // Verificação de rotina: fila fixa no início, um psicólogo por vez.
   const [routine, setRoutine] = useState<{ ids: string[]; index: number; ok: number; problems: number; skipped: number } | null>(null);
+  // Verificação em lote: fila fixada ao abrir; a análise de um item esconde o lote sem desmontá-lo.
+  const [batch, setBatch] = useState<{ key: number; queue: PsychologistData[] } | null>(null);
+  const [batchHidden, setBatchHidden] = useState(false);
+  const [batchReview, setBatchReview] = useState<{ psychologist: PsychologistData; capture: CfpCapture | null } | null>(null);
 
   const {
     loading,
@@ -140,6 +147,23 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
     () => pendingPsychologists.filter((p) => p.approval_status === 'approved' && needsCrpAttention(p)).length,
     [pendingPsychologists]
   );
+
+  // Lote: aprovados que precisam de conferência e cadastros novos sem consulta recente.
+  const batchCount = useMemo(() => crpBatchQueue(pendingPsychologists).length, [pendingPsychologists]);
+
+  const startBatch = () => {
+    const queue = crpBatchQueue(pendingPsychologists);
+    if (queue.length === 0) {
+      toast.success('Nenhum CRP para conferir agora');
+      return;
+    }
+    setRoutine(null);
+    setCrpTarget(null);
+    setDetailsOpen(false);
+    setBatchHidden(false);
+    setBatchReview(null);
+    setBatch({ key: Date.now(), queue });
+  };
 
   const handleCrpVerified = (updated: PsychologistData) => {
     setSelectedPsychologist((current) => (current?.id === updated.id ? { ...current, ...updated } : current));
@@ -274,14 +298,23 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
       <div className="flex sm:justify-end">
         <div className="flex flex-wrap gap-2 w-full sm:w-auto">
           <Button
+            size="sm"
+            onClick={startBatch}
+            disabled={loading || !!routine || !!batch}
+            className="flex-1 sm:flex-none"
+          >
+            <ListChecks className="h-4 w-4 mr-2" />
+            Verificar todos no CFP{batchCount > 0 ? ` (${batchCount})` : ''}
+          </Button>
+          <Button
             variant="outline"
             size="sm"
             onClick={startRoutine}
-            disabled={loading || !!routine}
+            disabled={loading || !!routine || !!batch}
             className="flex-1 sm:flex-none"
           >
             <ShieldCheck className="h-4 w-4 mr-2" />
-            Verificação de rotina do CRP{crpDueCount > 0 ? ` (${crpDueCount})` : ''}
+            Verificar um por um{crpDueCount > 0 ? ` (${crpDueCount})` : ''}
           </Button>
           <Button
             variant="outline"
@@ -311,9 +344,9 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
             <Button size="sm" variant="outline" onClick={() => setFilter('crp')}>
               Ver lista
             </Button>
-            <Button size="sm" onClick={startRoutine} disabled={!!routine}>
-              <ShieldCheck className="h-4 w-4 mr-2" />
-              Iniciar verificação
+            <Button size="sm" onClick={startBatch} disabled={!!routine || !!batch}>
+              <ListChecks className="h-4 w-4 mr-2" />
+              Verificar todos no CFP
             </Button>
           </div>
         </div>
@@ -930,6 +963,50 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
       </AlertDialog>
 
 
+
+      {batch && (
+        <CrpBatchDialog
+          key={batch.key}
+          open={!batchHidden}
+          onOpenChange={(o) => {
+            if (!o) {
+              setBatch(null);
+              getPendingPsychologists();
+              onDataChange?.();
+            }
+          }}
+          queue={batch.queue}
+          current={pendingPsychologists}
+          verifyCrp={verifyCrp}
+          approve={(id) => approvePsychologist(id, adminUserId, { quiet: true })}
+          onReview={(psychologist, capture) => {
+            setBatchReview({ psychologist: pendingPsychologists.find((p) => p.id === psychologist.id) ?? psychologist, capture });
+            setBatchHidden(true);
+          }}
+          onFinished={() => onDataChange?.()}
+        />
+      )}
+
+      {batchReview && (
+        <CrpVerificationDialog
+          open
+          onOpenChange={(o) => {
+            if (!o) {
+              setBatchReview(null);
+              setBatchHidden(false);
+            }
+          }}
+          psychologist={batchReview.psychologist}
+          initialCapture={batchReview.capture}
+          verifyCrp={verifyCrp}
+          confirmCrpManually={confirmCrpManually}
+          onVerified={(updated) => {
+            handleCrpVerified(updated);
+            setBatchReview(null);
+            setBatchHidden(false);
+          }}
+        />
+      )}
 
       {routine && routineTarget ? (
         <CrpVerificationDialog

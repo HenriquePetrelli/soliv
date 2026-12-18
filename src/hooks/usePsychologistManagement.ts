@@ -133,8 +133,14 @@ export const usePsychologistManagement = () => {
     }
   };
 
-  const approvePsychologist = async (psychologistId: string, adminUserId: string) => {
-    setLoading(true);
+  /**
+   * Aprova o cadastro (o servidor exige CRP ATIVO numa consulta recente).
+   * quiet: sem aviso de sucesso e sem recarregar a lista (lote do CRP, que
+   * recarrega uma vez no fim). Erros continuam aparecendo.
+   */
+  const approvePsychologist = async (psychologistId: string, adminUserId: string, options: { quiet?: boolean } = {}) => {
+    const quiet = options.quiet === true;
+    if (!quiet) setLoading(true);
     try {
       const { data: result, error } = await supabase.functions.invoke('psychologist-management?action=approve', {
         method: 'POST',
@@ -147,6 +153,12 @@ export const usePsychologistManagement = () => {
       if (error) throw error;
       if (!result.success) throw new Error(result.error || 'Erro na aprovação');
 
+      if (quiet) {
+        setPendingPsychologists((list) =>
+          list.map((p) => (p.id === psychologistId ? { ...p, approval_status: 'approved' as const } : p)),
+        );
+        return { success: true };
+      }
       toast.success(result.message);
       // Atualizar lista de pendentes
       await getPendingPsychologists();
@@ -156,7 +168,7 @@ export const usePsychologistManagement = () => {
       toast.error(getFriendlyErrorMessage(error, 'Erro ao aprovar psicólogo'));
       return { success: false, error: errorText(error) };
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   };
 
