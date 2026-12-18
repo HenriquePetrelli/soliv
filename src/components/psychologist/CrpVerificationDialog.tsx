@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { AlertTriangle, BadgeCheck, Hand, Bookmark, ClipboardPaste, ExternalLink, Loader2, SearchX, SkipForward, Square } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Hand, ClipboardPaste, ExternalLink, Loader2, SearchX, SkipForward, Square } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -19,7 +19,6 @@ import {
 import { toast } from 'sonner';
 import type { PsychologistData } from '@/hooks/usePsychologistManagement';
 import {
-  buildCfpBookmarkletHref,
   buildCfpFillRequest,
   buildCfpSearchUrl,
   CFP_ORIGIN,
@@ -34,6 +33,7 @@ import {
   type CfpRow,
 } from '@/lib/crpVerification';
 import { CrpStatusBadge } from './CrpStatusBadge';
+import { CfpBookmarkletInstall } from './CfpBookmarkletInstall';
 
 interface CrpVerificationDialogProps {
   open: boolean;
@@ -49,6 +49,8 @@ interface CrpVerificationDialogProps {
     notes: string,
   ) => Promise<{ success: true; data: PsychologistData } | { success: false; error: string }>;
   onVerified: (updated: PsychologistData) => void;
+  /** Resultado já lido do CFP (análise de um item do lote): abre com ele na tela. */
+  initialCapture?: CfpCapture | null;
   /** Verificação de rotina: posição na fila e como pular ou encerrar. */
   routine?: { position: number; total: number; onSkip: () => void; onStop: () => void };
 }
@@ -90,7 +92,7 @@ const CfpRowCard = ({ row, selected, onSelect }: { row: CfpRow; selected?: boole
   </button>
 );
 
-export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verifyCrp, confirmCrpManually, onVerified, routine }: CrpVerificationDialogProps) => {
+export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verifyCrp, confirmCrpManually, onVerified, initialCapture, routine }: CrpVerificationDialogProps) => {
   const [capture, setCapture] = useState<CfpCapture | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [pasted, setPasted] = useState('');
@@ -100,19 +102,11 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
   const [manualNotes, setManualNotes] = useState('');
   const [manualChecked, setManualChecked] = useState(false);
   const [manualConfirmOpen, setManualConfirmOpen] = useState(false);
-  const bookmarkletRef = useRef<HTMLAnchorElement>(null);
 
   const crp = parseCrp(psychologist.crp_number);
-  const bookmarkletHref = useMemo(() => buildCfpBookmarkletHref(window.location.origin), []);
-
-  // O React avisa sobre href "javascript:"; o atalho precisa ser um, então vai direto no DOM.
-  useEffect(() => {
-    bookmarkletRef.current?.setAttribute('href', bookmarkletHref);
-  });
-
   // Limpa ao fechar e ao passar para o próximo psicólogo da rotina.
   useEffect(() => {
-    setCapture(null);
+    setCapture(initialCapture ?? null);
     setPasted('');
     setPasteOpen(false);
     setChosen(null);
@@ -120,7 +114,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
     setManualNotes('');
     setManualChecked(false);
     setManualConfirmOpen(false);
-  }, [open, psychologist.id]);
+  }, [open, psychologist.id, initialCapture]);
 
   // Resultado enviado pelo atalho, da janela do CFP aberta pelo botão abaixo.
   useEffect(() => {
@@ -423,34 +417,7 @@ export const CrpVerificationDialog = ({ open, onOpenChange, psychologist, verify
             </AlertDialogContent>
           </AlertDialog>
 
-          <details className="rounded-md border p-3">
-            <summary className="cursor-pointer font-medium flex items-center gap-2">
-              <Bookmark className="h-4 w-4" />
-              Instalar o atalho (uma vez só)
-            </summary>
-            <div className="mt-3 space-y-2 text-muted-foreground">
-              <p>
-                Mostre a barra de favoritos (Ctrl+Shift+B ou ⌘+Shift+B) e <strong>arraste</strong> o botão abaixo até ela.
-              </p>
-              <a
-                ref={bookmarkletRef}
-                onClick={(e) => {
-                  e.preventDefault();
-                  toast.info('Arraste este botão para a barra de favoritos; ele só funciona na página do CFP.');
-                }}
-                className="inline-flex items-center gap-2 rounded-md border bg-primary px-3 py-1.5 font-medium text-primary-foreground"
-                draggable
-              >
-                <Bookmark className="h-4 w-4" />
-                Veliv: ler CFP
-              </a>
-              <p>
-                O atalho preenche a região e o nº de registro na busca do CFP e, depois que você busca, lê a tabela de
-                resultados e manda para este painel. O reCAPTCHA e o clique em Buscar continuam com você.
-              </p>
-              <p>Já tinha o atalho? Apague o antigo e arraste este de novo: o antigo só lê a tabela.</p>
-            </div>
-          </details>
+          <CfpBookmarkletInstall />
         </div>
       </DialogContent>
     </Dialog>
