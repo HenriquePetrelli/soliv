@@ -12,6 +12,7 @@ import {
   HABIT_CATALOG,
   JOY_ACTIVITIES,
   MEALS,
+  plannedMeals,
   formatAmount,
   formatHabitAmount,
   isLimitHabit,
@@ -106,7 +107,12 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
   const [activities, setActivities] = useState<string[]>(settings.activities ?? catalog.defaultSettings.activities ?? []);
   const [newActivity, setNewActivity] = useState('');
   // Refeições: horário de cada uma; sem horário = sem lembrete daquela refeição.
-  const [mealTimes, setMealTimes] = useState<Partial<Record<MealKey, string>>>(settings.meal_times ?? (habit ? {} : catalog.defaultSettings.meal_times ?? {}));
+  // Hábito antigo sem refeição escolhida: abre com as que o app já mostra para marcar (café, almoço e jantar).
+  const [mealTimes, setMealTimes] = useState<Partial<Record<MealKey, string>>>(() => {
+    const saved = Object.fromEntries(Object.entries(settings.meal_times ?? {}).filter(([, t]) => t && isValidTime(t)));
+    if (Object.keys(saved).length) return saved;
+    return Object.fromEntries(plannedMeals({ settings: {} }).map((m) => [m.key, m.defaultTime]));
+  });
   const [remindersEnabled, setRemindersEnabled] = useState(habit?.reminders_enabled ?? (kind === 'water' || kind === 'medication' || kind === 'meals'));
   const [reminderStart, setReminderStart] = useState(habit?.reminder_start ?? catalog.defaultReminder.start);
   const [reminderEnd, setReminderEnd] = useState(habit?.reminder_end ?? catalog.defaultReminder.end);

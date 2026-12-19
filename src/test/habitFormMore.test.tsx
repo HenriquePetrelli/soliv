@@ -86,4 +86,20 @@ describe('formulário dos novos hábitos', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     expect(screen.getByText('Escolha ao menos uma refeição.')).toBeInTheDocument();
   });
+
+  it('refeições: ao editar um hábito antigo sem refeições, abre com café, almoço e jantar; desligar tudo não salva', () => {
+    const onSubmit = vi.fn();
+    const habit = {
+      id: 'h1', user_id: 'u1', kind: 'meals' as const, title: null, daily_goal: 3, quit_started_at: null, best_streak_seconds: 0,
+      settings: { meal_times: {} }, reminders_enabled: true, reminder_start: '00:00', reminder_end: '23:59',
+      reminder_interval_minutes: null, timezone: 'America/Sao_Paulo', archived_at: null, created_at: '2026-10-01T00:00:00Z',
+    };
+    render(<HabitForm kind="meals" habit={habit} saving={false} onSubmit={onSubmit} />);
+    for (const name of ['Café da manhã', 'Almoço', 'Jantar']) expect(screen.getByRole('switch', { name })).toBeChecked();
+    expect(screen.getByRole('switch', { name: 'Lanche' })).not.toBeChecked();
+    for (const name of ['Café da manhã', 'Almoço', 'Jantar']) fireEvent.click(screen.getByRole('switch', { name }));
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Escolha ao menos uma refeição.');
+  });
 });
