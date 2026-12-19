@@ -35,6 +35,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import BlockTestimonialsModal from '@/components/admin/BlockTestimonialsModal';
+import ArchivedTestimonialReportsPanel from '@/components/admin/ArchivedTestimonialReportsPanel';
+import { REPORT_REASON_LABELS } from '@/components/admin/testimonialReportReasons';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EmptyState } from '@/components/EmptyState';
 import { SkeletonTable } from '@/components/skeletons/Skeletons';
 import { ContentTransition } from '@/components/skeletons/ContentTransition';
@@ -50,13 +53,6 @@ const Metric: React.FC<{ label: string; value: string }> = ({ label, value }) =>
   </div>
 );
 
-const REPORT_REASON_LABELS: Record<string, string> = {
-  ofensivo: 'Ofensivo',
-  risco: 'Risco',
-  dados_pessoais: 'Dados pessoais',
-  spam: 'Spam',
-  outro: 'Outro',
-};
 
 const formatDate = (value: string) => new Date(value).toLocaleDateString('pt-BR', { dateStyle: 'short' });
 
@@ -124,7 +120,17 @@ export const GroupTestimonialModerationPanel = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <Tabs defaultValue="depoimentos" className="space-y-4">
+      <TabsList>
+        <TabsTrigger value="depoimentos">Depoimentos</TabsTrigger>
+        <TabsTrigger value="arquivadas">Denúncias arquivadas</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="arquivadas" className="mt-0">
+        <ArchivedTestimonialReportsPanel />
+      </TabsContent>
+
+      <TabsContent value="depoimentos" className="mt-0 space-y-4">
       <p className="text-sm text-muted-foreground">
           Depoimentos denunciados por usuários ou com 10 ou mais "não gostei" ficam sinalizados aqui para revisão —
           nada é excluído automaticamente. Edite, exclua ou arquive as denúncias quando necessário.
@@ -278,6 +284,11 @@ export const GroupTestimonialModerationPanel = () => {
             <DialogDescription>
               {editTarget?.group_nome} — {editTarget ? authorLabel(editTarget) : '—'}
               {editTarget?.anonimo ? ' (anônimo para os outros)' : ''}
+              {editTarget && editTarget.pending_reports > 0 && (
+                <span className="mt-1 block" data-testid="edit-archives-reports">
+                  Ao salvar, as denúncias pendentes são arquivadas e o depoimento volta a aparecer para todos.
+                </span>
+              )}
             </DialogDescription>
           </DialogHeader>
           <Textarea
@@ -339,7 +350,8 @@ export const GroupTestimonialModerationPanel = () => {
         saving={!!blockTarget && savingId === blockTarget.userId}
         onConfirm={(choice, reason) => (blockTarget ? blockAuthor(blockTarget.userId, choice, reason) : Promise.resolve(false))}
       />
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 };
 

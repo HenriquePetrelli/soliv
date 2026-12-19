@@ -3270,6 +3270,10 @@ export type Database = {
         Args: { p_testimonial_id: string }
         Returns: undefined
       }
+      admin_delete_archived_testimonial_reports: {
+        Args: { p_report_ids?: string[] }
+        Returns: number
+      }
       admin_dismiss_testimonial_reports: {
         Args: { p_testimonial_id: string }
         Returns: undefined
@@ -3543,6 +3547,25 @@ export type Database = {
           psicologo_nome: string
           status: string
           updated_at: string
+        }[]
+      }
+      get_admin_archived_testimonial_reports: {
+        Args: never
+        Returns: {
+          anonimo: boolean
+          autor_email: string
+          autor_nome: string
+          created_at: string
+          denunciante_email: string
+          denunciante_nome: string
+          details: string
+          group_nome: string
+          reason: string
+          report_id: string
+          reviewed_at: string
+          reviewed_by_nome: string
+          testimonial_id: string
+          texto: string
         }[]
       }
       get_admin_group_testimonials: {

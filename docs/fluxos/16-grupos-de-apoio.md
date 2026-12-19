@@ -23,7 +23,8 @@ Grupos por tema (ex.: ansiedade, depressão) onde pacientes deixam depoimentos, 
    - Se o texto fala em se machucar ou em morrer, aparece na hora um quadro com "Ligar 188" (CVV) e "Abrir o SOS". Não impede de publicar.
 3. **Reagir** (Essencial, Flex e Completo): "me ajudou" ou "não me ajudou", uma por depoimento, com limite de 60 por minuto. Pôr, trocar e tirar são uma operação só no servidor (`react_to_testimonial`), feitas na ordem dos toques; a tela mostra na hora e depois usa os totais do servidor. Sem aviso de sucesso a cada toque. Ninguém reage ao próprio depoimento (também conferido no servidor). Cada pessoa vê só as próprias reações; dos outros, só os totais.
 4. **Denunciar** (`report_group_testimonial`): motivo e detalhes. Vai para a moderação. Com 3 denúncias pendentes de pessoas diferentes, o depoimento fica **em análise**: sai da lista dos outros e o autor vê o aviso. Se o admin descartar as denúncias, volta a aparecer; se excluir, some.
-5. **Admin**: lista todos com curtidas e denúncias, destaca os que chegaram a 10 "não me ajudou" e pode editar ou excluir.
+5. **Admin**: lista todos com curtidas e denúncias, destaca os que chegaram a 10 "não me ajudou" e pode editar ou excluir. Editar um depoimento em análise arquiva as denúncias pendentes e ele volta a aparecer para todos.
+   No filtro **Denúncias arquivadas** o admin vê cada denúncia arquivada (quem denunciou, motivo, detalhes, quando e por quem foi arquivada) e pode excluir uma ou todas (`get_admin_archived_testimonial_reports`, `admin_delete_archived_testimonial_reports`). Quem denunciou pode denunciar de novo depois que a denúncia é excluída.
 6. **Favoritar** um grupo deixa ele no topo da lista.
 
 ## Onde está no código
