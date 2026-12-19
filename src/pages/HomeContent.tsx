@@ -42,7 +42,7 @@ const RESOURCES: { icon: LucideIcon; title: string; subtitle: string; to: string
   { icon: BookOpen, title: "Meu Diário", subtitle: "Registros pessoais", to: "/journal", tone: "journal" },
   { icon: ShieldCheck, title: "Plano de Segurança", subtitle: "O que ajuda nas crises e quem chamar", to: "/safety-plan", tone: "safety" },
   { icon: Users2, title: "Grupos de Apoio", subtitle: "Suporte da comunidade", to: "/support-groups", tone: "groups" },
-  { icon: Sprout, title: "Melhorar hábitos", subtitle: "Água, sono, remédio, menos tela e mais", to: "/habitos", tone: "habits" },
+  { icon: Sprout, title: "Melhorar hábitos", subtitle: "Água, sono, remédio, menos tempo de tela e mais", to: "/habitos", tone: "habits" },
 ];
 
 const HomeContent = () => {

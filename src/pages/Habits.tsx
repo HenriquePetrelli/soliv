@@ -58,7 +58,7 @@ const Habits = () => {
               <Sparkles className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
               <h2 className="text-lg font-semibold text-foreground">Comece por um hábito</h2>
               <p className="text-sm text-muted-foreground">
-                Beber água, dormir melhor, tomar o remédio na hora, menos café ou menos tela, parar de fumar ou de beber.
+                Beber água, dormir melhor, tomar o remédio na hora, menos café ou menos tempo de tela, parar de fumar ou de beber.
                 Acompanhe o seu dia e receba lembretes.
               </p>
               <Button onClick={() => navigate('/habitos/novo')} className="min-h-11">
