@@ -180,7 +180,7 @@ export const HABIT_CATALOG: Record<HabitKind, HabitCatalogEntry> = {
   meals: {
     kind: "meals",
     group: "daily",
-    title: "Comer nos horários",
+    title: "Alimentar-se no horário",
     shortName: "Refeições",
     description: "Marque as refeições do dia, sem calorias. Ficar muitas horas sem comer piora a ansiedade.",
     unit: "count",
@@ -212,7 +212,7 @@ export const HABIT_CATALOG: Record<HabitKind, HabitCatalogEntry> = {
   screen_time: {
     kind: "screen_time",
     group: "daily",
-    title: "Menos tela",
+    title: "Menos tempo de tela",
     shortName: "Tela",
     description: "Tempo de celular e redes sociais no dia, com limite, e nada de tela 1 hora antes de dormir.",
     unit: "min",
