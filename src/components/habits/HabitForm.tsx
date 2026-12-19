@@ -130,7 +130,6 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
     sleep: 'Adultos costumam precisar de 7 a 9 horas.',
     caffeine: 'Até 400 mg por dia é a referência geral para adultos (cerca de 4 a 5 xícaras de café). Na gravidez, até 200 mg.',
     screen_time: 'Conte o tempo em redes sociais, vídeos e jogos no celular. O próprio celular mostra esse total.',
-    meals: 'Café da manhã, almoço e jantar: 3 é um bom começo.',
     joy: 'Uma por dia já ajuda. Atividades prazerosas são uma das técnicas com mais evidência contra a depressão.',
   };
 
@@ -167,7 +166,13 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
       draft.reminder_start = '00:00';
       draft.reminder_end = '23:59';
     } else if (!quit) {
-      const goalValue = num(goal);
+      // Refeições: a meta é o número de refeições escolhidas, e cada uma vale uma vez por dia.
+      const mealCount = Object.values(mealTimes).filter((t) => t && isValidTime(t)).length;
+      if (kind === 'meals' && mealCount === 0) {
+        setError('Escolha ao menos uma refeição.');
+        return;
+      }
+      const goalValue = kind === 'meals' ? mealCount : num(goal);
       if (!(goalValue >= catalog.goalMin! && goalValue <= catalog.goalMax!)) {
         setError(`${limit ? 'O limite' : 'A meta'} precisa ficar entre ${formatHabitAmount(kind, catalog.goalMin!)} e ${formatHabitAmount(kind, catalog.goalMax!)}.`);
         return;
@@ -311,15 +316,17 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
               Voltar à meta sugerida: {formatAmount('ml', suggestedWater)} por dia
             </button>
           )}
-          <NumberField
-            id="habit-goal"
-            label={limit ? 'Limite por dia' : 'Meta diária'}
-            value={goal}
-            onChange={setGoal}
-            suffix={goalSuffix}
-            step={String(catalog.goalStep)}
-            hint={goalHint[kind]}
-          />
+          {kind !== 'meals' && (
+            <NumberField
+              id="habit-goal"
+              label={limit ? 'Limite por dia' : 'Meta diária'}
+              value={goal}
+              onChange={setGoal}
+              suffix={goalSuffix}
+              step={String(catalog.goalStep)}
+              hint={goalHint[kind]}
+            />
+          )}
           {kind === 'caffeine' && (
             <div className="space-y-1.5">
               <Label htmlFor="habit-cutoff">Último café do dia até</Label>
@@ -336,8 +343,10 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
           )}
           {kind === 'meals' && (
             <fieldset className="space-y-2">
-              <legend className="text-sm font-medium">Horário de cada refeição</legend>
-              <p className="text-xs text-muted-foreground">Ligue as refeições em que você quer lembrete e ajuste o horário.</p>
+              <legend className="text-sm font-medium">Suas refeições do dia</legend>
+              <p className="text-xs text-muted-foreground">
+                Ligue as refeições que você faz e ajuste o horário. Só elas aparecem para marcar, uma vez cada, e o lembrete chega no horário.
+              </p>
               {MEALS.map((meal) => {
                 const on = Boolean(mealTimes[meal.key]);
                 return (

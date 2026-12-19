@@ -435,6 +435,16 @@ export const shiftTime = (time: string, minutes: number): string => {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 };
 
+/**
+ * As refeições que a pessoa escolheu no hábito, na ordem do dia. Cada uma vale
+ * uma vez por dia, então o total nunca passa do que foi planejado. Hábito
+ * antigo sem refeições escolhidas: café da manhã, almoço e jantar.
+ */
+export const plannedMeals = (habit: Pick<UserHabit, "settings">) => {
+  const chosen = MEALS.filter((m) => habit.settings.meal_times?.[m.key]);
+  return chosen.length ? chosen : MEALS.filter((m) => m.key !== "snack");
+};
+
 /** Botões de registro do hábito. `all` traz todos (tela de detalhe); senão, os principais. */
 export const quickItemsFor = (habit: Pick<UserHabit, "kind" | "settings">, all = false): QuickItem[] => {
   const catalog = HABIT_CATALOG[habit.kind];
@@ -451,7 +461,7 @@ export const quickItemsFor = (habit: Pick<UserHabit, "kind" | "settings">, all =
         details: { drink: d.key },
       }));
     case "meals":
-      return MEALS.map((m) => ({ key: m.key, label: m.label, amount: 1, details: { meal: m.key }, once: m.key !== "snack" }));
+      return plannedMeals(habit).map((m) => ({ key: m.key, label: m.label, amount: 1, details: { meal: m.key }, once: true }));
     case "medication":
       return medicationTimes(habit).map((t) => ({ key: t, label: t, amount: 1, details: { slot: t }, once: true }));
     case "joy": {

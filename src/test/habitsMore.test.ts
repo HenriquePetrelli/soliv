@@ -68,15 +68,20 @@ describe('novos hábitos do dia', () => {
     expect(habitTitle({ kind: 'medication', title: 'Sertralina' })).toBe('Sertralina');
   });
 
-  it('refeições: uma vez por dia, exceto lanche; tocar de novo encontra o registro para desfazer', () => {
+  it('refeições: só as escolhidas, uma vez por dia; tocar de novo encontra o registro para desfazer', () => {
+    const three = quickItemsFor({ kind: 'meals', settings: { meal_times: { dinner: '19:30', breakfast: '08:00', lunch: '12:30' } } });
+    expect(three.map((i) => i.label)).toEqual(['Café da manhã', 'Almoço', 'Jantar']);
+    expect(three.every((i) => i.once)).toBe(true);
+    const four = quickItemsFor({ kind: 'meals', settings: { meal_times: { breakfast: '08:00', lunch: '12:30', snack: '16:00', dinner: '19:30' } } });
+    const snack = four.find((i) => i.key === 'snack')!;
+    expect(snack.once).toBe(true);
+    // Hábito antigo, sem refeições escolhidas: as três principais.
     const items = quickItemsFor({ kind: 'meals', settings: {} });
-    expect(items.map((i) => i.label)).toEqual(['Café da manhã', 'Almoço', 'Lanche', 'Jantar']);
+    expect(items.map((i) => i.label)).toEqual(['Café da manhã', 'Almoço', 'Jantar']);
     const lunch = items.find((i) => i.key === 'lunch')!;
-    const snack = items.find((i) => i.key === 'snack')!;
     const events = [event('2026-10-05', 1, { meal: 'lunch' })];
     expect(onceEventFor(events, lunch, '2026-10-05')?.details.meal).toBe('lunch');
     expect(onceEventFor(events, lunch, '2026-10-06')).toBeUndefined();
-    expect(snack.once).toBe(false);
   });
 
   it('cafeína: bebidas com mg; na tela de detalhe, todas', () => {

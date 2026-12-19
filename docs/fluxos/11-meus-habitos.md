@@ -8,7 +8,7 @@
 
 Dois tipos de hábito:
 
-- **Hábitos do dia**: água, sono, movimento, menos cafeína, comer nos horários, tomar o remédio, menos tela e "algo que me faz bem".
+- **Hábitos do dia**: água, sono, movimento, menos cafeína, alimentar-se no horário, tomar o remédio, menos tempo de tela e "algo que me faz bem".
 - **Largar um hábito**: cigarro, álcool ou outro com nome livre, com contador ao vivo.
 
 São no máximo 10 hábitos ativos, um de cada tipo (remédio e "largar outro" podem repetir). São **dados de saúde**: só o próprio paciente vê. Nem o psicólogo nem a equipe do app têm acesso.
@@ -42,7 +42,7 @@ São no máximo 10 hábitos ativos, um de cada tipo (remédio e "largar outro" p
 - **Menos cafeína** e **menos tela** são hábitos de **limite**: anel vermelho e aviso ao passar.
   - Cafeína: bebidas com mg aproximados e 400 mg por dia como referência.
   - Tela: minutos de tela e "sem tela 1 h antes de dormir".
-- **Comer nos horários**: café da manhã, almoço, lanche e jantar, sem calorias, com a pergunta opcional "antes de comer, você estava…". Calorias e dietas ficaram de fora de propósito, pelo risco de transtorno alimentar.
+- **Alimentar-se no horário**: a pessoa escolhe as refeições que faz (café da manhã, almoço, lanche, jantar) e o horário de cada uma. Só as escolhidas aparecem para marcar, cada uma uma vez por dia (tocar de novo desmarca), e a meta é o número delas: não dá para passar do planejado, e ao completar o app diz "todas marcadas", sem "meta batida". Sem calorias, com a pergunta opcional "antes de comer, você estava…". Calorias e dietas ficaram de fora de propósito, pelo risco de transtorno alimentar.
 - **Tomar o remédio**: nome e até 6 horários, com % de doses na semana. O app não orienta dose.
 - **Algo que me faz bem**: atividades favoritas e "como você se sente agora?".
 

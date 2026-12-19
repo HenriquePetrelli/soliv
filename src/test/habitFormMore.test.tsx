@@ -59,7 +59,7 @@ describe('formulário dos novos hábitos', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ daily_goal: 1, settings: { activities: ['Tricô'] } }));
   });
 
-  it('refeições: um horário por refeição, com lembrete ligado', () => {
+  it('refeições: um horário por refeição, com lembrete ligado; a meta é o número de refeições', () => {
     const onSubmit = vi.fn();
     render(<HabitForm kind="meals" saving={false} onSubmit={onSubmit} />);
     fireEvent.change(screen.getByLabelText('Horário do almoço'), { target: { value: '13:00' } });
@@ -71,8 +71,19 @@ describe('formulário dos novos hábitos', () => {
         kind: 'meals',
         reminders_enabled: true,
         reminder_start: '00:00',
+        daily_goal: 3,
         settings: { meal_times: { breakfast: '08:00', lunch: '13:00', snack: '16:00' } },
       }),
     );
+    expect(screen.queryByLabelText('Meta diária')).not.toBeInTheDocument();
+  });
+
+  it('refeições: pede ao menos uma refeição', () => {
+    const onSubmit = vi.fn();
+    render(<HabitForm kind="meals" saving={false} onSubmit={onSubmit} />);
+    for (const name of ['Café da manhã', 'Almoço', 'Jantar']) fireEvent.click(screen.getByRole('switch', { name }));
+    fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByText('Escolha ao menos uma refeição.')).toBeInTheDocument();
   });
 });

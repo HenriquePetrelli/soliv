@@ -59,7 +59,7 @@ const DailyHabitCard = ({ habit, events, onLog, onOpen, onToggleOffline, compact
           <p className="font-semibold text-foreground">{habitTitle(habit)}</p>
           <p className={cn('text-sm', over ? 'font-medium text-destructive' : 'text-muted-foreground')}>
             {dailySummary(habit, total)}
-            {done && <span className="ml-1 font-medium" style={{ color }}>· meta batida!</span>}
+            {done && <span className="ml-1 font-medium" style={{ color }}>{habit.kind === 'meals' ? '· todas marcadas' : '· meta batida!'}</span>}
           </p>
           {streak > 0 && (
             <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">

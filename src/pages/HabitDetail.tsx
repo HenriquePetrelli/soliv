@@ -161,6 +161,10 @@ const DailyDetail = ({
         : `Ainda cabem ${formatHabitAmount(habit.kind, goal - total)} no limite de hoje`;
     }
     const remaining = Math.max(0, goal - total);
+    if (habit.kind === 'meals') {
+      if (remaining === 0) return 'Todas as refeições de hoje marcadas';
+      return `${remaining === 1 ? 'Falta' : 'Faltam'} ${formatHabitAmount(habit.kind, remaining)} hoje`;
+    }
     if (remaining === 0) return 'Meta de hoje batida!';
     return `${remaining === 1 ? 'Falta' : 'Faltam'} ${formatHabitAmount(habit.kind, remaining)} para a meta de hoje`;
   })();

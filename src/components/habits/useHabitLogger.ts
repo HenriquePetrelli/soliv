@@ -60,6 +60,8 @@ export const useHabitLogger = (logIntake: LogIntake, deleteEvent: DeleteEvent) =
           if (habit.kind === 'caffeine' && cutoff && nowHHMM() > cutoff) {
             message += ` Depois das ${cutoff}, a cafeína pode atrapalhar o sono.`;
           }
+        } else if (habit.kind === 'meals' && before < goal && after >= goal) {
+          message = 'Todas as refeições de hoje marcadas';
         } else if (before < goal && after >= goal) {
           message = `Meta do dia batida! ${habitTitle(habit)}`;
         } else if (habit.kind === 'medication') {
