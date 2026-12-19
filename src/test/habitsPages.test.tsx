@@ -100,7 +100,7 @@ describe('adicionar hábito', () => {
   it('cria o hábito de água com a meta sugerida pelo peso e lembretes', async () => {
     renderAt('/habitos/novo/water');
     fireEvent.change(await screen.findByLabelText('Seu peso (opcional)'), { target: { value: '70' } });
-    fireEvent.click(screen.getByText(/Usar a meta sugerida: 2,45 L/));
+    expect(screen.getByLabelText('Meta diária')).toHaveValue(2450);
     fireEvent.click(screen.getByRole('button', { name: 'Começar' }));
 
     await waitFor(() => expect(fakeDb.tables.user_habits).toHaveLength(1));

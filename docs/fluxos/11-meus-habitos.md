@@ -37,7 +37,7 @@ São no máximo 10 hábitos ativos, um de cada tipo (remédio e "largar outro" p
 ## Como funciona
 
 ### Hábitos do dia
-- **Água**: meta sugerida de 35 ml por kg, copos rápidos configuráveis, desfazer, gráfico de 7 dias, sequência e recorde.
+- **Água**: a meta muda sozinha para 35 ml por kg ao digitar o peso (dá para ajustar e voltar à sugerida), copos rápidos configuráveis, desfazer, gráfico de 7 dias, sequência e recorde.
 - **Sono e movimento**: registro do dia contra uma meta.
 - **Menos cafeína** e **menos tela** são hábitos de **limite**: anel vermelho e aviso ao passar.
   - Cafeína: bebidas com mg aproximados e 400 mg por dia como referência.

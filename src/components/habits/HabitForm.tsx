@@ -113,7 +113,12 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
   const [reminderInterval, setReminderInterval] = useState(String(habit?.reminder_interval_minutes ?? catalog.defaultReminder.interval ?? 120));
   const [error, setError] = useState<string | null>(null);
 
-  const suggestedWater = useMemo(() => (weight ? waterGoalFromWeight(num(weight)) : null), [weight]);
+  const suggestedWater = useMemo(() => (num(weight) > 0 ? waterGoalFromWeight(num(weight)) : null), [weight]);
+  // Água: ao digitar o peso, a meta passa a ser a sugerida (35 ml por kg); a pessoa ainda pode ajustá-la.
+  const changeWeight = (value: string) => {
+    setWeight(value);
+    if (num(value) > 0) setGoal(String(waterGoalFromWeight(num(value))));
+  };
   const usesInterval = kind === 'water';
   const limit = isLimitHabit(kind);
   // Remédio avisa nos horários das doses; tela, 1 hora antes de dormir.
@@ -296,14 +301,14 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
               id="habit-weight"
               label="Seu peso (opcional)"
               value={weight}
-              onChange={setWeight}
+              onChange={changeWeight}
               suffix="kg"
-              hint="Usamos 35 ml por kg para sugerir uma meta. Você pode ajustar."
+              hint="A meta muda para 35 ml por kg. Você pode ajustar."
             />
           )}
-          {suggestedWater && (
+          {suggestedWater && num(goal) !== suggestedWater && (
             <button type="button" className="text-sm font-medium text-primary underline underline-offset-2" onClick={() => setGoal(String(suggestedWater))}>
-              Usar a meta sugerida: {formatAmount('ml', suggestedWater)} por dia
+              Voltar à meta sugerida: {formatAmount('ml', suggestedWater)} por dia
             </button>
           )}
           <NumberField
