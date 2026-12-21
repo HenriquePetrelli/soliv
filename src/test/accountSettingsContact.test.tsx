@@ -9,7 +9,7 @@ const toastSpy = vi.fn();
 vi.mock('@/integrations/supabase/client', () => ({ supabase: fakeSupabase }));
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: toastSpy }) }));
 vi.mock('@/lib/currentUser', () => ({
-  getSessionUser: async () => ({ data: { user: { id: USER_ID, email: 'ana@teste.local' } }, error: null }),
+  getSessionUser: async () => ({ data: { user: { id: USER_ID, email: 'ana@teste.local', user_metadata: { full_name: 'Ana Teste' } } }, error: null }),
 }));
 vi.mock('@/components/DeleteAccountCard', () => ({ default: () => null }));
 
@@ -92,5 +92,15 @@ describe('alterar dados da conta do paciente', () => {
     fireEvent.click(screen.getByRole('button', { name: /Salvar Informações/ }));
     await waitFor(() => expect(fakeDb.authUpdates).toEqual([{ email: 'nova@teste.local' }]));
     expect(await screen.findByText(/Confirmação pendente para nova@teste.local/)).toBeInTheDocument();
+  });
+
+  it('nome novo vai também para o login, que a barra lateral usa', async () => {
+    renderPage();
+    const name = await screen.findByLabelText('Nome Completo');
+    fireEvent.change(name, { target: { value: 'Rodrigo Teste' } });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar Informações/ }));
+    await waitFor(() => expect(fakeDb.authUpdates).toEqual([{ data: { full_name: 'Rodrigo Teste' } }]));
+    expect(fakeDb.rows('profiles')[0].full_name).toBe('Rodrigo Teste');
+    expect(fakeDb.rows('patients')[0].full_name).toBe('Rodrigo Teste');
   });
 });

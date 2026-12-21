@@ -113,10 +113,17 @@ const AccountSettings = () => {
 
       if (patientError) throw patientError;
 
+      // O nome também fica no login (user_metadata), que a barra lateral e o
+      // topo usam; sem isto eles continuavam com o nome antigo.
+      const nameChanged = fullName !== (user.user_metadata?.full_name ?? "");
       // E-mail: o Supabase manda um link de confirmação e só troca depois dele.
       const emailChanged = email !== (user.email || "").toLowerCase();
+      if (nameChanged && !emailChanged) {
+        const { error: nameError } = await supabase.auth.updateUser({ data: { full_name: fullName } });
+        if (nameError) throw nameError;
+      }
       if (emailChanged) {
-        const { error: emailError } = await supabase.auth.updateUser({ email });
+        const { error: emailError } = await supabase.auth.updateUser({ email, ...(nameChanged ? { data: { full_name: fullName } } : {}) });
         if (emailError) throw emailError;
         setPendingEmail(email);
         toast({

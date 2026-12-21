@@ -127,6 +127,9 @@ const PsychologistProfile = () => {
     try {
       await updatePsych({ full_name: tempName.trim() });
       await supabase.from('profiles').update({ full_name: tempName.trim() }).eq('user_id', userId!);
+      // O nome também fica no login (user_metadata), que a barra lateral e o topo usam.
+      const { error: nameError } = await supabase.auth.updateUser({ data: { full_name: tempName.trim() } });
+      if (nameError) throw nameError;
       setFullName(tempName.trim());
       setEditName(false);
       toast({ title: 'Nome atualizado' });
