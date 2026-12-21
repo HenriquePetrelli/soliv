@@ -50,7 +50,7 @@ Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no top
 3. Psicólogo em análise vê "Seu cadastro ainda está sendo analisado"; recusado vê o aviso de recusa.
 
 ### Recuperar senha
-"Esqueci a senha" manda um e-mail com link para `/reset-password`. Ali a pessoa define a nova senha. Link vencido ou já usado mostra o aviso e permite pedir outro. Conta bloqueada não troca a senha durante o bloqueio (o Supabase recusa o link, porque o login está suspenso): a tela diz "Sua conta está bloqueada no momento. A troca de senha fica liberada quando o bloqueio terminar.", em vez de "link vencido".
+"Esqueci a senha" manda um e-mail com link para `/reset-password`. Ali a pessoa define a nova senha. Link vencido ou já usado mostra "Este link expirou. Peça um novo e tente novamente." e permite pedir outro. Conta bloqueada não troca a senha durante o bloqueio (o Supabase recusa o link, porque o login está suspenso): a tela diz "Sua conta está bloqueada no momento. A troca de senha fica liberada quando o bloqueio terminar.", em vez do aviso de link expirado.
 
 O e-mail (e os outros e-mails de login: confirmar cadastro, trocar e-mail, convite, link e código) é do Supabase, com os modelos em português e a logo do Veliv de `supabase/templates/`. A configuração no painel está em `docs/emails-de-autenticacao.md`.
 

@@ -137,7 +137,7 @@ const ResetPassword = () => {
             {state === 'invalid' && (
               <div className="space-y-4 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Este link de recuperação venceu ou já foi usado. Peça um novo; ele chega no seu e-mail em instantes.
+                  Este link expirou. Peça um novo e tente novamente.
                 </p>
                 <Button className="w-full min-h-11" onClick={() => setResendOpen(true)}>
                   Pedir um novo link

@@ -66,7 +66,7 @@ Supabase → **Authentication → Emails → Templates**. Para cada modelo, troq
 1. No app publicado, tela de entrada → **Esqueci minha senha** com um e-mail que **não** é da equipe do Supabase.
 2. O e-mail chega com remetente "Veliv", assunto "Redefina sua senha do Veliv", logo no topo e tudo em português.
 3. "Criar nova senha" abre a tela de nova senha do app; depois de trocar, entrar com a senha nova funciona.
-4. Usar o mesmo link de novo: o app avisa que o link venceu ou já foi usado.
+4. Usar o mesmo link de novo: o app avisa "Este link expirou. Peça um novo e tente novamente."
 
 ## Onde está
 

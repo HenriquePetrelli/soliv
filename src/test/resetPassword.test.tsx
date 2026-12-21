@@ -63,7 +63,7 @@ describe('troca de senha pelo link do e-mail', () => {
     fakeDb.currentUserId = null;
     window.location.hash = '#error=access_denied&error_code=otp_expired';
     renderPage();
-    expect(await screen.findByText(/venceu ou já foi usado/)).toBeInTheDocument();
+    expect(await screen.findByText(/Este link expirou. Peça um novo e tente novamente./)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pedir um novo link' })).toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe('troca de senha pelo link do e-mail', () => {
     window.location.hash = '#error=access_denied&error_code=user_banned&error_description=User+is+banned';
     renderPage();
     expect(await screen.findByText(/Sua conta está bloqueada no momento/)).toBeInTheDocument();
-    expect(screen.queryByText(/venceu ou já foi usado/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Este link expirou. Peça um novo e tente novamente./)).not.toBeInTheDocument();
   });
 
   it('conta bloqueada: recusa ao ler a conta, depois de abrir o link', async () => {
