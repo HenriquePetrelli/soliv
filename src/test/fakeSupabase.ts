@@ -358,6 +358,8 @@ export class FakeDB {
   functionHandlers: Record<string, (body: any) => { data: any; error: any }> = {};
   authUpdates: Row[] = [];
   authUpdateError: any = null;
+  /** Erro devolvido por auth.initialize() (link do e-mail recusado ao abrir). */
+  authInitError: any = null;
   /** Handlers extras/sobrepostos por teste, além dos padrões em DEFAULT_RPC_HANDLERS. */
   rpcHandlers: Record<string, RpcHandler> = {};
 
@@ -398,6 +400,7 @@ export class FakeDB {
           data: { user: this.currentUserId ? { id: this.currentUserId } : null },
           error: this.currentUserId ? null : { message: 'not authenticated' },
         }),
+        initialize: async () => ({ error: this.authInitError }),
         getSession: async () => ({
           data: { session: this.currentUserId ? { user: { id: this.currentUserId } } : null },
           error: null,

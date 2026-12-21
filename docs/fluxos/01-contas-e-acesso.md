@@ -50,7 +50,7 @@ Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no top
 3. Psicólogo em análise vê "Seu cadastro ainda está sendo analisado"; recusado vê o aviso de recusa.
 
 ### Recuperar senha
-"Esqueci a senha" manda um e-mail com link para `/reset-password`. Ali a pessoa define a nova senha. Link vencido ou já usado mostra o aviso e permite pedir outro.
+"Esqueci a senha" manda um e-mail com link para `/reset-password`. Ali a pessoa define a nova senha. Link vencido ou já usado mostra o aviso e permite pedir outro. Conta bloqueada não troca a senha durante o bloqueio (o Supabase recusa o link, porque o login está suspenso): a tela diz "Sua conta está bloqueada no momento. A troca de senha fica liberada quando o bloqueio terminar.", em vez de "link vencido".
 
 O e-mail (e os outros e-mails de login: confirmar cadastro, trocar e-mail, convite, link e código) é do Supabase, com os modelos em português e a logo do Veliv de `supabase/templates/`. A configuração no painel está em `docs/emails-de-autenticacao.md`.
 
@@ -82,7 +82,7 @@ Desativa o push daquele aparelho e encerra a sessão em todos os aparelhos. Se o
 ### Teste manual
 1. **Cadastro de paciente** com senha `abc123` → recusa ("A senha precisa ter pelo menos 8 caracteres, com letras e números, e não pode ser uma senha que já apareceu em vazamentos na internet."). Com `calma2024` → cria a conta e entra na Home.
 2. **Login com senha errada** → "Email ou senha incorretos".
-3. **Recuperar senha**: pedir o link, abrir, definir a nova senha, entrar com ela.
+3. **Recuperar senha**: pedir o link, abrir, definir a nova senha, entrar com ela. Com a conta bloqueada, o link mostra o aviso de bloqueio e a senha não muda.
 4. **Sair** → volta para o login; voltar no navegador não reabre a área logada.
 5. **Cadastro de psicólogo** → tentar entrar → "em análise". Aprovar no admin → entrar → painel do psicólogo.
 6. **Documento do psicólogo**: cadastrar com um PNG ou PDF → cadastro concluído e o admin abre o documento. Escolher um arquivo `.docx` ou de 6 MB → o campo fica vermelho com o motivo e o cadastro não é enviado.

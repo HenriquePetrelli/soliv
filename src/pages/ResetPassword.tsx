@@ -15,14 +15,24 @@ import { getAuthErrorMessage } from '@/utils/errorMessage';
 
 
 /**
+ * Conta bloqueada pelo admin: o login fica suspenso no Supabase pelo período
+ * do bloqueio, e ele recusa também o link de recuperação ("User is banned").
+ */
+const isBlockedAuthError = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+  const e = error as { code?: unknown; message?: unknown; details?: { code?: unknown } };
+  return e.code === 'user_banned' || e.details?.code === 'user_banned' || /banned/i.test(String(e.message ?? ''));
+};
+
+/**
  * Destino do link "Recuperar senha" enviado por e-mail. O cliente do Supabase
  * lê o token do link e abre uma sessão temporária de recuperação; aqui a
  * pessoa define a nova senha. Link vencido ou já usado cai no aviso com a
- * opção de pedir outro.
+ * opção de pedir outro; conta bloqueada vê o aviso de bloqueio.
  */
 const ResetPassword = () => {
   const navigate = useNavigate();
-  const [state, setState] = useState<'checking' | 'ready' | 'invalid' | 'done'>('checking');
+  const [state, setState] = useState<'checking' | 'ready' | 'invalid' | 'blocked' | 'done'>('checking');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
@@ -33,8 +43,12 @@ const ResetPassword = () => {
   useEffect(() => {
     // O Supabase devolve erros do link no fragmento (#error=...&error_code=otp_expired).
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    if (hash.get('error') || new URLSearchParams(window.location.search).get('error')) {
-      setState('invalid');
+    const search = new URLSearchParams(window.location.search);
+    const urlError = hash.get('error') || search.get('error');
+    if (urlError) {
+      const code = hash.get('error_code') || search.get('error_code');
+      const description = hash.get('error_description') || search.get('error_description');
+      setState(isBlockedAuthError({ code, message: description }) ? 'blocked' : 'invalid');
       return;
     }
 
@@ -49,6 +63,14 @@ const ResetPassword = () => {
     });
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) markReady();
+    });
+    // O link pode ser recusado depois de aberto (ao ler a conta): o erro fica
+    // no resultado da inicialização do cliente.
+    supabase.auth.initialize().then(({ error: initError }) => {
+      if (!settled && isBlockedAuthError(initError)) {
+        settled = true;
+        setState('blocked');
+      }
     });
     // Sem sessão depois de alguns segundos: o link não serviu.
     const timeout = window.setTimeout(() => {
@@ -77,6 +99,10 @@ const ResetPassword = () => {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
+        if (isBlockedAuthError(updateError)) {
+          setState('blocked');
+          return;
+        }
         setError(getAuthErrorMessage(updateError, 'Não foi possível trocar a senha. Peça um novo link e tente de novo.'));
         return;
       }
@@ -117,6 +143,17 @@ const ResetPassword = () => {
                   Pedir um novo link
                 </Button>
                 <Button variant="ghost" className="w-full" onClick={() => navigate(LOGIN_PATH, { replace: true })}>
+                  Voltar para o login
+                </Button>
+              </div>
+            )}
+
+            {state === 'blocked' && (
+              <div className="space-y-4 text-center">
+                <p role="alert" className="text-sm text-muted-foreground">
+                  Sua conta está bloqueada no momento. A troca de senha fica liberada quando o bloqueio terminar.
+                </p>
+                <Button className="w-full min-h-11" onClick={() => navigate(LOGIN_PATH, { replace: true })}>
                   Voltar para o login
                 </Button>
               </div>

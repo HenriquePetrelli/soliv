@@ -24,6 +24,7 @@ beforeEach(() => {
   fakeDb.tables = {};
   fakeDb.authUpdates = [];
   fakeDb.authUpdateError = null;
+  fakeDb.authInitError = null;
   fakeDb.authListeners = [];
   window.location.hash = '';
 });
@@ -64,5 +65,30 @@ describe('troca de senha pelo link do e-mail', () => {
     renderPage();
     expect(await screen.findByText(/venceu ou já foi usado/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Pedir um novo link' })).toBeInTheDocument();
+  });
+
+  it('conta bloqueada: o link recusado mostra o bloqueio, não "link vencido"', async () => {
+    fakeDb.currentUserId = null;
+    window.location.hash = '#error=access_denied&error_code=user_banned&error_description=User+is+banned';
+    renderPage();
+    expect(await screen.findByText(/Sua conta está bloqueada no momento/)).toBeInTheDocument();
+    expect(screen.queryByText(/venceu ou já foi usado/)).not.toBeInTheDocument();
+  });
+
+  it('conta bloqueada: recusa ao ler a conta, depois de abrir o link', async () => {
+    fakeDb.currentUserId = null;
+    fakeDb.authInitError = { code: 'user_banned', message: 'User is banned' };
+    renderPage();
+    expect(await screen.findByText(/Sua conta está bloqueada no momento/)).toBeInTheDocument();
+  });
+
+  it('conta bloqueada: recusa ao salvar a senha', async () => {
+    fakeDb.currentUserId = 'u1';
+    fakeDb.authUpdateError = { code: 'user_banned', message: 'User is banned' };
+    renderPage();
+    fireEvent.change(await screen.findByLabelText('Nova senha'), { target: { value: 'novaSenha1' } });
+    fireEvent.change(screen.getByLabelText('Repita a nova senha'), { target: { value: 'novaSenha1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar nova senha' }));
+    expect(await screen.findByText(/Sua conta está bloqueada no momento/)).toBeInTheDocument();
   });
 });
