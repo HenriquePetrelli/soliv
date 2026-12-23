@@ -11,6 +11,8 @@ import type { HabitDraft } from '@/hooks/useHabits';
 import {
   HABIT_CATALOG,
   JOY_ACTIVITIES,
+  joyActivityName,
+  joyActivityNames,
   MEALS,
   plannedMeals,
   formatAmount,
@@ -104,7 +106,7 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
   const [cutoff, setCutoff] = useState(settings.cutoff_time ?? '14:00');
   const [doseTimes, setDoseTimes] = useState<string[]>(settings.times?.length ? settings.times : ['08:00']);
   const [bedtime, setBedtime] = useState(settings.bedtime ?? '23:00');
-  const [activities, setActivities] = useState<string[]>(settings.activities ?? catalog.defaultSettings.activities ?? []);
+  const [activities, setActivities] = useState<string[]>(joyActivityNames(settings.activities ?? catalog.defaultSettings.activities ?? []));
   const [newActivity, setNewActivity] = useState('');
   // Refeições: horário de cada uma; sem horário = sem lembrete daquela refeição.
   // Hábito antigo sem refeição escolhida: abre com as que o app já mostra para marcar (café, almoço e jantar).
@@ -420,7 +422,7 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
                   className="h-11"
                   disabled={!newActivity.trim() || activities.length >= 12}
                   onClick={() => {
-                    const value = newActivity.trim();
+                    const value = joyActivityName(newActivity.trim());
                     if (value && !activities.includes(value)) setActivities((prev) => [...prev, value]);
                     setNewActivity('');
                   }}

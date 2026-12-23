@@ -48,7 +48,7 @@ describe('formulário dos novos hábitos', () => {
   it('algo que me faz bem: precisa de ao menos uma atividade', () => {
     const onSubmit = vi.fn();
     render(<HabitForm kind="joy" saving={false} onSubmit={onSubmit} />);
-    for (const name of ['Ler', 'Ouvir música', 'Caminhar', 'Cozinhar']) {
+    for (const name of ['Leitura', 'Ouvir música', 'Caminhada', 'Cozinhar']) {
       fireEvent.click(screen.getByRole('button', { name }));
     }
     fireEvent.click(screen.getByRole('button', { name: 'Começar' }));

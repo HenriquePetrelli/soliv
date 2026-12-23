@@ -92,9 +92,16 @@ describe('novos hábitos do dia', () => {
   });
 
   it('algo que me faz bem: favoritas primeiro', () => {
-    const items = quickItemsFor({ kind: 'joy', settings: { activities: ['Tricô', 'Ler'] } });
-    expect(items.map((i) => i.label)).toEqual(['Tricô', 'Ler']);
+    const items = quickItemsFor({ kind: 'joy', settings: { activities: ['Tricô', 'Leitura'] } });
+    expect(items.map((i) => i.label)).toEqual(['Tricô', 'Leitura']);
     expect(quickItemsFor({ kind: 'joy', settings: { activities: ['Tricô'] } }, true)[0].label).toBe('Tricô');
+  });
+
+  it('algo que me faz bem: nomes antigos viram os novos, sem repetir', () => {
+    const settings = { activities: ['Ler', 'Caminhar', 'Ver um filme ou série', 'Leitura'] };
+    const labels = quickItemsFor({ kind: 'joy', settings }, true).map((i) => i.label);
+    expect(labels.slice(0, 3)).toEqual(['Leitura', 'Caminhada', 'Assistir filme ou série']);
+    expect(labels).toHaveLength(14);
   });
 
   it('desloca horário (lembrete 1 h antes de dormir)', () => {

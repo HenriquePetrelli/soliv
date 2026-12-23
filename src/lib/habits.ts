@@ -238,7 +238,7 @@ export const HABIT_CATALOG: Record<HabitKind, HabitCatalogEntry> = {
     goalStep: 1,
     goalMin: 1,
     goalMax: 5,
-    defaultSettings: { activities: ["Ler", "Ouvir música", "Caminhar", "Cozinhar"] },
+    defaultSettings: { activities: ["Leitura", "Ouvir música", "Caminhada", "Cozinhar"] },
     defaultReminder: { start: "19:00", end: "20:00", interval: null },
   },
   quit_smoking: {
@@ -395,11 +395,11 @@ export const MEALS: { key: MealKey; label: string; defaultTime: string }[] = [
 ];
 
 export const JOY_ACTIVITIES = [
-  "Ler",
+  "Leitura",
   "Ouvir música",
-  "Caminhar",
+  "Caminhada",
   "Cozinhar",
-  "Ver um filme ou série",
+  "Assistir filme ou série",
   "Desenhar ou pintar",
   "Tocar um instrumento",
   "Cuidar de plantas",
@@ -410,6 +410,19 @@ export const JOY_ACTIVITIES = [
   "Encontrar alguém",
   "Escrever",
 ] as const;
+
+/** Nomes antigos, ainda gravados em hábitos e registros de quem já usava o app. */
+const RENAMED_JOY_ACTIVITIES = new Map([
+  ["Ler", "Leitura"],
+  ["Caminhar", "Caminhada"],
+  ["Ver um filme ou série", "Assistir filme ou série"],
+]);
+
+/** Nome atual de uma atividade (as criadas pela pessoa ficam como estão). */
+export const joyActivityName = (name: string): string => RENAMED_JOY_ACTIVITIES.get(name) ?? name;
+
+/** Atividades com o nome atual, sem repetição. */
+export const joyActivityNames = (names: readonly string[]): string[] => [...new Set(names.map(joyActivityName))];
 
 /** Como a pessoa estava antes de comer (opcional; liga comida e emoção, sem julgar). */
 export const MEAL_FEELINGS = ["Com fome", "Ansioso(a)", "Entediado(a)", "Triste", "Tranquilo(a)"] as const;
@@ -465,7 +478,7 @@ export const quickItemsFor = (habit: Pick<UserHabit, "kind" | "settings">, all =
     case "medication":
       return medicationTimes(habit).map((t) => ({ key: t, label: t, amount: 1, details: { slot: t }, once: true }));
     case "joy": {
-      const favorites = habit.settings.activities?.length ? habit.settings.activities : [...JOY_ACTIVITIES].slice(0, 4);
+      const favorites = habit.settings.activities?.length ? joyActivityNames(habit.settings.activities) : [...JOY_ACTIVITIES].slice(0, 4);
       const list = all ? [...new Set([...favorites, ...JOY_ACTIVITIES])] : favorites.slice(0, 3);
       return list.map((a) => ({ key: a, label: a, amount: 1, details: { activity: a } }));
     }

@@ -4,7 +4,7 @@
 // Remédio fica de fora de propósito: não cabe ao app sugerir relação entre
 // tomar o remédio e o humor.
 
-import { addDays, localDateString, totalsByDate, type HabitEvent, type HabitKind, type UserHabit } from '@/lib/habits';
+import { addDays, joyActivityName, localDateString, totalsByDate, type HabitEvent, type HabitKind, type UserHabit } from '@/lib/habits';
 
 export interface Insight {
   key: string;
@@ -84,7 +84,8 @@ export const computeInsights = (
     const better = new Map<string, number>();
     for (const e of events) {
       if (e.habit_id !== joyHabit.id || e.details?.feeling !== 'better' || typeof e.details?.activity !== 'string') continue;
-      better.set(e.details.activity, (better.get(e.details.activity) ?? 0) + 1);
+      const activity = joyActivityName(e.details.activity);
+      better.set(activity, (better.get(activity) ?? 0) + 1);
     }
     const [top] = [...better.entries()].sort((a, b) => b[1] - a[1]);
     if (top && top[1] >= MIN_DAYS_EACH) {

@@ -31,6 +31,7 @@ import {
   CAFFEINE_DRINKS,
   HABIT_CATALOG,
   JOY_FEELINGS,
+  joyActivityName,
   KCAL_PER_DRINK,
   MEALS,
   MEAL_FEELINGS,
@@ -102,7 +103,7 @@ const entryLabel = (habit: UserHabit, entry: HabitEvent) => {
     return drink ? `${drink} · ${formatHabitAmount('caffeine', entry.amount ?? 0)}` : formatHabitAmount('caffeine', entry.amount ?? 0);
   }
   if (habit.kind === 'medication') return `Dose das ${String(d.slot ?? '')}`;
-  if (habit.kind === 'joy') return String(d.activity ?? 'Atividade');
+  if (habit.kind === 'joy') return joyActivityName(String(d.activity ?? 'Atividade'));
   return formatHabitAmount(habit.kind, entry.amount ?? 0);
 };
 
