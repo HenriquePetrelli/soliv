@@ -11,7 +11,7 @@ Ferramentas para usar sozinho, a qualquer hora:
 - **Respiração guiada**: 9 técnicas.
 - **Biblioteca de sons**: 16 faixas em 3 categorias.
 - **Comer com atenção**: exercício de 3 minutos.
-- **Diário privado**: até 2 anotações por dia, só o paciente lê.
+- **Diário privado**: 1 anotação por dia (dá para editar), só o paciente lê.
 
 Tudo conta para as metas da semana, conquistas e Meu progresso (ficha 12).
 
@@ -53,7 +53,7 @@ Exercício guiado de cerca de 3 min, em etapas (`src/lib/mindfulEating.ts`). Tam
 
 ### Diário privado
 - Texto e humor do momento.
-- **Limite de 2 anotações por dia**, contado no horário de Brasília e conferido também no banco (gatilho `enforce_journal_daily_limit`, que também impede data retroativa). Ao atingir o limite, aparece um aviso só, e a janela continua aberta com o texto digitado.
+- **Uma anotação por dia**, contado no horário de Brasília e conferido também no banco (gatilho `enforce_journal_daily_limit`, que também impede data retroativa). Quem já escreveu hoje e toca em Adicionar (+) vê o aviso "Você já escreveu hoje", com o atalho para editar a anotação do dia. Se o limite só for percebido ao salvar, aparece um aviso só, e a janela continua aberta com o texto digitado.
 - Só o paciente lê. Nem o psicólogo nem o admin veem.
 - **Rascunho**: o texto de uma anotação nova fica guardado no aparelho; fechar a janela sem querer ou falhar o envio não perde nada. Sai ao salvar ou ao sair da conta.
 - **Sem duplicar**: a anotação nova leva um id gerado no aparelho; salvar de novo depois de uma resposta perdida não cria outra (nem gasta o limite do dia).
@@ -73,7 +73,7 @@ Exercício guiado de cerca de 3 min, em etapas (`src/lib/mindfulEating.ts`). Tam
 2. Tocar um som de cada categoria → o áudio toca. Testar no celular com a tela bloqueada, se fizer parte da expectativa.
 3. Terminar um som → "Como você se sente?" → o tempo de sons aumenta.
 4. Fazer o exercício de comer com atenção até o fim.
-5. Escrever 2 anotações no diário → a 3ª no mesmo dia é recusada com aviso e o texto fica na janela.
+5. Escrever uma anotação no diário → tocar em (+) de novo no mesmo dia → aviso de uma por dia, com "Editar a de hoje".
 6. Logado como psicólogo, confirmar que não existe acesso ao diário do paciente.
 
 ### Testes automáticos
@@ -96,4 +96,4 @@ Nenhuma conhecida.
 | Som não toca | Navegador bloqueia áudio sem toque do usuário, ou arquivo não carregou | Tocar no play de novo; aba Rede (`/sounds/...mp3`) |
 | Tempo não soma | Saiu com menos de 1 minuto | Esperado: conta a partir de 1 minuto (concluindo, terminando antes ou saindo do som) |
 | Tela apaga na respiração | Navegador sem Wake Lock (iPhone antigo) ou modo economia | Ajustar o bloqueio automático do celular |
-| "Limite diário de 2 anotações" | Regra do diário | Esperado |
+| "É permitida apenas uma anotação por dia" | Regra do diário | Esperado |

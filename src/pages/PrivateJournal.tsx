@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus, BookOpen } from 'lucide-react';
-import { usePrivateJournal, JournalEntry } from '@/hooks/usePrivateJournal';
+import { usePrivateJournal, JOURNAL_LIMIT_MESSAGE, JournalEntry } from '@/hooks/usePrivateJournal';
 import JournalEntryCard from '@/components/journal/JournalEntryCard';
 import JournalEntryModal from '@/components/journal/JournalEntryModal';
 import MoodFilter from '@/components/journal/MoodFilter';
@@ -17,6 +17,7 @@ const PrivateJournal = () => {
     entries,
     loading,
     fetchEntries,
+    getTodayEntry,
     createEntry,
     updateEntry,
     deleteEntry,
@@ -27,6 +28,9 @@ const PrivateJournal = () => {
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
+  // Anotação de hoje já existente: mostra o aviso de uma por dia.
+  const [todayEntry, setTodayEntry] = useState<JournalEntry | null>(null);
+  const [checkingToday, setCheckingToday] = useState(false);
   const [showUpgrade, setShowUpgrade] = useState(false);
   // Plano Grátis: o diário é só para leitura (o banco também recusa).
   const readOnly = usePlanLimits().isFree;
@@ -35,9 +39,16 @@ const PrivateJournal = () => {
     fetchEntries(selectedMood ?? undefined);
   }, [fetchEntries, selectedMood]);
 
-  const handleCreateEntry = () => {
+  const handleCreateEntry = async () => {
     if (readOnly) {
       setShowUpgrade(true);
+      return;
+    }
+    setCheckingToday(true);
+    const existing = await getTodayEntry();
+    setCheckingToday(false);
+    if (existing) {
+      setTodayEntry(existing);
       return;
     }
     setEditingEntry(null);
@@ -92,6 +103,7 @@ const PrivateJournal = () => {
             rightAction={
               <Button
                 onClick={handleCreateEntry}
+                disabled={checkingToday}
                 size="icon"
                 aria-label="Adicionar anotação"
                 className="rounded-full bg-white/15 text-white hover:bg-white/25 hover:text-white h-10 w-10"
@@ -141,7 +153,7 @@ const PrivateJournal = () => {
                 }
               </p>
               {selectedMood === null && (
-                <Button onClick={handleCreateEntry}>
+                <Button onClick={handleCreateEntry} disabled={checkingToday}>
                   <Plus className="h-4 w-4 mr-2" />
                   Criar Primeira Anotação
                 </Button>
@@ -177,6 +189,20 @@ const PrivateJournal = () => {
         editingEntry={editingEntry}
         loading={modalLoading}
       />
+
+      {/* Uma anotação por dia */}
+      <AlertDialog open={!!todayEntry} onOpenChange={(open) => !open && setTodayEntry(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Você já escreveu hoje</AlertDialogTitle>
+            <AlertDialogDescription>{JOURNAL_LIMIT_MESSAGE}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Fechar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => todayEntry && handleEditEntry(todayEntry)}>Editar a de hoje</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Dialog de confirmação de exclusão */}
       <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>

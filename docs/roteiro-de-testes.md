@@ -386,7 +386,7 @@ _Cartão de teste `4242 4242 4242 4242`; para pedir autenticação, `4000 0025 0
 - [ ] `s13-03` Sons → terminar um som ⇒ "Como você se sente?"
 - [ ] `s13-04` Sons → tocar uma playlist ⇒ passa para o próximo som sozinho
 - [ ] `s13-05` Paciente → Comer com atenção → até o fim ⇒ tela de conclusão
-- [ ] `s13-06` Paciente → Diário → 2 anotações → 3ª no mesmo dia ⇒ recusa, texto fica na janela
+- [ ] `s13-06` Paciente → Diário → 1 anotação → (+) de novo no mesmo dia ⇒ aviso de uma por dia, com "Editar a de hoje"
 - [ ] `s13-07` Psicólogo ⇒ não tem acesso ao diário do paciente
 - [ ] `s13-08` Respiração de 5 min com o celular bloqueado ⇒ ao desbloquear depois de 5 min, já está concluída
 - [ ] `s13-09` Respiração ⇒ a tela não apaga sozinha durante a prática

@@ -15,7 +15,9 @@ const chain = () => {
   q.select = () => q;
   q.eq = () => q;
   q.gte = () => q;
-  q.lt = () => Promise.resolve({ data: Array.from({ length: todayCount }, (_, i) => ({ id: String(i) })), error: null });
+  q.lt = () => q;
+  q.order = () => q;
+  q.limit = () => Promise.resolve({ data: Array.from({ length: todayCount }, (_, i) => ({ id: String(i) })), error: null });
   q.maybeSingle = () => Promise.resolve({ data: existingById, error: null });
   q.insert = (row: unknown) => {
     insert(row);
@@ -34,7 +36,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { usePrivateJournal } from '@/hooks/usePrivateJournal';
+import { JOURNAL_LIMIT_MESSAGE, usePrivateJournal } from '@/hooks/usePrivateJournal';
 
 describe('usePrivateJournal.createEntry', () => {
   beforeEach(() => {
@@ -44,29 +46,29 @@ describe('usePrivateJournal.createEntry', () => {
     insertResult = { data: { id: 'n1', texto: 'oi', humor: 3 }, error: null };
   });
 
-  it('com 2 anotações hoje, avisa uma vez só e não grava', async () => {
-    todayCount = 2;
+  it('com a anotação de hoje já feita, avisa uma vez só e não grava', async () => {
+    todayCount = 1;
     const { result } = renderHook(() => usePrivateJournal());
     await act(async () => {
-      await expect(result.current.createEntry('oi', 3)).rejects.toThrow(/Limite diário/);
+      await expect(result.current.createEntry('oi', 3)).rejects.toThrow(/apenas uma anotação por dia/);
     });
     expect(insert).not.toHaveBeenCalled();
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(toast.mock.calls[0][0]).toMatchObject({ title: 'Limite diário atingido' });
+    expect(toast.mock.calls[0][0]).toMatchObject({ title: 'Você já escreveu hoje' });
   });
 
   it('mostra a mensagem do banco quando o servidor recusa', async () => {
-    insertResult = { data: null, error: { code: 'P0001', message: 'Limite diário de 2 anotações atingido. Tente novamente amanhã.' } };
+    insertResult = { data: null, error: { code: 'P0001', message: JOURNAL_LIMIT_MESSAGE } };
     const { result } = renderHook(() => usePrivateJournal());
     await act(async () => {
       await expect(result.current.createEntry('oi', 3)).rejects.toBeTruthy();
     });
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(toast.mock.calls[0][0]).toMatchObject({ title: 'Limite diário atingido' });
+    expect(toast.mock.calls[0][0]).toMatchObject({ title: 'Você já escreveu hoje' });
   });
 
-  it('grava quando ainda não chegou ao limite', async () => {
-    todayCount = 1;
+  it('grava quando ainda não escreveu hoje', async () => {
+    todayCount = 0;
     const { result } = renderHook(() => usePrivateJournal());
     await act(async () => {
       await result.current.createEntry('oi', 3);
@@ -76,8 +78,8 @@ describe('usePrivateJournal.createEntry', () => {
   });
 
   it('tentar de novo com o mesmo id não cria outra anotação (nem gasta o limite do dia)', async () => {
-    existingById = { id: 'e-1', texto: 'oi', humor: 3 };
-    todayCount = 2;
+    existingById = { id: 'e-1', texto: 'oi', humor: 3, criado_em: new Date().toISOString() };
+    todayCount = 1;
     const { result } = renderHook(() => usePrivateJournal());
     let saved: unknown;
     await act(async () => {
@@ -85,6 +87,16 @@ describe('usePrivateJournal.createEntry', () => {
     });
     expect(saved).toMatchObject({ id: 'e-1' });
     expect(insert).not.toHaveBeenCalled();
+    existingById = null;
+  });
+
+  it('rascunho com id de uma anotação de outro dia vira anotação nova', async () => {
+    existingById = { id: 'e-1', texto: 'ontem', humor: 3, criado_em: '2026-01-05T15:00:00Z' };
+    const { result } = renderHook(() => usePrivateJournal());
+    await act(async () => {
+      await result.current.createEntry('hoje', 3, 'e-1');
+    });
+    expect(insert).toHaveBeenCalledWith({ user_id: 'u1', texto: 'hoje', humor: 3 });
     existingById = null;
   });
 

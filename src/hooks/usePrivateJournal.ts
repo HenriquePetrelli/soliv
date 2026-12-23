@@ -6,8 +6,8 @@ import { fromZonedTime } from 'date-fns-tz';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import { requestAchievementCheck } from '@/lib/achievementEvents';
 
-export const JOURNAL_DAILY_LIMIT = 2;
-const LIMIT_MESSAGE = 'Limite diário de 2 anotações atingido. Tente novamente amanhã.';
+export const JOURNAL_LIMIT_MESSAGE =
+  'É permitida apenas uma anotação por dia. Você pode editar a que já foi cadastrada hoje.';
 
 const PATIENT_TIMEZONE = 'America/Sao_Paulo';
 
@@ -19,6 +19,29 @@ export interface JournalEntry {
   criado_em: string;
   atualizado_em: string;
 }
+
+/** Dia (AAAA-MM-DD) no horário de Brasília. */
+const journalDay = (date: Date) => date.toLocaleDateString('en-CA', { timeZone: PATIENT_TIMEZONE });
+
+/**
+ * A anotação de hoje, se já houver (a mais recente). O dia é o de Brasília,
+ * não o UTC, para a anotação perto da meia-noite contar no dia certo.
+ */
+const fetchTodayEntry = async (userId: string): Promise<JournalEntry | null> => {
+  const today = journalDay(new Date());
+  const start = fromZonedTime(`${today}T00:00:00`, PATIENT_TIMEZONE);
+  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+  const { data, error } = await supabase
+    .from('private_journals')
+    .select('*')
+    .eq('user_id', userId)
+    .gte('criado_em', start.toISOString())
+    .lt('criado_em', end.toISOString())
+    .order('criado_em', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  return data?.[0] ?? null;
+};
 
 export const usePrivateJournal = () => {
   const [entries, setEntries] = useState<JournalEntry[]>([]);
@@ -55,43 +78,44 @@ export const usePrivateJournal = () => {
   }, [toast]);
 
   /**
+   * Confere no banco (a lista da tela pode estar filtrada por humor). Se a
+   * conferência falhar, devolve null: ao salvar, o limite é conferido de novo.
+   */
+  const getTodayEntry = useCallback(async (): Promise<JournalEntry | null> => {
+    try {
+      const { data: { user } } = await getSessionUser();
+      return user ? await fetchTodayEntry(user.id) : null;
+    } catch (error) {
+      console.error('Erro ao conferir a anotação de hoje:', error);
+      return null;
+    }
+  }, []);
+
+  /**
    * Cria a anotação. O id vem do aparelho (o mesmo em todas as tentativas):
    * se a resposta se perder e a pessoa salvar de novo, não vira anotação em
-   * dobro (que ainda gastaria o limite de 2 por dia).
+   * dobro (que ainda gastaria o limite do dia).
    */
-  const createEntry = useCallback(async (texto: string, humor: number, id?: string) => {
+  const createEntry = useCallback(async (texto: string, humor: number, draftId?: string) => {
+    let id = draftId;
     try {
       const { data: { user } } = await getSessionUser();
       if (!user) throw new Error('Usuário não autenticado');
 
       if (id) {
         const { data: already } = await supabase.from('private_journals').select('*').eq('id', id).maybeSingle();
-        if (already) {
+        // Rascunho que sobrou de outro dia (já salvo naquele dia): é anotação nova.
+        if (already && journalDay(new Date(already.criado_em)) !== journalDay(new Date())) {
+          id = undefined;
+        } else if (already) {
           setEntries(prev => (prev.some(e => e.id === already.id) ? prev : [already, ...prev]));
           toast({ title: 'Anotação criada' });
           return already;
         }
       }
 
-      // Check daily limit (2 entries per day) — using the patient's local
-      // (Brasília) calendar day, not UTC, so entries near local midnight
-      // count against the right day.
-      const localDateStr = new Date().toLocaleDateString('en-CA', { timeZone: PATIENT_TIMEZONE });
-      const startOfLocalDay = fromZonedTime(`${localDateStr}T00:00:00`, PATIENT_TIMEZONE);
-      const startOfNextLocalDay = new Date(startOfLocalDay.getTime() + 24 * 60 * 60 * 1000);
-      const { data: todayEntries, error: countError } = await supabase
-        .from('private_journals')
-        .select('id')
-        .eq('user_id', user.id)
-        .gte('criado_em', startOfLocalDay.toISOString())
-        .lt('criado_em', startOfNextLocalDay.toISOString());
-
-      if (countError) throw countError;
-
       // Aviso antecipado; o banco confere de novo (gatilho enforce_journal_daily_limit).
-      if (todayEntries && todayEntries.length >= JOURNAL_DAILY_LIMIT) {
-        throw new Error(LIMIT_MESSAGE);
-      }
+      if (await fetchTodayEntry(user.id)) throw new Error(JOURNAL_LIMIT_MESSAGE);
 
       const { data, error } = await supabase
         .from('private_journals')
@@ -116,7 +140,7 @@ export const usePrivateJournal = () => {
       console.error('Erro ao criar entrada:', error);
       const message = getFriendlyErrorMessage(error, 'Não foi possível criar a anotação.');
       toast({
-        title: message === LIMIT_MESSAGE ? 'Limite diário atingido' : 'Não foi possível salvar',
+        title: message === JOURNAL_LIMIT_MESSAGE ? 'Você já escreveu hoje' : 'Não foi possível salvar',
         description: message,
         variant: 'destructive',
       });
@@ -179,6 +203,7 @@ export const usePrivateJournal = () => {
     entries,
     loading,
     fetchEntries,
+    getTodayEntry,
     createEntry,
     updateEntry,
     deleteEntry,
