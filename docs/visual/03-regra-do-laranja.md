@@ -65,4 +65,4 @@ Consequência visual esperada, já era o objetivo desta decisão: a barra de nav
 
 ## Nota de 2026-12-28
 
-O bloco "Meu Diário" de "Seus recursos" usa laranja **pastel** (`--res-journal-*`), por escolha do dono do produto. O laranja vivo continua exclusivo do SOS.
+O bloco "Meu Diário" de "Seus recursos" usa pêssego claro, um laranja **pastel** (`--res-journal-*`), por escolha do dono do produto. O laranja vivo continua exclusivo do SOS.

@@ -1067,7 +1067,7 @@ body {
 /* Blocos de "Seus recursos" na tela inicial (src/components/home/HomeResources.tsx),
    em claro e escuro: fundo e borda do bloco, quadrado do ícone (tile), cor do
    ícone e do título. Uma cor suave por recurso: respiração ciano, sons verde-limão,
-   diário laranja-claro, plano de segurança amarelo, grupos azul, hábitos
+   diário pêssego-claro, plano de segurança amarelo, grupos azul, hábitos
    verde-menta. O laranja VIVO segue exclusivo do SOS (--sos-secondary): aqui é
    pastel no fundo e marrom no texto. Contraste: título 5,8:1 ou mais; ícone
    3,6:1 ou mais, nos dois temas. O verde também pinta a faixa de "Meus hábitos". */
@@ -1082,11 +1082,11 @@ body {
   --res-sounds-tile: 84 60% 86%;
   --res-sounds-icon: 84 60% 30%;
   --res-sounds-fg: 84 60% 23%;
-  --res-journal-bg: 32 86% 95.5%;
-  --res-journal-border: 32 66% 80%;
-  --res-journal-tile: 32 95% 86%;
-  --res-journal-icon: 32 70% 36%;
-  --res-journal-fg: 32 65% 27%;
+  --res-journal-bg: 22 79% 96.5%;
+  --res-journal-border: 22 62% 84%;
+  --res-journal-tile: 22 88% 89%;
+  --res-journal-icon: 22 60% 37%;
+  --res-journal-fg: 22 55% 27%;
   --res-safety-bg: 50 81% 95.5%;
   --res-safety-border: 50 63% 80%;
   --res-safety-tile: 50 90% 86%;
@@ -1114,11 +1114,11 @@ body {
   --res-sounds-tile: 84 28% 29%;
   --res-sounds-icon: 84 75% 74%;
   --res-sounds-fg: 84 80% 83%;
-  --res-journal-bg: 32 20% 19%;
-  --res-journal-border: 32 20% 28%;
-  --res-journal-tile: 32 28% 29%;
-  --res-journal-icon: 32 75% 74%;
-  --res-journal-fg: 32 80% 83%;
+  --res-journal-bg: 22 20% 19%;
+  --res-journal-border: 22 20% 28%;
+  --res-journal-tile: 22 28% 29%;
+  --res-journal-icon: 22 75% 74%;
+  --res-journal-fg: 22 80% 83%;
   --res-safety-bg: 50 20% 19%;
   --res-safety-border: 50 20% 28%;
   --res-safety-tile: 50 28% 29%;
