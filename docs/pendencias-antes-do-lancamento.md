@@ -19,9 +19,11 @@ Ao resolver um item, marque o quadradinho, atualize o detalhe da pendência e, q
 
 ### Novas em 2026-12-28
 
-- [ ] **Trocar o código de convite do cadastro** por um novo: `UPDATE public.app_settings SET signup_invite_code = '<código novo>', updated_at = now();`. Este repositório é público: nunca escrever o código aqui.
-- [ ] **Nome do remetente dos e-mails de login:** ainda está "Soliv" no Supabase (conferido pela API). Trocar para "Veliv" em Authentication → SMTP Settings → Sender name.
-- [ ] **Testar um SOS completo com duas pessoas.** O último concluído foi em 2026-11-12, antes de várias mudanças no SOS. Usar um psicólogo de teste com o CRP liberado; os suspensos não recebem pedidos.
+- [x] **Código de convite do cadastro trocado (2026-12-28):** o novo foi aceito e o antigo recusado. Este repositório é público: nunca escrever o código aqui.
+- [x] **Nome do remetente dos e-mails de login (2026-12-28):** trocado para "Veliv" no Supabase (conferido pela API).
+- [x] **SOS completo por vídeo no site publicado (2026-12-28):** dois navegadores com câmera e microfone simulados e contas criadas só para o teste (já apagadas). Passou: cadastro com o código novo, psicóloga online, pedido, aceite, vídeo nos dois lados, transcrição, encerramento e avaliação do paciente. Não coberto: dois aparelhos reais, 4G, push e chamada de mais de 5 min.
+- [ ] **Selo "Edit with Lovable" no site:** no celular ele cobre parte do botão de encerrar a chamada e os itens Chat e Progresso do menu. Desligar nas configurações do projeto na Lovable.
+- [ ] **"1 SOS disponível este mês" logo depois de usar o SOS:** a Home do paciente ainda mostrava o SOS como disponível segundos depois do atendimento, com o uso já gravado no banco. Conferir a atualização da tela.
 
 ### Monitoramento
 
