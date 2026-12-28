@@ -97,3 +97,18 @@ describe('cadastro do paciente: telefone', () => {
     expect(signUp).not.toHaveBeenCalled();
   });
 });
+
+describe('cadastro do paciente: proteção contra robôs', () => {
+  it('manda o comprovante da verificação', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'chave-publica');
+    window.turnstile = { remove: vi.fn(), render: (_el: HTMLElement, o: { callback: (t: string) => void }) => { setTimeout(() => o.callback('comprovante'), 0); return 'w'; } } as never;
+    const { container } = renderForm();
+    await fillEverythingButPhone(container);
+    fireEvent.change(screen.getByLabelText('Telefone'), { target: { value: '(21) 3333-4444' } });
+    submit();
+    await waitFor(() => expect(signUp).toHaveBeenCalledTimes(1));
+    expect(signUp.mock.calls[0][0].options.captchaToken).toBe('comprovante');
+    vi.unstubAllEnvs();
+    delete window.turnstile;
+  });
+});

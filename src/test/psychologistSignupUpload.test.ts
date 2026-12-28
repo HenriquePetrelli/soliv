@@ -56,6 +56,16 @@ describe('cadastro do psicólogo: envio do documento', () => {
     signOutMock.mockResolvedValue({ error: null });
   });
 
+  it('manda o comprovante da verificação contra robôs', async () => {
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', 'chave-publica');
+    window.turnstile = { remove: vi.fn(), render: (_el: HTMLElement, o: { callback: (t: string) => void }) => { setTimeout(() => o.callback('comprovante'), 0); return 'w'; } } as never;
+    uploadMock.mockResolvedValue({ error: null });
+    await PsychologistService.signUpPsychologist(form, docs);
+    expect(signUpMock.mock.calls[0][0].options.captchaToken).toBe('comprovante');
+    vi.unstubAllEnvs();
+    delete window.turnstile;
+  });
+
   it('cria a conta antes e envia o documento para a pasta da própria pessoa', async () => {
     uploadMock.mockResolvedValue({ error: null });
     const result = await PsychologistService.signUpPsychologist(form, docs);
