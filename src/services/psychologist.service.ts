@@ -24,14 +24,27 @@ export interface PsychologistFormData {
   inviteCode?: string;
 }
 
-/** Falha ao enviar o documento (a tela marca o campo do arquivo). */
-class DocumentUploadError extends Error {}
+/** Os dois anexos obrigatórios do cadastro. */
+export type SignupDocumentKind = 'crp' | 'identity';
+export type SignupDocuments = Record<SignupDocumentKind, File>;
+
+export const MISSING_DOCUMENT_MESSAGE: Record<SignupDocumentKind, string> = {
+  crp: 'Anexe o documento do CRP.',
+  identity: 'Anexe a identidade (RG) ou a CNH.',
+};
+
+/** Falha ao enviar um documento (a tela marca o campo do arquivo). */
+class DocumentUploadError extends Error {
+  constructor(message: string, readonly kind: SignupDocumentKind) {
+    super(message);
+  }
+}
 
 export class PsychologistService {
   static async signUpPsychologist(
     formData: PsychologistFormData,
-    documentFile?: File
-  ): Promise<{ success: boolean; error?: string; documentError?: boolean; needsEmailConfirmation?: boolean }> {
+    documents: Partial<SignupDocuments>
+  ): Promise<{ success: boolean; error?: string; documentError?: SignupDocumentKind; needsEmailConfirmation?: boolean }> {
     let userId: string | null = null;
     
     try {
@@ -41,15 +54,9 @@ export class PsychologistService {
         return { success: false, error: validationError };
       }
 
-      // 2. Validar documento antes de criar usuário
-      if (!documentFile) {
-        return { success: false, error: 'Documento é obrigatório' };
-      }
-
-      const documentValidation = this.validateFile(documentFile);
-      if (!documentValidation.valid) {
-        return { success: false, error: documentValidation.error };
-      }
+      // 2. Validar os dois documentos antes de criar usuário
+      const documentProblem = this.validateDocuments(documents);
+      if (documentProblem) return { success: false, ...documentProblem };
 
       // 3. Criar a conta primeiro. O documento só pode ir para a pasta da
       //    própria pessoa logada (regra do armazenamento); antes ele era
@@ -102,7 +109,7 @@ export class PsychologistService {
         return { success: true, needsEmailConfirmation: true };
       }
 
-      await this.submitRegistration(userId, formData, documentFile);
+      await this.submitRegistration(userId, formData, documents as SignupDocuments);
 
       // O psicólogo só usa o app depois da aprovação: sai da sessão criada no
       // cadastro (o login avisa "em análise" enquanto não for aprovado).
@@ -117,7 +124,7 @@ export class PsychologistService {
       }
 
       if (error instanceof DocumentUploadError) {
-        return { success: false, error: error.message, documentError: true };
+        return { success: false, error: error.message, documentError: error.kind };
       }
       return {
         success: false,
@@ -128,16 +135,14 @@ export class PsychologistService {
 
   /**
    * Conclui o cadastro de quem confirmou o e-mail e entrou pela primeira vez:
-   * envia o documento e cria o cadastro (pendente) com os dados guardados no
+   * envia os dois documentos e cria o cadastro (pendente) com os dados guardados no
    * cadastro. A conta não é apagada se algo falhar: dá para tentar de novo.
    */
   static async completePendingRegistration(
-    documentFile: File,
-  ): Promise<{ success: boolean; error?: string; documentError?: boolean }> {
-    const documentValidation = this.validateFile(documentFile);
-    if (!documentValidation.valid) {
-      return { success: false, error: documentValidation.error, documentError: true };
-    }
+    documents: Partial<SignupDocuments>,
+  ): Promise<{ success: boolean; error?: string; documentError?: SignupDocumentKind }> {
+    const documentProblem = this.validateDocuments(documents);
+    if (documentProblem) return { success: false, ...documentProblem };
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return { success: false, error: 'Entre na sua conta para concluir o cadastro.' };
     const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
@@ -160,13 +165,13 @@ export class PsychologistService {
       return { success: false, error: 'Os dados do cadastro não foram encontrados. Fale com o suporte.' };
     }
     try {
-      await this.submitRegistration(user.id, formData, documentFile);
+      await this.submitRegistration(user.id, formData, documents as SignupDocuments);
       await supabase.auth.signOut({ scope: 'local' });
       return { success: true };
     } catch (error) {
       console.error('Erro ao concluir cadastro:', error);
       if (error instanceof DocumentUploadError) {
-        return { success: false, error: error.message, documentError: true };
+        return { success: false, error: error.message, documentError: error.kind };
       }
       return { success: false, error: this.getUserFriendlyError(error) };
     }
@@ -203,15 +208,19 @@ export class PsychologistService {
     return { success: true, kind: data.kind };
   }
 
-  /** Envia o documento e cria o cadastro pendente; tira os dados pessoais do login. */
-  private static async submitRegistration(userId: string, formData: PsychologistFormData, documentFile: File) {
+  /** Envia os documentos e cria o cadastro pendente; tira os dados pessoais do login. */
+  private static async submitRegistration(userId: string, formData: PsychologistFormData, documents: SignupDocuments) {
     {
-      // 4. Enviar o documento para a pasta da pessoa.
-      const uploadResult = await this.uploadDocument(documentFile, userId);
-      if (!uploadResult.success) {
-        throw new DocumentUploadError(uploadResult.error || 'Falha no upload do documento. Tente novamente.');
-      }
-      const finalDocumentUrl = uploadResult.url || '';
+      // 4. Enviar os dois documentos para a pasta da pessoa.
+      const send = async (kind: SignupDocumentKind) => {
+        const result = await this.uploadDocument(documents[kind], userId);
+        if (!result.success || !result.url) {
+          throw new DocumentUploadError(result.error || 'Falha no upload do documento. Tente novamente.', kind);
+        }
+        return result.url;
+      };
+      const crpUrl = await send('crp');
+      const identityUrl = await send('identity');
 
       // 6. Criar perfil completo em transação
       const { data: profileResult, error: dbError } = await supabase.rpc('create_psychologist_profile', {
@@ -224,7 +233,8 @@ export class PsychologistService {
         p_state: formData.state,
         p_city: formData.city,
         p_address: formData.address || null,
-        p_document_url: finalDocumentUrl,
+        p_document_url: crpUrl,
+        p_identity_document_url: identityUrl,
         p_cpf: formData.cpf,
         p_area_atendimento: JSON.stringify(formData.areaAtendimento),
         p_phone: formData.phone || null,
@@ -336,6 +346,19 @@ export class PsychologistService {
     } catch (cleanupError) {
       console.error('Erro no cleanup:', cleanupError);
     }
+  }
+
+  /** Os dois anexos são obrigatórios: CRP e identidade (RG) ou CNH. */
+  private static validateDocuments(
+    documents: Partial<SignupDocuments>,
+  ): { error: string; documentError: SignupDocumentKind } | null {
+    for (const kind of ['crp', 'identity'] as const) {
+      const file = documents[kind];
+      if (!file) return { error: MISSING_DOCUMENT_MESSAGE[kind], documentError: kind };
+      const validation = this.validateFile(file);
+      if (!validation.valid) return { error: validation.error || 'Arquivo inválido', documentError: kind };
+    }
+    return null;
   }
 
   private static validateFormData(formData: PsychologistFormData): string | null {

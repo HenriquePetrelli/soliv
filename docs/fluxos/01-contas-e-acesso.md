@@ -6,7 +6,7 @@
 
 ## Resumo
 
-Existem três perfis: **paciente**, **psicólogo** e **admin**. O paciente se cadastra e já usa o app. O psicólogo se cadastra, envia o documento do CRP e só atende depois que o admin aprova. O admin não tem cadastro pelo app: a conta é criada à mão no Supabase (`docs/creating-an-admin-account.md`).
+Existem três perfis: **paciente**, **psicólogo** e **admin**. O paciente se cadastra e já usa o app. O psicólogo se cadastra, envia o documento do CRP e a identidade (RG) ou CNH e só atende depois que o admin aprova. O admin não tem cadastro pelo app: a conta é criada à mão no Supabase (`docs/creating-an-admin-account.md`).
 
 ## Telas
 
@@ -36,9 +36,9 @@ Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no top
 4. Se houver código de empresa válido, o paciente já entra no plano da empresa (ficha 10).
 
 ### Cadastro do psicólogo
-1. Preenche dados profissionais (CRP, CPF, especialidade, cidade, área de atendimento) e envia o documento (PDF, JPG ou PNG).
-2. O documento vai para o storage. A função `create_psychologist_profile` cria o cadastro como **pendente**.
-   - Com **"Confirmar e-mail"** ligado, não há sessão logo após criar a conta: ela fica criada (antes era apagada e nenhum psicólogo conseguia se cadastrar) e a tela pede para confirmar o e-mail. No primeiro acesso, o login leva a `/psicologo/concluir-cadastro` ("Falta pouco"), onde o psicólogo envia o documento; o cadastro vai para análise com os dados guardados no cadastro. CPF e endereço saem dos dados do login depois disso.
+1. Preenche dados profissionais (CRP, CPF, especialidade, cidade, área de atendimento) e anexa **dois documentos obrigatórios**: o do CRP e a identidade (RG) ou CNH (PDF, JPG ou PNG, até 5 MB cada). Sem os dois o cadastro não é enviado, e o banco também recusa (migration `20261228120000_cadastro_psicologo_dois_documentos.sql`).
+2. Os documentos vão para o storage (`document_url` = CRP, `identity_document_url` = identidade ou CNH). A função `create_psychologist_profile` cria o cadastro como **pendente**.
+   - Com **"Confirmar e-mail"** ligado, não há sessão logo após criar a conta: ela fica criada (antes era apagada e nenhum psicólogo conseguia se cadastrar) e a tela pede para confirmar o e-mail. No primeiro acesso, o login leva a `/psicologo/concluir-cadastro` ("Falta pouco"), onde o psicólogo envia os dois documentos; o cadastro vai para análise com os dados guardados no cadastro. CPF e endereço saem dos dados do login depois disso.
 3. O admin recebe notificação e analisa em **Painel → Psicólogos** (ficha 19).
 4. Se aprovado, o psicólogo passa a entrar no painel. Se recusado, recebe o motivo por e-mail e o cadastro é apagado depois de alguns dias pela rotina `psychologist-cleanup-daily`.
 
@@ -85,7 +85,7 @@ Desativa o push daquele aparelho e encerra a sessão em todos os aparelhos. Se o
 3. **Recuperar senha**: pedir o link, abrir, definir a nova senha, entrar com ela. Com a conta bloqueada, o link mostra o aviso de bloqueio e a senha não muda.
 4. **Sair** → volta para o login; voltar no navegador não reabre a área logada.
 5. **Cadastro de psicólogo** → tentar entrar → "em análise". Aprovar no admin → entrar → painel do psicólogo.
-6. **Documento do psicólogo**: cadastrar com um PNG ou PDF → cadastro concluído e o admin abre o documento. Escolher um arquivo `.docx` ou de 6 MB → o campo fica vermelho com o motivo e o cadastro não é enviado.
+6. **Documento do psicólogo**: anexar só um dos dois → o campo que falta fica vermelho e o cadastro não é enviado. Anexar CRP e identidade/CNH em PNG ou PDF → cadastro concluído e o admin abre os dois. Escolher um arquivo `.docx` ou de 6 MB → o campo fica vermelho com o motivo e o cadastro não é enviado.
 7. **Bloqueio**: o admin bloqueia um paciente por 1 dia → o paciente vê o motivo ao entrar. Desbloquear → entra normalmente.
 8. **Rotas**: logado como paciente, abrir `/admin-dashboard` → é redirecionado.
 

@@ -69,6 +69,7 @@ serve(monitored("admin-update-psychologist", async (req: Request): Promise<Respo
       "city",
       "address",
       "document_url",
+      "identity_document_url",
       "pix_key",
       "pix_type",
     ];
