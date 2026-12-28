@@ -62,3 +62,7 @@ Consequência visual esperada, já era o objetivo desta decisão: a barra de nav
 ## 6. Arquivos alterados
 
 `src/index.css`, `tailwind.config.ts`, `scripts/check-colors.sh`, `src/components/BackgroundWrapper.tsx`, `src/components/LoginForm.tsx`, `src/components/MainLayout.tsx`, `src/components/PageHeader.tsx`, `src/components/SplashScreen.tsx`, `src/components/MoodAccordion.tsx`, `src/components/MoodSelectionModal.tsx`, `src/components/breathing/PatternSelector.tsx`, `src/components/journal/journalMoods.tsx`, `src/components/psychologist/ConsultationHistory.tsx`, `src/components/sounds/SoundAnimation.tsx`, `src/pages/AdminDashboard.tsx`, `src/pages/GuidedBreathing.tsx`, `src/pages/NotFound.tsx`, `src/pages/PsychologistDashboard.tsx`, `src/pages/SignupType.tsx`, `src/pages/SoundsLibrary.tsx`.
+
+## Nota de 2026-12-28
+
+O bloco "Meu Diário" de "Seus recursos" usa laranja **pastel** (`--res-journal-*`), por escolha do dono do produto. O laranja vivo continua exclusivo do SOS.
