@@ -174,6 +174,31 @@ describe('card da Home', () => {
     await waitFor(() => expect(fakeDb.tables.habit_events).toHaveLength(1));
   });
 
+  it('com mais de 4, "Exibir todos" mostra a lista inteira ali mesmo; "Exibir menos" volta', async () => {
+    fakeDb.seed('user_habits', ['A', 'B', 'C', 'D', 'E', 'F'].map((name, i) => ({
+      ...baseHabit, id: `m${i}`, kind: 'medication', title: `Remédio ${name}`, daily_goal: 1,
+    })));
+    renderAt('/home');
+    fireEvent.click(await screen.findByText('Meus hábitos'));
+    const registered = () => screen.getAllByRole('progressbar');
+    expect(registered()).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: /Ver todos os hábitos/ })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exibir todos (6)' }));
+    expect(registered()).toHaveLength(6);
+    expect(screen.getByText('Meus hábitos')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exibir menos' }));
+    expect(registered()).toHaveLength(4);
+  });
+
+  it('com até 4 hábitos, todos já aparecem e não há botão', async () => {
+    fakeDb.seed('user_habits', [water, smoking]);
+    renderAt('/home');
+    fireEvent.click(await screen.findByText('Meus hábitos'));
+    expect(screen.queryByRole('button', { name: /Exibir todos|Ver todos/ })).not.toBeInTheDocument();
+  });
+
   it('não aparece para quem ainda não tem hábitos (o card "Melhorar hábitos" leva à tela)', async () => {
     const { container } = renderAt('/home');
     await waitFor(() => expect(container).toBeEmptyDOMElement());

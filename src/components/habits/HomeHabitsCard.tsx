@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, ChevronsLeft, ChevronsRight, Plus, Sprout } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Plus, Sprout } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
 import { HOME_STRIP_HEIGHT } from '@/components/home/homeStrip';
@@ -50,7 +50,8 @@ interface HomeHabitsCardProps {
    * Na tela larga, vira um painel na coluna da direita da Home, com todos os
    * hábitos. Começa fechado, como uma faixa estreita com um botão que abre o
    * painel (assim os recursos ocupam a largura toda). No celular (e sem a
-   * prop) continua o bloco que abre e fecha, fechado de início, com até 4.
+   * prop) continua o bloco que abre e fecha, fechado de início: mostra 4 e
+   * "Exibir todos" abre o resto ali mesmo.
    */
   panelOnDesktop?: boolean;
 }
@@ -64,12 +65,14 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
   const wide = useWideScreen();
   const asPanel = panelOnDesktop && wide;
   const [panelOpen, setPanelOpen] = useState(false);
+  // Fora da coluna lateral: lista curta até tocar em "Exibir todos".
+  const [showAll, setShowAll] = useState(false);
 
   // Sem hábitos, nada aqui: o card "Melhorar hábitos" em Seus recursos leva à tela.
   if (loading || error || habits.length === 0) return null;
 
   const today = localDateString();
-  const shown = asPanel ? habits : habits.slice(0, MAX_ON_HOME);
+  const shown = asPanel || showAll ? habits : habits.slice(0, MAX_ON_HOME);
 
   // Fechado, o subtítulo já resume o dia (como o "Humor de hoje").
   const summary = shown
@@ -241,7 +244,18 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
   return (
     <ExpandableCard title="Meus hábitos" subtitle={summary}>
       {list}
-      {seeAll}
+      {habits.length > MAX_ON_HOME && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-2 w-full gap-1 text-primary"
+          aria-expanded={showAll}
+          onClick={() => setShowAll((all) => !all)}
+        >
+          {showAll ? 'Exibir menos' : `Exibir todos (${habits.length})`}
+          <ChevronDown className={`h-4 w-4 transition-transform ${showAll ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </Button>
+      )}
     </ExpandableCard>
   );
 };
