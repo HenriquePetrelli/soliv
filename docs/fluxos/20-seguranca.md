@@ -1,7 +1,7 @@
 # 20. Segurança: proteções que valem para o app inteiro
 
 > **Status:** Pronto, com pendência externa (ajustes de senha no painel do Supabase e senha do admin).
-> **Última verificação:** 2026-11-27 (varredura: consentimento da transcrição só pelo paciente; aviso de troca do Pix; motivos de bloqueio e recusa do psicólogo fora da leitura pública; contadores da presença e conquistas só pelo servidor; trilha do SOS só de participante ou da fila; regras repetidas do armazenamento removidas; links de volta e iframe só das prévias deste projeto na Lovable; link do push recusa `/\`; CSP só com o Supabase do Veliv; versões das edge functions fixadas). Antes: 2026-11-01 (varredura: cadastro de psicólogo pela edge function não aceita mais `approved`/outro `user_id`; link `javascript:` no documento do psicólogo bloqueado no banco e no painel do admin; `subscribers` não é mais lido por e-mail reaproveitado; jsPDF 4.2.1 e dependências atualizadas). Antes: 2026-10-30 (verificação em duas etapas obrigatória para o admin). Antes: 2026-10-27 (varredura: RLS em todas as tabelas, funções abertas a visitantes conferem o acesso, todas as edge functions exigem login, segredo ou assinatura; corrigidos documento do psicólogo aprovado, `cleanup-user` e presença na chamada).
+> **Última verificação:** 2026-12-28 (auditoria do banco, migration `20261228041608_auditoria_banco_regras_limites_indices.sql`, teste `supabase/tests/auditoria_banco.sql`). Antes: 2026-11-27 (varredura: consentimento da transcrição só pelo paciente; aviso de troca do Pix; motivos de bloqueio e recusa do psicólogo fora da leitura pública; contadores da presença e conquistas só pelo servidor; trilha do SOS só de participante ou da fila; regras repetidas do armazenamento removidas; links de volta e iframe só das prévias deste projeto na Lovable; link do push recusa `/\`; CSP só com o Supabase do Veliv; versões das edge functions fixadas). Antes: 2026-11-01 (varredura: cadastro de psicólogo pela edge function não aceita mais `approved`/outro `user_id`; link `javascript:` no documento do psicólogo bloqueado no banco e no painel do admin; `subscribers` não é mais lido por e-mail reaproveitado; jsPDF 4.2.1 e dependências atualizadas). Antes: 2026-10-30 (verificação em duas etapas obrigatória para o admin). Antes: 2026-10-27 (varredura: RLS em todas as tabelas, funções abertas a visitantes conferem o acesso, todas as edge functions exigem login, segredo ou assinatura; corrigidos documento do psicólogo aprovado, `cleanup-user` e presença na chamada).
 > **Quem usa:** todos (proteção invisível).
 
 ## Princípio
@@ -15,7 +15,7 @@
 | Ver dados de outra pessoa | RLS em todas as tabelas | Como paciente A, `select` em tabela de B pela API → 0 linhas |
 | Dados pessoais do psicólogo (CPF, Pix, e-mail, documentos) | Leitura por coluna bloqueada; o próprio lê por `get_my_psychologist_private` | `has_column_privilege('authenticated','public.psychologists','cpf','select')` = `false` |
 | Virar Completo sem pagar | Gatilho `a_guard_subscriber_client_write`; sem política de inserção para o usuário | Paciente tenta gravar em `subscribers` → recusado ou ignorado |
-| Psicólogo se aprovar ou se desbloquear | Gatilho `a_guard_psychologist_client_write` (também trava CRP e CPF já aprovados) | Update em `approved` pela API → valor não muda |
+| Psicólogo se aprovar ou se desbloquear | Gatilho `a_guard_psychologist_client_write` (também trava CRP, CPF, documentos e e-mail em qualquer fase) | Update em `approved` pela API → valor não muda |
 | Paciente se desbloquear | Gatilho `a_guard_patient_client_write` | Idem em `patients.is_blocked` |
 | Pessoa não aprovada acessando a fila do SOS | Políticas exigem `psychologist_can_attend` | Conta "psicólogo" pendente → `select` em `emergency_requests` → 0 linhas |
 | Gravar dados em nome de outro (funções com ID) | Funções conferem quem chama (`assert_caller_is`); originais viraram `*_unchecked`, só para o servidor | Chamar `add_patient_activity` com ID de outro → "Acesso negado" |
@@ -45,7 +45,7 @@
 | Psicólogo se aprovar pela inscrição | Gatilho `a_guard_registration_client_insert`: inscrição feita pelo app nasce sempre "pendente" | Inserir em `psychologist_registrations` com `status: 'approved'` → fica `pending` |
 | Forjar chamada conectada, trocar participante ou o cronômetro da sala | Gatilho `a_guard_webrtc_client_update`: só o paciente grava a resposta (o que marca a conexão), só o psicólogo mexe no cronômetro (e não aumenta), ninguém troca o outro participante, o SOS da sala ou quem encerrou; o app não cria salas | Ficha 03 |
 | Forjar "sem áudio/vídeo" ou o último sinal na chamada (devolver o SOS, tirar do repasse) | Gatilho `a_guard_participant_presence`: pelo app só quem está na sala grava presença, o papel vem da sala, o último sinal é a hora do servidor e o estado da mídia só muda por `report_call_media` | Ficha 03 |
-| Trocar o documento do CRP depois de aprovado | `guard_psychologist_client_write` trava `document_url` e `documents` após a aprovação; no armazenamento, o dono só sobrescreve ou apaga os próprios arquivos antes da aprovação (`my_psychologist_documents_locked`) | Psicólogo aprovado → update em `document_url` pela API → valor não muda |
+| Trocar o documento do CRP depois de aprovado | `guard_psychologist_client_write` trava `document_url` e `documents`; no armazenamento, o dono só sobrescreve ou apaga os próprios arquivos antes da aprovação (`my_psychologist_documents_locked`) | Psicólogo aprovado → update em `document_url` pela API → valor não muda |
 | Apagar a conta pulando a exclusão normal | `cleanup-user` (desfaz cadastro que falhou) só vale para conta criada há menos de 24 h, sem aprovação, sem consultas e que não é admin | Conta antiga chama `cleanup-user` → 403 "use Perfil > Excluir conta" |
 | Senha do admin descoberta ou vazada | Verificação em duas etapas obrigatória: `is_super_admin()` só vale com o token `aal2` (depois do código do app autenticador), e as edge functions de admin conferem o mesmo (`_shared/adminMfa.ts`) | Admin entra só com a senha e chama `get_admin_metrics` pela API → "Access denied" |
 | Virar psicólogo aprovado pela edge function de cadastro | `psychologist-management?action=register` usa só o `user_id` e o e-mail do token, só os campos do formulário e grava sempre `pending` (a service role pula o gatilho do banco) | Chamar o register com `"approved": true` ou outro `user_id` → recusado ou fica pendente |
@@ -64,6 +64,14 @@
 | Versão nova de biblioteca entrando sozinha no deploy | Imports do esm.sh com versão fixa (`supabase-js@2.52.1`, nunca `@2`) | `grep -rn "supabase-js@2[\"']" supabase/functions` vazio |
 | Visitante sem login lendo tabelas ou chamando funções | Desde 2026-11-07 (migration `20261107220000_varredura_limpeza_desempenho_seguranca.sql`): o papel `anon` não tem acesso a tabelas nem funções, exceto `brazilian_states`, `brazilian_cities`, `transtornos_sintomas` (leitura, cadastro) e `check_organization_code` (código da empresa no cadastro); as políticas valem só para `authenticated` (antes `public`, que inclui visitante) | Sem login: `GET /rest/v1/profiles` → 401; `GET /rest/v1/brazilian_states` → 200 |
 | App chamando funções internas ou de gatilho | Funções de gatilho e internas sem `EXECUTE` para `anon`/`authenticated` (o gatilho continua disparando); só ficam abertas as que o app chama e as usadas nas políticas | `has_function_privilege('authenticated','public.apply_organization_entitlement()','execute')` = `false` |
+| Psicólogo mexendo num SOS que não aceitou | A política de alteração de `emergency_requests` vale só para o paciente do pedido e para quem já o aceitou; aceitar é só pela edge function `psychologist-emergency`; dados do servidor (`patient_details`, `expires_at`, `room_url`, `accepted_at`) travados | Psicólogo apto → update num pedido `pending` pela API → 0 linhas |
+| Estranho mexendo em consulta cujo psicólogo excluiu a conta | Conferência de participante à prova de valor vazio (`NOT COALESCE(uid IN (...), false)`). Nunca usar `uid NOT IN (a, b)`: com um lado vazio, deixa passar | `supabase/tests/auditoria_banco.sql` |
+| Cadastro de psicólogo sem documentos ou com CPF/CRP impedido | Sem inserção direta em `psychologists` e `psychologist_registrations`: só `create_psychologist_profile` ou a edge function | Insert pela API → recusado |
+| Ocupar o e-mail de outra pessoa na ficha | `patients.email` e `psychologists.email` acompanham o e-mail do login; o app não grava | Update em `patients.email` pela API → valor não muda |
+| Encher o banco pela API | Limite de suporte (5/h) e denúncias (10/h), e tamanho máximo dos textos (`*_textos_tamanho`) | Descrição com 5001 letras → recusado |
+| Permissão sobrando nas tabelas | O app não tem `TRUNCATE`, nem gravação em tabela sem política de gravação | `has_table_privilege('authenticated','public.patients','TRUNCATE')` = `false` |
+
+**Função nova no banco:** nasce aberta a visitante. Termine a migration com `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon` (o teste `auditoria_banco.sql` acusa se faltar).
 
 ## Conferência rápida no banco (tudo deve dar `true`)
 
@@ -90,6 +98,9 @@ select
   pg_get_functiondef('public.guard_appointment_client_update'::regproc) like '%transcription_consent_at%' as consentimento_consulta_travado,
   pg_get_functiondef('public.guard_emergency_request_client_update'::regproc) like '%transcription_consent_at%' as consentimento_sos_travado,
   exists(select 1 from pg_trigger where tgname = 'notify_psychologist_pix_change') as aviso_troca_pix,
+  not exists(select 1 from pg_policies where schemaname = 'public' and tablename in ('psychologists', 'psychologist_registrations') and cmd in ('INSERT', 'ALL')) as cadastro_psicologo_so_servidor,
+  not has_table_privilege('authenticated', 'public.patients', 'TRUNCATE') as sem_truncate,
+  not exists(select 1 from cron.job where command like '%x-cron-secret%' and command not like '%internal_cron_secret%') as rotinas_sem_segredo_escrito,
   not has_column_privilege('authenticated', 'public.psychologists', 'blocked_reason', 'select') as motivo_bloqueio_oculto,
   exists(select 1 from pg_trigger where tgname = 'a_guard_psychologist_presence_client_write') as presenca_psicologo_protegida,
   not exists(select 1 from pg_policies where schemaname = 'storage' and 'public' = any(roles)
