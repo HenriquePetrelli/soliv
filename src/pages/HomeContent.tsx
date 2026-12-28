@@ -1,19 +1,10 @@
-import {
-  Users2,
-  Activity,
-  Headphones,
-  BookOpen,
-  ShieldCheck,
-  Sprout,
-  ArrowUpRight,
-  LayoutDashboard,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, LayoutDashboard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import MoodCheckIn from "@/components/home/MoodCheckIn";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useLegalGateStatus } from "@/lib/legalGateStatus";
 import { useIdentityVerification } from "@/contexts/IdentityVerificationContext";
+import HomeResources from '@/components/home/HomeResources';
 import HomeHabitsCard from "@/components/habits/HomeHabitsCard";
 import { supabase } from "@/integrations/supabase/client";
 import { forgetPatientHomeRow, getPatientHomeRow } from '@/lib/patientHomeRow';
@@ -31,19 +22,6 @@ const WeeklyGoalModal = lazy(() => import("@/components/goals/WeeklyGoalModal").
 const GoalSelectionModal = lazy(() => import("@/components/goals/GoalSelectionModal").then((m) => ({ default: m.GoalSelectionModal })));
 
 
-
-/*
- * Atalhos de "Seus recursos". As cores de cada um (fundo, borda, quadrado do
- * ícone, ícone e título) são variáveis do tema em index.css (--res-*).
- */
-const RESOURCES: { icon: LucideIcon; title: string; subtitle: string; to: string; tone: string }[] = [
-  { icon: Activity, title: "Respiração Guiada", subtitle: "Exercícios de relaxamento", to: "/breathing", tone: "breath" },
-  { icon: Headphones, title: "Sons Terapêuticos", subtitle: "Áudios calmantes", to: "/sounds", tone: "sounds" },
-  { icon: BookOpen, title: "Meu Diário", subtitle: "Registros pessoais", to: "/journal", tone: "journal" },
-  { icon: ShieldCheck, title: "Plano de Segurança", subtitle: "O que ajuda nas crises e quem chamar", to: "/safety-plan", tone: "safety" },
-  { icon: Users2, title: "Grupos de Apoio", subtitle: "Suporte da comunidade", to: "/support-groups", tone: "groups" },
-  { icon: Sprout, title: "Melhorar hábitos", subtitle: "Água, sono, remédio, menos tempo de tela e mais", to: "/habitos", tone: "habits" },
-];
 
 const HomeContent = () => {
   const navigate = useNavigate();
@@ -237,46 +215,7 @@ const HomeContent = () => {
           <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:h-7 lg:text-lg lg:leading-7">
             Seus recursos
           </h2>
-          <ul className="grid auto-rows-fr grid-cols-2 gap-3 lg:gap-4">
-            {RESOURCES.map(({ icon: Icon, title, subtitle, to, tone }) => (
-              <li key={to}>
-                <button
-                  type="button"
-                  onClick={() => navigate(to)}
-                  className={`group flex h-full w-full rounded-2xl border text-left shadow-xs transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
-                    min-h-[104px] flex-col items-start gap-2 p-3.5
-                    lg:min-h-0 lg:flex-row lg:items-center lg:gap-4 lg:p-5`}
-                  style={{
-                    backgroundColor: `hsl(var(--res-${tone}-bg))`,
-                    borderColor: `hsl(var(--res-${tone}-border))`,
-                  }}
-                >
-                  <span
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-xl lg:h-12 lg:w-12"
-                    style={{ backgroundColor: `hsl(var(--res-${tone}-tile))`, color: `hsl(var(--res-${tone}-icon))` }}
-                  >
-                    <Icon className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.25} aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className="block text-sm font-semibold leading-tight lg:text-base"
-                      style={{ color: `hsl(var(--res-${tone}-fg))` }}
-                    >
-                      {title}
-                    </span>
-                    <span className="mt-0.5 text-xs leading-snug text-foreground/70 line-clamp-2 lg:mt-1 lg:text-sm">
-                      {subtitle}
-                    </span>
-                  </span>
-                  <ArrowUpRight
-                    className="hidden h-4 w-4 shrink-0 opacity-60 transition-opacity group-hover:opacity-100 lg:block"
-                    style={{ color: `hsl(var(--res-${tone}-fg))` }}
-                    aria-hidden="true"
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <HomeResources />
         </section>
       </div>
 

@@ -113,15 +113,14 @@ export const HomeSkeleton = () => (
       </Card>
       <div className="space-y-3">
         <Skeleton className="h-5 w-32" />
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="border-border/60">
-              <CardContent className="p-4 flex flex-col items-center gap-3">
-                <Skeleton className="h-12 w-12 rounded-xl" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-full" />
-              </CardContent>
-            </Card>
+        <div className="grid gap-2.5 grid-cols-[repeat(auto-fit,minmax(min(100%,330px),1fr))]">
+          {[0, 1].map((group) => (
+            <div key={group} className="space-y-2 rounded-[20px] border border-border/60 bg-card p-3">
+              <Skeleton className="h-4 w-24" />
+              <div className="grid grid-cols-3 gap-2">
+                {[0, 1, 2].map((i) => <Skeleton key={i} className="h-[104px] rounded-2xl" />)}
+              </div>
+            </div>
           ))}
         </div>
       </div>
