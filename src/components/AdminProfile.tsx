@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { BellRing, Loader2, Palette, Shield } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken, isCaptchaError } from '@/lib/captcha';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import { passwordProblem } from '@/lib/password';
 import { mfaErrorMessage } from '@/lib/adminMfa';
@@ -69,7 +70,9 @@ const AdminProfile = () => {
       const { error: reauthError } = await supabase.auth.signInWithPassword({
         email: user.email,
         password: formData.currentPassword,
+        options: { captchaToken: await getCaptchaToken('confirm_password') },
       });
+      if (isCaptchaError(reauthError)) throw new Error(CAPTCHA_ERROR_MESSAGE);
       if (reauthError) throw new Error('Senha atual incorreta');
 
       // Entrar de novo com a senha volta a sessão ao nível sem o código

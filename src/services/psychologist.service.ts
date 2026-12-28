@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { getCaptchaToken } from '@/lib/captcha';
 import { LOGIN_PATH } from '@/lib/authPaths';
 import { v4 as uuidv4 } from 'uuid';
 import { signupAcceptanceMetadata } from '@/lib/legal';
@@ -65,6 +66,7 @@ export class PsychologistService {
         email: formData.email,
         password: formData.password,
         options: {
+          captchaToken: await getCaptchaToken('signup'),
           data: {
             user_type: 'psychologist',
             full_name: formData.fullName,

@@ -22,6 +22,7 @@ import { formatPhone, isValidPhone, phoneDigits } from '@/lib/phone';
 import { findCity, findStateAbbreviation } from '@/lib/placeMatch';
 import AddressAutofillInputs from '@/components/AddressAutofillInputs';
 import { getAuthErrorMessage } from '@/utils/errorMessage';
+import { getCaptchaToken } from '@/lib/captcha';
 import SignupInviteCodeField from '@/components/SignupInviteCodeField';
 import { checkSignupInviteCode, signupInviteErrorMessage, signupInviteMetadata, useSignupInviteRequired } from '@/lib/signupInvite';
 
@@ -316,6 +317,7 @@ const [formData, setFormData] = useState({
         password: formData.password,
         options: {
           emailRedirectTo: redirectUrl,
+          captchaToken: await getCaptchaToken('signup'),
           data: {
             user_type: userType,
             full_name: formData.name,

@@ -49,6 +49,13 @@ Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no top
    - E-mail com espaço ou maiúscula (colado, teclado do celular) entra normalmente.
 3. Psicólogo em análise vê "Seu cadastro ainda está sendo analisado"; recusado vê o aviso de recusa.
 
+### Proteção contra robôs
+Login, cadastro (paciente e psicólogo), "Esqueci a senha" e as telas que conferem a senha atual (trocar senha, excluir conta) pedem uma verificação da Cloudflare (Turnstile) na hora de enviar e mandam o comprovante ao Supabase, que recusa quem não mandar. Quase sempre é invisível; quando a Cloudflare desconfia, abre a janela "Confirme que você não é um robô". Código: `src/lib/captcha.ts`; teste: `src/test/captcha.test.tsx`.
+- **Só funciona com as duas partes ligadas:** a chave pública em `DEFAULT_SITE_KEY` (`src/lib/captcha.ts`) e a chave secreta em Supabase → Authentication → Attack Protection. A secreta nunca vai para o repositório, que é público.
+- **Ordem para ligar:** publicar o app com a chave pública e só depois ligar no Supabase. Ao contrário, ninguém entra. **Se der problema**, desligar no Supabase volta tudo ao normal na hora.
+- **Endereços a cadastrar no Turnstile:** `solivsaude.com.br`, `localhost` (é o endereço dos apps Android e iOS) e o endereço da prévia na Lovable. No iPhone falta conferir num aparelho antes de enviar à loja.
+- Tela nova que use `signInWithPassword`, `signUp` ou `resetPasswordForEmail` precisa mandar `captchaToken: await getCaptchaToken(...)`. Scripts que entram com senha (ex.: `e2e/carga`) param de funcionar contra a produção com a proteção ligada.
+
 ### Recuperar senha
 "Esqueci a senha" manda um e-mail com link para `/reset-password`. Ali a pessoa define a nova senha. Link vencido ou já usado mostra "Este link expirou. Peça um novo e tente novamente." e permite pedir outro. Conta bloqueada não troca a senha durante o bloqueio (o Supabase recusa o link, porque o login está suspenso): a tela diz "Sua conta está bloqueada no momento. A troca de senha fica liberada quando o bloqueio terminar.", em vez do aviso de link expirado.
 

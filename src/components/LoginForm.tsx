@@ -12,6 +12,7 @@ import { prefetchPatientHome } from '@/lib/patientHomeRow';
 import { preloadRoute } from '@/lib/routePreload';
 import type { BlockInfo } from "@/utils/psychologistBlock";
 import { getAuthErrorMessage } from '@/utils/errorMessage';
+import { getCaptchaToken, preloadCaptcha } from '@/lib/captcha';
 import {
   LAST_ATTEMPT_MESSAGE,
   clearLoginFailures,
@@ -52,6 +53,8 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
   // Login pausado depois de senhas erradas seguidas: para qual e-mail e até quando.
   const [lock, setLock] = useState<{ email: string; until: number } | null>(null);
   const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => preloadCaptcha(), []);
 
   useEffect(() => {
     if (!lock) return;
@@ -103,6 +106,7 @@ const LoginForm = ({ onForgotPassword, onSignUp }: LoginFormProps) => {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
         password,
+        options: { captchaToken: await getCaptchaToken('login') },
       });
 
       if (error) {

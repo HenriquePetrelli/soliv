@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
 import { getAuthErrorMessage } from '@/utils/errorMessage';
+import { getCaptchaToken } from '@/lib/captcha';
 
 interface PasswordResetModalProps {
   open: boolean;
@@ -39,6 +40,7 @@ const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, onOpenCha
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
+        captchaToken: await getCaptchaToken('password_reset'),
       });
 
       if (error) {
