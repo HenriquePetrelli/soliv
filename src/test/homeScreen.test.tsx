@@ -80,16 +80,15 @@ const paid = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-describe('Resumo do plano na Home', () => {
-  it('plano com SOS e consulta: nome do plano, renovação e o que está disponível no mês', () => {
+describe('Disponível no mês, na Home', () => {
+  it('plano com SOS e consulta: o que está disponível no mês, sem dados do plano', () => {
     subscription = paid({ subscriptionEnd: '2026-12-30T12:00:00Z' });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('Plano Flex')).toBeInTheDocument();
-    expect(screen.getByText(/Renova em 30 de dez/)).toBeInTheDocument();
+    expect(screen.queryByText(/Plano|Renova/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByTestId('home-allowance')).toHaveTextContent('1SOS');
     expect(screen.getByText('consulta')).toBeInTheDocument();
     expect(screen.getAllByText('disponível este mês')).toHaveLength(2);
-    expect(screen.getByRole('link', { name: /Plano Flex/ })).toHaveAttribute('href', '/subscription-plans');
   });
 
   it('cota usada e avulsos comprados', () => {
@@ -104,20 +103,15 @@ describe('Resumo do plano na Home', () => {
   it('plano Essencial (sem consulta agendada) não mostra a consulta', () => {
     subscription = paid({ subscriptionTier: 'Essencial', planLimits: { appointments: 0, sos_uses: 1 } });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('Plano Essencial')).toBeInTheDocument();
+    expect(screen.getByTestId('home-allowance')).toHaveTextContent('1SOS');
     expect(screen.queryByText('consulta')).not.toBeInTheDocument();
   });
 
-  it('plano da empresa: diz de qual empresa vem', () => {
-    subscription = paid({ entitlementSource: 'organization', organizationName: 'Acme' });
-    renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('Benefício da Acme')).toBeInTheDocument();
-  });
-
-  it('plano da empresa com data para acabar (saiu do benefício): mostra o último dia', () => {
+  it('plano da empresa: também não mostra o benefício', () => {
     subscription = paid({ entitlementSource: 'organization', organizationName: 'Acme', subscriptionEnd: '2027-01-07T03:00:00Z' });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByText('Benefício da Acme até 6 de jan.')).toBeInTheDocument();
+    expect(screen.getByTestId('home-allowance')).toBeInTheDocument();
+    expect(screen.queryByText(/Benefício|Acme/)).not.toBeInTheDocument();
   });
 
   it('plano grátis: convite para conhecer os planos', () => {
