@@ -79,9 +79,9 @@ const PasswordResetModal: React.FC<PasswordResetModalProps> = ({ open, onOpenCha
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="reset-email">Email</Label>
             <Input
-              id="email"
+              id="reset-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
