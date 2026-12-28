@@ -185,7 +185,7 @@ const HomeContent = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 lg:gap-6">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3">
       <HomeAllowanceLine />
       <ActiveCallBanner />
 
@@ -213,9 +213,11 @@ const HomeContent = () => {
           recursos (pt-10 = título "Seus recursos", fixo em 28px, + margem de 12px). Abaixo
           disso (a nav lateral já ocupa 256px): um embaixo do outro (humor,
           hábitos fechado, recursos).
+          Topo, humor e hábitos ficam a 12px um do outro; "Seus recursos", que é
+          outro bloco, mantém uma margem a mais.
           Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
       <div
-        className={`grid grid-cols-1 gap-5 lg:gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1 ${
+        className={`grid grid-cols-1 gap-x-6 gap-y-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1 ${
           moodEnabled ? 'xl:grid-rows-[auto_1fr]' : ''
         }`}
       >
@@ -230,7 +232,7 @@ const HomeContent = () => {
 
         <section
           aria-labelledby="recursos-titulo"
-          className={`min-w-0 self-start xl:col-start-1 ${moodEnabled ? 'xl:row-start-2' : 'xl:row-start-1'}`}
+          className={`mt-2 min-w-0 self-start lg:mt-3 xl:col-start-1 ${moodEnabled ? 'xl:row-start-2' : 'xl:row-start-1 xl:mt-0'}`}
         >
           <h2 id="recursos-titulo" className="mb-3 text-base font-semibold text-foreground lg:h-7 lg:text-lg lg:leading-7">
             Seus recursos
