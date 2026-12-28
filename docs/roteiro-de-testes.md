@@ -24,7 +24,7 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s01-07` Paciente → abrir `/admin-dashboard` na barra ⇒ redirecionado
 - [ ] `s01-08` Visitante → Cadastro psicólogo → enviar documentos + aceitar termos do psicólogo ⇒ cadastro enviado, volta ao login (sem carregamento infinito)
 - [ ] `s01-19` Cadastro psicólogo → anexar arquivo inválido (ex.: `.exe` ou grande demais) ⇒ aviso em vermelho e campo limpo
-- [ ] `s01-20` Cadastro psicólogo → anexar documento válido ⇒ "Arquivo escolhido: nome"; documento aparece para o admin
+- [ ] `s01-20` Cadastro psicólogo → anexar só o CRP (ou só a identidade/CNH) ⇒ o campo que falta fica vermelho e não envia; anexar os dois ⇒ cadastro enviado e os dois aparecem para o admin
 - [ ] `s01-21` Cadastro psicólogo → preenchimento automático do navegador ⇒ estado e cidade preenchidos
 - [ ] `s01-09` Psicólogo bloqueado → Login ⇒ vê o motivo e não entra
 - [ ] `s01-10` Paciente → Perfil → Conta → Meus sintomas → Confirmar ⇒ a janela fecha e aparece "Sintomas atualizados" no perfil
@@ -37,7 +37,7 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s01-25` Abrir qualquer tela pela primeira vez ⇒ esqueleto de carregamento com o formato da própria tela
 - [ ] `s01-26` Com "Confirmar e-mail" ligado → cadastro de paciente ⇒ "Conta criada! Enviamos um link..."; depois de confirmar e entrar, CPF, cidade e sintomas estão no perfil
 - [ ] `s01-27` Cadastro de paciente com CPF já usado ⇒ nenhuma conta é criada; aviso para entrar ou recuperar a senha
-- [ ] `s01-28` Com "Confirmar e-mail" ligado → cadastro de psicólogo → confirmar → entrar ⇒ tela "Falta pouco" pede o documento do CRP; ao enviar, vai para análise
+- [ ] `s01-28` Com "Confirmar e-mail" ligado → cadastro de psicólogo → confirmar → entrar ⇒ tela "Falta pouco" pede o documento do CRP e a identidade ou CNH; ao enviar os dois, vai para análise
 - [ ] `s01-29` Admin bloqueia um paciente que está com o app aberto ⇒ em até 5 minutos (ou ao voltar para o app) vê o motivo e sai da conta; não consegue entrar de novo até o fim do bloqueio
 - [ ] `s01-30` Admin desbloqueia ⇒ a pessoa entra normalmente
 - [ ] `s01-31` Login com e-mail com espaço ou maiúscula ⇒ entra normalmente

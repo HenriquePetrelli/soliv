@@ -4,20 +4,20 @@ import { FileText } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import SignupDocumentField from '@/components/psychologist/SignupDocumentField';
+import { SIGNUP_DOCUMENTS, useSignupDocuments } from '@/hooks/useSignupDocuments';
 import Logo from '@/components/Logo';
 import { supabase } from '@/integrations/supabase/client';
 import { PsychologistService } from '@/services/psychologist.service';
 
 /**
  * Conclusão do cadastro do psicólogo que confirmou o e-mail e entrou pela
- * primeira vez: falta só o documento do CRP. Depois de enviar, o cadastro vai
+ * primeira vez: faltam os documentos (CRP e identidade ou CNH). Depois de enviar, o cadastro vai
  * para análise e a pessoa sai da conta até ser aprovada.
  */
 const PsychologistCompleteSignup = () => {
   const navigate = useNavigate();
-  const [file, setFile] = useState<File | null>(null);
+  const { documents, documentErrors, handleDocumentChange, setDocumentError, checkDocuments } = useSignupDocuments();
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -30,19 +30,18 @@ const PsychologistCompleteSignup = () => {
   }, [navigate]);
 
   const handleSubmit = async () => {
-    if (!file) {
-      setError('Escolha o documento do CRP (PDF, JPG ou PNG de até 5 MB).');
-      return;
-    }
     setError(null);
+    if (!checkDocuments()) return;
     setSending(true);
-    const result = await PsychologistService.completePendingRegistration(file);
+    const result = await PsychologistService.completePendingRegistration(documents);
     setSending(false);
     if (result.success) {
       setDone(true);
       toast.success('Cadastro enviado para análise!');
     } else {
-      setError(result.error || 'Não foi possível enviar agora. Tente de novo.');
+      const message = result.error || 'Não foi possível enviar agora. Tente de novo.';
+      if (result.documentError) setDocumentError(result.documentError, message);
+      else setError(message);
     }
   };
 
@@ -59,7 +58,7 @@ const PsychologistCompleteSignup = () => {
             <CardDescription>
               {done
                 ? 'Seu cadastro foi enviado para análise. Você receberá um e-mail quando for aprovado.'
-                : 'Envie o documento do CRP para o seu cadastro ir para análise.'}
+                : 'Envie o documento do CRP e a identidade (RG) ou CNH para o seu cadastro ir para análise. PDF, JPG ou PNG, até 5 MB cada.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -69,16 +68,17 @@ const PsychologistCompleteSignup = () => {
               </Button>
             ) : (
               <>
-                <div className="space-y-1.5">
-                  <Label htmlFor="crp-document">Documento do CRP</Label>
-                  <Input
-                    id="crp-document"
-                    type="file"
-                    accept="application/pdf,image/jpeg,image/png"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                {SIGNUP_DOCUMENTS.map(({ kind, label }) => (
+                  <SignupDocumentField
+                    key={kind}
+                    id={`${kind}-document`}
+                    label={label}
+                    file={documents[kind] ?? null}
+                    error={documentErrors[kind] ?? null}
+                    onChange={(file, fileError) => handleDocumentChange(kind, file, fileError)}
                   />
-                  {error && <p className="text-xs text-destructive">{error}</p>}
-                </div>
+                ))}
+                {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
                 <Button className="w-full" onClick={handleSubmit} disabled={sending}>
                   {sending ? 'Enviando...' : 'Enviar e concluir cadastro'}
                 </Button>

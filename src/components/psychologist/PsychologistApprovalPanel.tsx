@@ -741,43 +741,46 @@ export const PsychologistApprovalPanel = ({ adminUserId, onDataChange }: Psychol
                             <FileText className="h-4 w-4" />
                             <span className="text-sm font-medium">Documentos</span>
                           </div>
-                          {selectedPsychologist.document_url ? (
-                            <div className="space-y-4">
-                              <div className="flex items-center justify-between p-3 border rounded bg-muted/20">
-                                <div className="flex items-center space-x-2">
-                                  <FileText className="h-4 w-4" />
-                                  <span className="text-sm">Documento Profissional</span>
+                          <div className="space-y-6">
+                            {[
+                              { label: 'Documento do CRP', url: selectedPsychologist.document_url },
+                              { label: 'Identidade (RG) ou CNH', url: selectedPsychologist.identity_document_url },
+                            ].map(({ label, url }) => (
+                              <div key={label} className="space-y-4">
+                                <div className="flex items-center justify-between gap-2 p-3 border rounded bg-muted/20">
+                                  <div className="flex items-center space-x-2">
+                                    <FileText className="h-4 w-4" />
+                                    <span className="text-sm">{label}</span>
+                                  </div>
+                                  {url ? (
+                                    <div className="flex gap-2">
+                                      <Button variant="outline" size="sm" onClick={() => void openStorageDocument(url)}>
+                                        <Eye className="h-4 w-4 mr-1" />
+                                        Visualizar
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        aria-label={`Baixar: ${label}`}
+                                        onClick={() => void openStorageDocument(url)}
+                                      >
+                                        <Download className="h-4 w-4" />
+                                      </Button>
+                                    </div>
+                                  ) : (
+                                    <span className="text-sm font-medium text-destructive">Não anexado</span>
+                                  )}
                                 </div>
-                                <div className="flex gap-2">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => void openStorageDocument(selectedPsychologist.document_url)}
-                                  >
-                                    <Eye className="h-4 w-4 mr-1" />
-                                    Visualizar
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => void openStorageDocument(selectedPsychologist.document_url)}
-                                  >
-                                    <Download className="h-4 w-4" />
-                                  </Button>
-                                </div>
+                                {url && (
+                                  <DocumentViewer
+                                    documentPath={extractDocumentRef(url)?.path}
+                                    bucket={extractDocumentRef(url)?.bucket}
+                                    fallbackUrl={url}
+                                  />
+                                )}
                               </div>
-                              <div className="space-y-4">
-                                <DocumentViewer
-                                  documentPath={extractDocumentRef(selectedPsychologist.document_url)?.path}
-                                  bucket={extractDocumentRef(selectedPsychologist.document_url)?.bucket}
-                                  fallbackUrl={selectedPsychologist.document_url}
-                                />
-                              </div>
-
-                                </div>
-                          ) : (
-                            <p className="text-sm text-muted-foreground">Nenhum documento anexado</p>
-                          )}
+                            ))}
+                          </div>
                         </div>
 
                         {selectedPsychologist.approval_status !== 'pending' && (

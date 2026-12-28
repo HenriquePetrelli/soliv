@@ -187,10 +187,16 @@ const handler = async (req: Request): Promise<Response> => {
         return value.trim();
       };
 
-      const documentUrl = text('document_url', 2048);
-      if (documentUrl && /^[a-z][a-z0-9+.-]*:/i.test(documentUrl) && !/^https:\/\//i.test(documentUrl)) {
-        throw new Error('Campo inválido: document_url');
-      }
+      // Os dois anexos são obrigatórios: documento do CRP e identidade ou CNH.
+      const documentLink = (key: string): string => {
+        const link = text(key, 2048, true)!;
+        if (/^[a-z][a-z0-9+.-]*:/i.test(link) && !/^https:\/\//i.test(link)) {
+          throw new Error(`Campo inválido: ${key}`);
+        }
+        return link;
+      };
+      const documentUrl = documentLink('document_url');
+      const identityDocumentUrl = documentLink('identity_document_url');
 
       const insertData = {
         user_id: user.id,
@@ -204,6 +210,7 @@ const handler = async (req: Request): Promise<Response> => {
         city: text('city', 100),
         address: text('address', 300),
         document_url: documentUrl,
+        identity_document_url: identityDocumentUrl,
         approved: false,
         approval_status: 'pending',
         is_blocked: false,
@@ -481,6 +488,7 @@ const handler = async (req: Request): Promise<Response> => {
           bio,
           state,
           document_url,
+          identity_document_url,
           submitted_at,
           documents,
           approval_status,

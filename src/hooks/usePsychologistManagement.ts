@@ -18,7 +18,10 @@ export interface PsychologistData {
   state?: string;
   city?: string;
   address?: string;
+  /** Documento do CRP. */
   document_url?: string;
+  /** Identidade (RG) ou CNH; vazio nos cadastros antigos, que tinham um anexo só. */
+  identity_document_url?: string | null;
   submitted_at: string;
   documents?: string[];
   approval_status: 'pending' | 'approved' | 'rejected';
@@ -59,6 +62,7 @@ export interface PsychologistRegistration {
   city: string;
   address?: string | null;
   document_url: string;
+  identity_document_url: string;
 }
 
 export const usePsychologistManagement = () => {

@@ -26,6 +26,7 @@ interface EditablePsychologist {
   city?: string | null;
   address?: string | null;
   document_url?: string | null;
+  identity_document_url?: string | null;
   pix_key?: string | null;
   pix_type?: string | null;
 }
@@ -36,6 +37,13 @@ interface EditPsychologistModalProps {
   psychologist: EditablePsychologist;
   onUpdated: (data?: PsychologistData) => void;
 }
+
+type DocumentField = 'document_url' | 'identity_document_url';
+
+const DOCUMENT_FIELDS: { key: DocumentField; label: string }[] = [
+  { key: 'document_url', label: 'Documento do CRP' },
+  { key: 'identity_document_url', label: 'Identidade (RG) ou CNH' },
+];
 
 const PIX_TYPES = [
   { value: 'cpf', label: 'CPF' },
@@ -51,7 +59,7 @@ export const EditPsychologistModal = ({
   onUpdated,
 }: EditPsychologistModalProps) => {
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState<DocumentField | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [states, setStates] = useState<{ abbreviation: string; name: string }[]>([]);
   const [cities, setCities] = useState<{ name: string }[]>([]);
@@ -91,8 +99,8 @@ export const EditPsychologistModal = ({
   const set = (key: keyof EditablePsychologist, value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const handleUpload = async (file: File) => {
-    setUploading(true);
+  const handleUpload = async (file: File, field: DocumentField) => {
+    setUploading(field);
     try {
       const ext = file.name.split('.').pop();
       const path = `${psychologist.id}/${Date.now()}.${ext}`;
@@ -101,12 +109,12 @@ export const EditPsychologistModal = ({
         .upload(path, file, { upsert: true });
       if (error) throw error;
       const { data } = supabase.storage.from('psychologist-documents').getPublicUrl(path);
-      set('document_url', data.publicUrl);
+      set(field, data.publicUrl);
       toast.success('Documento enviado');
     } catch (err: unknown) {
       toast.error(getFriendlyErrorMessage(err, 'Erro ao enviar documento'));
     } finally {
-      setUploading(false);
+      setUploading(null);
     }
   };
 
@@ -131,6 +139,7 @@ export const EditPsychologistModal = ({
           city: form.city ?? '',
           address: form.address ?? '',
           document_url: form.document_url ?? '',
+          identity_document_url: form.identity_document_url ?? '',
           pix_key: form.pix_key ?? '',
           pix_type: form.pix_type ?? '',
           ...(password ? { password } : {}),
@@ -291,51 +300,53 @@ export const EditPsychologistModal = ({
             <Textarea id="bio" rows={4} value={form.bio || ''} onChange={(e) => set('bio', e.target.value)} />
           </section>
 
-          <section className="space-y-2">
-            <Label>Documento profissional</Label>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 border rounded-lg bg-muted/20">
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                <span className="text-sm truncate">
-                  {form.document_url ? 'Documento anexado' : 'Nenhum documento anexado'}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                {form.document_url && (
-                  <Button variant="outline" size="sm" onClick={() => void openStorageDocument(form.document_url)}>
-                    Visualizar
+          {DOCUMENT_FIELDS.map(({ key, label }) => (
+            <section key={key} className="space-y-2">
+              <Label>{label}</Label>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-3 border rounded-lg bg-muted/20">
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <span className="text-sm truncate">
+                    {form[key] ? 'Documento anexado' : 'Nenhum documento anexado'}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  {form[key] && (
+                    <Button variant="outline" size="sm" onClick={() => void openStorageDocument(form[key])}>
+                      Visualizar
+                    </Button>
+                  )}
+                  <Button variant="outline" size="sm" asChild disabled={uploading !== null}>
+                    <label className="cursor-pointer">
+                      {uploading === key ? (
+                        <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                      ) : (
+                        <Upload className="h-4 w-4 mr-1" />
+                      )}
+                      {uploading === key ? 'Enviando...' : 'Substituir'}
+                      <input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) void handleUpload(file, key);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
                   </Button>
-                )}
-                <Button variant="outline" size="sm" asChild disabled={uploading}>
-                  <label className="cursor-pointer">
-                    {uploading ? (
-                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
-                    ) : (
-                      <Upload className="h-4 w-4 mr-1" />
-                    )}
-                    {uploading ? 'Enviando...' : 'Substituir'}
-                    <input
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleUpload(file);
-                        e.target.value = '';
-                      }}
-                    />
-                  </label>
-                </Button>
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          ))}
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
             Cancelar
           </Button>
-          <Button onClick={handleSave} disabled={saving || uploading}>
+          <Button onClick={handleSave} disabled={saving || uploading !== null}>
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Salvar alterações
           </Button>

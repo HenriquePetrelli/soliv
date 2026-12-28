@@ -2142,6 +2142,7 @@ export type Database = {
           crp_scheduled_grace_until: string | null
           rejection_kind: string | null
           document_url: string | null
+          identity_document_url: string | null
           documents: string[] | null
           email: string
           full_name: string
@@ -2189,6 +2190,7 @@ export type Database = {
           crp_scheduled_grace_until?: string | null
           rejection_kind?: string | null
           document_url?: string | null
+          identity_document_url?: string | null
           documents?: string[] | null
           email: string
           full_name: string
@@ -2236,6 +2238,7 @@ export type Database = {
           crp_scheduled_grace_until?: string | null
           rejection_kind?: string | null
           document_url?: string | null
+          identity_document_url?: string | null
           documents?: string[] | null
           email?: string
           full_name?: string
@@ -3451,6 +3454,7 @@ export type Database = {
           p_cpf?: string
           p_crp_number: string
           p_document_url?: string
+          p_identity_document_url?: string
           p_phone?: string
           p_email: string
           p_full_name: string

@@ -134,7 +134,10 @@ describe('cadastro do psicólogo', () => {
         phone: '11987654321',
         inviteCode: 'veliv-teste-2026',
       },
-      new File(['%PDF'], 'crp.pdf', { type: 'application/pdf' }),
+      {
+        crp: new File(['%PDF'], 'crp.pdf', { type: 'application/pdf' }),
+        identity: new File(['%PDF'], 'rg.pdf', { type: 'application/pdf' }),
+      },
     );
 
     const options = (signUp.mock.calls[0] as unknown as [{ options: { data: Record<string, unknown> } }])[0].options;
@@ -166,7 +169,10 @@ describe('e-mail já cadastrado', () => {
         phone: '11987654321',
         inviteCode: CODE,
       },
-      new File(['%PDF'], 'crp.pdf', { type: 'application/pdf' }),
+      {
+        crp: new File(['%PDF'], 'crp.pdf', { type: 'application/pdf' }),
+        identity: new File(['%PDF'], 'rg.pdf', { type: 'application/pdf' }),
+      },
     );
     expect(result.success).toBe(false);
     expect(result.error).toMatch(/já está cadastrado/);

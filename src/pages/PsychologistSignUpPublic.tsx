@@ -11,7 +11,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { toast } from "sonner";
 import AuthLayout, { AuthHeading, FormSection } from "@/components/auth/AuthLayout";
-import { CheckCircle2, FileCheck2, Loader2, Upload } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import SignupDocumentField from "@/components/psychologist/SignupDocumentField";
+import { SIGNUP_DOCUMENTS, useSignupDocuments } from "@/hooks/useSignupDocuments";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { formatPhone, isValidPhone, phoneDigits } from "@/lib/phone";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -92,11 +94,9 @@ const PsychologistSignUpPublic = () => {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  // Confirmação de e-mail ligada: falta confirmar e entrar para enviar o documento.
+  // Confirmação de e-mail ligada: falta confirmar e entrar para enviar os documentos.
   const [needsEmailConfirmation, setNeedsEmailConfirmation] = useState(false);
-  const [documentFile, setDocumentFile] = useState<File | null>(null);
-  // Erro do arquivo (inválido ou envio recusado): o campo fica vermelho.
-  const [documentError, setDocumentError] = useState<string | null>(null);
+  const { documents, documentErrors, handleDocumentChange, setDocumentError, checkDocuments } = useSignupDocuments();
   const [isAreasModalOpen, setIsAreasModalOpen] = useState(false);
   const [consents, setConsents] = useState(EMPTY_CONSENTS);
   const [showConsentErrors, setShowConsentErrors] = useState(false);
@@ -147,8 +147,8 @@ const PsychologistSignUpPublic = () => {
       return;
     }
 
-    if (!documentFile) {
-      toast.error("Envie um documento comprovante.");
+    if (!checkDocuments()) {
+      toast.error("Anexe os dois documentos: o do CRP e a identidade (RG) ou CNH.");
       return;
     }
 
@@ -171,11 +171,10 @@ const PsychologistSignUpPublic = () => {
           address: data.address,
           inviteCode: inviteRequired ? inviteCode : undefined,
         },
-        documentFile
+        documents
       );
 
       if (result.success) {
-        setDocumentError(null);
         setNeedsEmailConfirmation(Boolean(result.needsEmailConfirmation));
         setIsSuccess(true);
         toast.success(
@@ -184,7 +183,7 @@ const PsychologistSignUpPublic = () => {
             : "Cadastro enviado para análise!",
         );
       } else {
-        if (result.documentError) setDocumentError(result.error || "Não foi possível enviar o documento.");
+        if (result.documentError) setDocumentError(result.documentError, result.error || "Não foi possível enviar o documento.");
         toast.error(result.error || "Erro ao criar conta. Tente novamente.");
       }
     } catch (error) {
@@ -192,25 +191,6 @@ const PsychologistSignUpPublic = () => {
       toast.error("Erro inesperado. Tente novamente.");
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      
-      // Validar arquivo
-      const validation = PsychologistService.validateFile(file);
-      if (!validation.valid) {
-        setDocumentFile(null);
-        setDocumentError(validation.error || "Arquivo inválido");
-        e.target.value = "";
-        toast.error(validation.error || "Arquivo inválido");
-        return;
-      }
-
-      setDocumentFile(file);
-      setDocumentError(null);
     }
   };
 
@@ -232,7 +212,7 @@ const PsychologistSignUpPublic = () => {
           </h1>
           <p className="mt-3 text-base text-muted-foreground text-pretty">
             {needsEmailConfirmation
-              ? 'Enviamos um link para o seu e-mail. Confirme, entre com sua senha e envie o documento do CRP para concluir o cadastro.'
+              ? 'Enviamos um link para o seu e-mail. Confirme, entre com sua senha e envie o documento do CRP e a identidade ou CNH para concluir o cadastro.'
               : 'Seu cadastro foi enviado para análise. Você receberá um email quando for aprovado.'}
           </p>
           <div className="mt-8 grid gap-3">
@@ -499,52 +479,18 @@ const PsychologistSignUpPublic = () => {
               </div>
             </FormSection>
 
-            <FormSection step={4} title="Documento" hint="Documento de identidade, CNH ou CRP, em PDF, JPG ou PNG, até 5 MB.">
-              <div className="space-y-2">
-                <label
-                  htmlFor="psychologist-document"
-                  className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed bg-card p-4 transition-colors hover:border-primary/60 hover:bg-accent/30 focus-within:ring-2 focus-within:ring-ring sm:p-5 ${
-                    documentError ? "border-destructive" : documentFile ? "border-success/50" : "border-border"
-                  }`}
-                >
-                  <span
-                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl ${
-                      documentFile && !documentError ? "bg-success/10 text-success" : "bg-accent text-primary"
-                    }`}
-                  >
-                    {documentFile && !documentError ? (
-                      <FileCheck2 className="h-6 w-6" aria-hidden="true" />
-                    ) : (
-                      <Upload className="h-6 w-6" aria-hidden="true" />
-                    )}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-foreground">
-                      {documentFile ? documentFile.name : "Documento de Identificação *"}
-                    </span>
-                    <span className="block text-sm text-muted-foreground">
-                      {documentFile ? "Toque para trocar o arquivo" : "Toque para escolher o arquivo"}
-                    </span>
-                  </span>
-                  <input
-                    id="psychologist-document"
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={handleFileChange}
-                    required
-                    aria-invalid={Boolean(documentError)}
-                    className="sr-only"
+            <FormSection step={4} title="Documentos" hint="Os dois são obrigatórios, em PDF, JPG ou PNG, até 5 MB cada.">
+              <div className="space-y-4">
+                {SIGNUP_DOCUMENTS.map(({ kind, label }) => (
+                  <SignupDocumentField
+                    key={kind}
+                    id={`psychologist-document-${kind}`}
+                    label={label}
+                    file={documents[kind] ?? null}
+                    error={documentErrors[kind] ?? null}
+                    onChange={(file, error) => handleDocumentChange(kind, file, error)}
                   />
-                </label>
-                {documentError ? (
-                  <p role="alert" className="text-sm text-destructive">
-                    {documentFile ? `${documentFile.name}: ` : ""}{documentError}
-                  </p>
-                ) : documentFile ? (
-                  <p className="text-sm text-muted-foreground">
-                    Ele é enviado ao tocar em Enviar cadastro.
-                  </p>
-                ) : null}
+                ))}
               </div>
             </FormSection>
           </div>
