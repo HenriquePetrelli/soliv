@@ -36,7 +36,7 @@ Com o cadastro fechado, os dois cadastros (paciente e psicólogo) mostram no top
 4. Se houver código de empresa válido, o paciente já entra no plano da empresa (ficha 10).
 
 ### Cadastro do psicólogo
-1. Preenche dados profissionais (CRP, CPF, especialidade, cidade, área de atendimento) e anexa **dois documentos obrigatórios**: o do CRP e a identidade (RG) ou CNH (PDF, JPG ou PNG, até 5 MB cada). Sem os dois o cadastro não é enviado, e o banco também recusa (migration `20261228120000_cadastro_psicologo_dois_documentos.sql`).
+1. Preenche dados profissionais (CRP, CPF, especialidade, cidade, área de atendimento) e anexa **dois documentos obrigatórios**: o do CRP e a identidade (RG) ou CNH (PDF, JPG ou PNG, até 5 MB cada). Sem os dois o cadastro não é enviado, e o banco também recusa (migration `20261228012303_cadastro_psicologo_dois_documentos.sql`).
 2. Os documentos vão para o storage (`document_url` = CRP, `identity_document_url` = identidade ou CNH). A função `create_psychologist_profile` cria o cadastro como **pendente**.
    - Com **"Confirmar e-mail"** ligado, não há sessão logo após criar a conta: ela fica criada (antes era apagada e nenhum psicólogo conseguia se cadastrar) e a tela pede para confirmar o e-mail. No primeiro acesso, o login leva a `/psicologo/concluir-cadastro` ("Falta pouco"), onde o psicólogo envia os dois documentos; o cadastro vai para análise com os dados guardados no cadastro. CPF e endereço saem dos dados do login depois disso.
 3. O admin recebe notificação e analisa em **Painel → Psicólogos** (ficha 19).
