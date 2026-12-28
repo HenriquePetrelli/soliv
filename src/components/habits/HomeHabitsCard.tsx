@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, ChevronsLeft, ChevronsRight, Plus, Sprout } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
+import { HOME_STRIP_HEIGHT } from '@/components/home/homeStrip';
 import ProgressRing from '@/components/habits/ProgressRing';
 import { HABIT_VISUALS } from '@/components/habits/habitVisuals';
 import { dailySummary } from '@/components/habits/dailyHabit';
@@ -165,10 +166,12 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
     // a lista abre de altura 0 até a dela (grid-rows 0fr → 1fr). O painel tem
     // largura fixa de 340px por dentro, então o texto não se rearruma durante
     // a animação; a caixa só recorta.
+    // Fechado, tem a mesma altura do cartão de humor ao lado; por isso o painel
+    // usa p-4 na vertical (mais que isso passaria dessa altura).
     const ease = 'duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none';
     return (
       <div
-        className={`grid overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[width] ${ease} ${
+        className={`grid ${HOME_STRIP_HEIGHT} overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[width] ${ease} ${
           panelOpen ? 'w-[340px]' : 'w-[88px]'
         }`}
       >
@@ -202,7 +205,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           id="habitos-painel"
           aria-labelledby="habitos-titulo"
           aria-hidden={!panelOpen}
-          className={`flex w-[340px] flex-col p-4 transition-[opacity,visibility] [grid-area:1/1] lg:p-5 ${ease} ${
+          className={`flex w-[340px] flex-col p-4 transition-[opacity,visibility] [grid-area:1/1] lg:px-5 ${ease} ${
             panelOpen ? 'visible opacity-100 delay-100' : 'invisible opacity-0'
           }`}
         >
