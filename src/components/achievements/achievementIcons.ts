@@ -75,7 +75,7 @@ export const ACHIEVEMENT_GROUPS: { title: string; icon: LucideIcon; icons: strin
     title: 'Autoconhecimento',
     icon: Lightbulb,
     icons: ['undraw_profile_data', 'undraw_note_list', 'screening_both', 'insight_first'],
-    theme: { color: '#7C3AED', soft: 'rgba(124, 58, 237, 0.08)' },
+    theme: { color: '#4749F9', soft: 'rgba(71, 73, 249, 0.08)' },
   },
   {
     title: 'Terapia',
@@ -85,7 +85,7 @@ export const ACHIEVEMENT_GROUPS: { title: string; icon: LucideIcon; icons: strin
   },
 ];
 
-const DEFAULT_THEME: AchievementTheme = { color: '#7C3AED', soft: 'rgba(124, 58, 237, 0.08)' };
+const DEFAULT_THEME: AchievementTheme = { color: '#4749F9', soft: 'rgba(71, 73, 249, 0.08)' };
 
 export const achievementTheme = (icon: string): AchievementTheme =>
   ACHIEVEMENT_GROUPS.find((g) => g.icons.includes(icon))?.theme ?? DEFAULT_THEME;

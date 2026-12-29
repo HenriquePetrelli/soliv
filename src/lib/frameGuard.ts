@@ -69,7 +69,7 @@ export const renderFrameBlockedNotice = () => {
   link.target = '_top';
   link.rel = 'noopener';
   link.textContent = 'Abrir o Veliv';
-  link.setAttribute('style', 'display: inline-block; margin-top: 12px; color: #7C3AED; font-weight: 600;');
+  link.setAttribute('style', 'display: inline-block; margin-top: 12px; color: #4749F9; font-weight: 600;');
   box.append(text, link);
   document.body.append(box);
 };

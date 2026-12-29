@@ -12,7 +12,7 @@ import { SkeletonList, SkeletonSectionCard, SkeletonStatsGrid } from "@/componen
  * (RouteSkeleton) e enquanto ela busca os dados.
  */
 
-/** Tela com o cabeçalho roxo (PageHeader) e o conteúdo centralizado. */
+/** Tela com o cabeçalho colorido (PageHeader) e o conteúdo centralizado. */
 export const ScreenSkeleton = ({
   title,
   maxWidth = "max-w-2xl",
@@ -28,7 +28,7 @@ export const ScreenSkeleton = ({
         {title ? (
           <PageHeader title={title} />
         ) : (
-          <div className="bg-primary">
+          <div className="bg-brand">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-2">
               <div className="w-12" />
               <div className="flex-1 flex justify-center">
@@ -715,7 +715,7 @@ export const CompanyBenefitBodySkeleton = () => (
 /* Psicólogo                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Painel do psicólogo: cabeçalho roxo, 3 números, abas e lista. */
+/** Painel do psicólogo: cabeçalho colorido, 3 números, abas e lista. */
 /** Título das telas do psicólogo (dentro do layout), com ação opcional à direita. */
 const PsychologistTitleSkeleton = ({ action = false }: { action?: boolean }) => (
   <div className="flex items-start justify-between gap-3">
@@ -896,7 +896,7 @@ export const PsychologistPaymentsBodySkeleton = () => (
 /** Sala de vídeo (SOS e consulta) enquanto a chamada é preparada. */
 export const CallSkeleton = () => (
   <div className="min-h-screen bg-background flex flex-col" aria-busy="true" aria-label="Preparando a chamada">
-    <div className="bg-primary p-4 flex items-center justify-between gap-3">
+    <div className="bg-brand p-4 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         <Skeleton className="h-10 w-10 rounded-full bg-white/25" />
         <div className="space-y-2">

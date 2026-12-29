@@ -193,7 +193,7 @@ const ConsultationHistory = () => {
       },
       in_progress: {
         label: 'Em andamento',
-        className: 'bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/30',
+        className: 'bg-primary/10 text-primary border-primary/25 dark:bg-primary/15 dark:border-primary/30',
       },
       completed: {
         label: 'Concluída',

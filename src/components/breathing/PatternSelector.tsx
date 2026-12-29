@@ -25,12 +25,12 @@ const PatternSelector = ({ onSelect, currentPattern }: PatternSelectorProps) => 
   const getPatternBg = (type: string) => {
     switch (type) {
       case 'relaxation': return 'bg-[#10B981]';
-      case 'balance': return 'bg-[#A855F7]';
+      case 'balance': return 'bg-[#7C7EFB]';
       case 'focus': return 'bg-[#D97706]';
       case 'control': return 'bg-[#3B82F6]';
       case 'calm': return 'bg-[#EC4899]';
       case 'crisis': return 'bg-[#EF4444]';
-      default: return 'bg-[#7C3AED]';
+      default: return 'bg-[#4749F9]';
     }
   };
 
@@ -49,8 +49,8 @@ const PatternSelector = ({ onSelect, currentPattern }: PatternSelectorProps) => 
             <Card
               key={key}
               className={cn(
-                "cursor-pointer transition-all duration-200 hover:border-[#7C3AED]/40",
-                isActive && "ring-2 ring-[#7C3AED] ring-offset-2"
+                "cursor-pointer transition-all duration-200 hover:border-[#4749F9]/40",
+                isActive && "ring-2 ring-[#4749F9] ring-offset-2"
               )}
               onClick={() => onSelect(pattern, key)}
             >

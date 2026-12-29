@@ -14,7 +14,7 @@ Modelos em português em `supabase/templates/`, no mesmo padrão dos e-mails de 
 | Elemento | No Veliv |
 |---|---|
 | Remetente e assunto claros | "Veliv", assunto "Redefina sua senha do Veliv" |
-| Marca | Logo do Veliv no topo, cartão branco com borda, botão roxo, sem gradiente nem emoji |
+| Marca | Logo do Veliv no topo, cartão branco com borda, botão na cor da marca (#4749F9), sem gradiente nem emoji |
 | Por que chegou | "Recebemos um pedido para redefinir a senha da conta ana@… no Veliv" |
 | Uma ação só | Botão "Criar nova senha" |
 | Validade | "O link vale por 1 hora e só pode ser usado uma vez" |
