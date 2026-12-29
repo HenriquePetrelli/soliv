@@ -35,7 +35,7 @@ Regras:
 - Admin pode bloquear usuários por período determinado, editar dados cadastrais e excluir contas (paciente e psicólogo) via Edge Functions dedicadas.
 - Papéis vivem em tabela própria com função `security definer`; nunca no perfil do usuário.
 - Ao deslogar, o tema volta sempre para light mode.
-- A navegação do paciente usa superfícies neutras próprias nos temas claro e escuro. Na barra inferior, os cinco destinos têm áreas iguais, sem preenchimento no hover/foco: o item ativo tem a pílula do ícone em roxo cheio com o ícone claro; o foco usa o roxo da marca; hover usa a cor principal de texto. O SOS mantém laranja exclusivo, em tom luminoso e com texto/ícone escuro para contraste.
+- A navegação do paciente usa superfícies neutras próprias nos temas claro e escuro. Na barra inferior, os cinco destinos têm áreas iguais, sem preenchimento no hover/foco: o item ativo é um bloco roxo cheio com ícone e nome claros; o foco usa o roxo da marca; hover usa a cor principal de texto. O SOS mantém laranja exclusivo, em tom luminoso e com texto/ícone escuro para contraste.
 
 ---
 
@@ -480,3 +480,4 @@ Navegação do paciente: menus lateral e inferior persistem entre Home, Chat, Co
 - 2026-12-28 — **Home: "Seus recursos" em dois grupos.** Cartões "Para agora" (Respiração, Sons, Plano de Segurança) e "Para o dia a dia" (Diário, Hábitos, Grupos), com blocos menores, só ícone e nome, e cores novas (`HomeResources`, `--res-*`). Os grupos ficam lado a lado quando cabem.
 - 2026-12-29 — **Home mais estreita no computador e menu com o item ativo cheio.** No computador a Home vira uma coluna centralizada de até 720 px (832 px com a faixa de "Meus hábitos", a partir de 1280 px; `HOME_WIDTH`), e o espaço que sobra fica dos lados; "Para agora" e "Para o dia a dia" ficam sempre um embaixo do outro. Nos menus de paciente, psicólogo e admin (barra inferior e menu lateral), o item aberto fica em roxo cheio com ícone claro. O SOS não muda.
 - 2026-12-29 — **Home: "Meus hábitos" já aberto no computador.** Com algum hábito cadastrado, a lista vem aberta a partir de 1024 px (no cartão ou, a partir de 1280 px, no painel ao lado) e pode ser fechada. No celular e no tablet em pé continua fechada de início. O cartão de humor passa para duas linhas quando fica estreito.
+- 2026-12-29 — **Barra inferior: item ativo em bloco.** O roxo cheio passa a cobrir ícone e nome (antes só o ícone), nas barras de paciente, psicólogo e admin. O SOS não muda.
