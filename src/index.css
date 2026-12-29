@@ -703,6 +703,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 0.6875rem;
     line-height: 1rem;
   }
 
@@ -725,11 +726,11 @@
   /* Item ativo: bloco roxo cheio atrás do ícone e do nome, os dois claros. Fica
      depois das regras de hover e foco, que deixam o fundo transparente. */
   .tabs .tab-item.is-active {
-    width: calc(100% - 4px);
+    width: calc(100% - 2px);
     height: calc(100% - 8px);
-    margin: 4px 2px;
+    margin: 4px 1px;
     padding: 0;
-    border-radius: 16px;
+    border-radius: 12px;
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
   }
@@ -739,16 +740,12 @@
   }
 
   .tabs .tab-item.is-active > :last-child {
-    font-weight: 600;
+    font-weight: 500;
   }
 
-  /* Celular estreito: o nome em negrito cabe inteiro no bloco. */
+  /* Celular estreito: nomes menores, para sobrar folga dos lados no bloco. */
   @media (max-width: 374px) {
-    .tabs .tab-item.is-active {
-      border-radius: 12px;
-    }
-
-    .tabs .tab-item.is-active > :last-child {
+    .tabs .tab-item > :last-child:not(:first-child) {
       font-size: 0.625rem;
     }
   }
