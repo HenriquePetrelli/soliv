@@ -12,6 +12,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from 'sonner';
 import ActiveCallBanner from "@/components/sos/ActiveCallBanner";
 import HomeAllowanceLine from "@/components/home/HomeAllowanceLine";
+import { HOME_WIDTH } from "@/components/home/homeStrip";
 import { HomeSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useCompanyBenefit } from "@/hooks/useCompanyBenefit";
 
@@ -163,7 +164,7 @@ const HomeContent = () => {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-3">
+    <div className={`${HOME_WIDTH} flex flex-col gap-3`}>
       <HomeAllowanceLine />
       <ActiveCallBanner />
 
@@ -185,12 +186,12 @@ const HomeContent = () => {
       )}
 
       {/* Tela larga (1280px+): à esquerda o humor e os recursos; à direita,
-          "Meus hábitos": fechado é uma faixa estreita com botão; aberto, um
-          painel de 340px com todos os hábitos. Com o humor na tela, a coluna
+          "Meus hábitos": vem aberto, um painel de 340px com todos os
+          hábitos; fechado é uma faixa estreita com botão. Com o humor na tela, a coluna
           começa alinhada ao card de humor; sem ele, ao topo dos cards de
           recursos (pt-10 = título "Seus recursos", fixo em 28px, + margem de 12px). Abaixo
           disso (a nav lateral já ocupa 256px): um embaixo do outro (humor,
-          hábitos fechado, recursos).
+          hábitos, recursos).
           Topo, humor e hábitos ficam a 12px um do outro; "Seus recursos", que é
           outro bloco, mantém uma margem a mais.
           Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}

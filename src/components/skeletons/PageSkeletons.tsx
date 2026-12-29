@@ -1,3 +1,4 @@
+import { HOME_WIDTH } from '@/components/home/homeStrip';
 import type { ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -100,7 +101,7 @@ export const FormCardSkeleton = ({ fields = 2, title = true }: { fields?: number
 
 /** Home: "Registre seu humor" + grade "Seus recursos". */
 export const HomeSkeleton = () => (
-  <div aria-busy="true" aria-label="Carregando">
+  <div aria-busy="true" aria-label="Carregando" className={HOME_WIDTH}>
     <div className="space-y-6">
       <Card className="border-border/60">
         <CardContent className="p-4 flex items-center justify-between gap-3">
@@ -113,7 +114,7 @@ export const HomeSkeleton = () => (
       </Card>
       <div className="space-y-3">
         <Skeleton className="h-5 w-32" />
-        <div className="grid gap-2.5 grid-cols-[repeat(auto-fit,minmax(min(100%,330px),1fr))]">
+        <div className="grid grid-cols-1 gap-2.5">
           {[0, 1].map((group) => (
             <div key={group} className="space-y-2 rounded-[20px] border border-border/60 bg-card p-3">
               <Skeleton className="h-4 w-24" />

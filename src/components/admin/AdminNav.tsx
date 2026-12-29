@@ -33,7 +33,7 @@ export const AdminNav = ({ active, onSelect, onLogout, badges = {} }: AdminNavPr
                     'flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium transition-colors',
                     isChild && 'min-h-10 text-[13px]',
                     isActive
-                      ? 'bg-sidebar-accent text-sidebar-primary'
+                      ? 'bg-primary text-primary-foreground hover:bg-primary-hover'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent/60',
                   )}
                 >

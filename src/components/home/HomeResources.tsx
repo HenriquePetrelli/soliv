@@ -33,11 +33,11 @@ const GROUPS: { id: string; title: string; items: Resource[] }[] = [
   },
 ];
 
-/** Os grupos ficam lado a lado quando cabem (330px cada); senão, um embaixo do outro. */
+/** Os grupos ficam sempre um embaixo do outro, no celular e no computador. */
 const HomeResources = () => {
   const navigate = useNavigate();
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,330px),1fr))] gap-2.5 lg:gap-3.5">
+    <div className="grid grid-cols-1 gap-2.5 lg:gap-3.5">
       {GROUPS.map((group) => (
         <div key={group.id} className="min-w-0 rounded-[20px] border border-border bg-card p-2.5 shadow-xs min-[360px]:p-3 lg:p-3.5">
           <h3 id={`recursos-${group.id}`} className="mb-2 text-[13px] font-medium text-muted-foreground lg:mb-2.5 lg:text-sm">

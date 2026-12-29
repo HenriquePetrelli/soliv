@@ -689,7 +689,8 @@
     transition: color 0.2s ease;
   }
 
-  /* Ícone de cada item numa pílula, preenchida no item ativo. */
+  /* Ícone de cada item numa pílula; no item ativo, roxo cheio com o ícone claro
+     (como o perfil). */
   .tabs .tab-item > :first-child {
     box-sizing: content-box;
     display: flex;
@@ -701,7 +702,8 @@
   }
 
   .tabs .tab-item.is-active > :first-child {
-    background: hsl(var(--primary) / 0.12);
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 
   .tabs .tab-item > :last-child:not(:first-child) {
