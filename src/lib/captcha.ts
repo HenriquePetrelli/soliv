@@ -14,7 +14,7 @@
  * Chave pública do Turnstile (não é segredo: vai na página). A chave SECRETA
  * fica só no painel do Supabase. Vazia = proteção desligada no app.
  */
-const DEFAULT_SITE_KEY = '';
+const DEFAULT_SITE_KEY = '0x4AAAAAAHG3ar2nvaZFQSlc';
 
 export const CAPTCHA_ORIGIN = 'https://challenges.cloudflare.com';
 const SCRIPT_URL = `${CAPTCHA_ORIGIN}/turnstile/v0/api.js?render=explicit`;
