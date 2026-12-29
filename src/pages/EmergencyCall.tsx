@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import VideoCallRoom from "@/components/calls/VideoCallRoom";
 import SosTextChatRoom from "@/components/calls/SosTextChatRoom";
 import { getSessionUser } from "@/lib/currentUser";
 import { useEmergencySession } from "@/hooks/useEmergencySession";
+import { useSubscription } from "@/contexts/SubscriptionContext";
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 
 /**
@@ -35,6 +36,14 @@ const EmergencyCall = () => {
   useEffect(() => {
     document.title = "Chamada de Emergência | Veliv";
   }, []);
+
+  // O SOS do mês é gasto (ou devolvido) durante o atendimento. Ao sair da sala,
+  // confere de novo: sem isso a Home seguia mostrando "1 SOS disponível".
+  // Só paciente consulta; para o psicólogo a função não faz nada.
+  const { checkSubscription } = useSubscription();
+  const refreshAllowance = useRef(checkSubscription);
+  refreshAllowance.current = checkSubscription;
+  useEffect(() => () => void refreshAllowance.current(), []);
 
   // The session id is the official room identifier — never trust the URL alone.
   useEffect(() => {
