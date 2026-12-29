@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Lista de configurações no padrão do app: título da seção acima de um cartão
- * branco com borda, e cada linha com ícone numa caixa roxa clara, título,
+ * branco com borda, e cada linha com ícone numa caixa clara na cor da marca, título,
  * descrição curta e, à direita, uma seta (abre outra tela) ou um controle.
  */
 
