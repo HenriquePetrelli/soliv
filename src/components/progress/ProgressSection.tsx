@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Padrão das seções de Meu Progresso: o mesmo cabeçalho (ícone em caixa
- * roxa clara, título e subtítulo) e o mesmo cartão em todas.
+ * clara na cor da marca, título e subtítulo) e o mesmo cartão em todas.
  */
 export const ProgressSection = ({
   icon: Icon,

@@ -5,7 +5,7 @@ import type { HabitKind } from '@/lib/habits';
 // e o escuro; o texto sobre o ícone é sempre branco.
 export const HABIT_VISUALS: Record<HabitKind, { icon: LucideIcon; color: string; soft: string }> = {
   water: { icon: Droplets, color: 'hsl(199 89% 42%)', soft: 'hsl(199 89% 42% / 0.12)' },
-  sleep: { icon: Moon, color: 'hsl(245 58% 55%)', soft: 'hsl(245 58% 55% / 0.12)' },
+  sleep: { icon: Moon, color: 'hsl(222 62% 48%)', soft: 'hsl(222 62% 48% / 0.12)' },
   movement: { icon: Footprints, color: 'hsl(158 64% 36%)', soft: 'hsl(158 64% 36% / 0.12)' },
   caffeine: { icon: Coffee, color: 'hsl(25 55% 38%)', soft: 'hsl(25 55% 38% / 0.12)' },
   meals: { icon: UtensilsCrossed, color: 'hsl(38 85% 40%)', soft: 'hsl(38 85% 40% / 0.12)' },

@@ -23,6 +23,9 @@ const COLORS = {
   orangeSoft: { r: 252, g: 211, b: 77 },
   brand: { r: 71, g: 73, b: 249 },
   brandSoft: { r: 141, g: 142, b: 252 },
+  // Par da cor da marca nas misturas: com laranja, a soma das luzes vira lilás.
+  sky: { r: 96, g: 165, b: 250 },
+  ember: { r: 150, g: 40, b: 10 },
   white: { r: 255, g: 250, b: 240 },
 };
 
@@ -154,7 +157,7 @@ const SoundAnimation = ({ type, isPlaying, levelsRef, circular = false, audioRef
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(circle at 30% 25%, rgba(71,73,249,0.55), transparent 60%), radial-gradient(circle at 70% 80%, rgba(217,119,6,0.30), transparent 55%), linear-gradient(135deg, #0d0e3a 0%, #080820 100%)",
+              "radial-gradient(circle at 30% 25%, rgba(71,73,249,0.55), transparent 60%), radial-gradient(circle at 70% 80%, rgba(96,165,250,0.30), transparent 55%), linear-gradient(135deg, #0d0e3a 0%, #080820 100%)",
           }}
         />
         <canvas ref={canvasRef} className="relative w-full h-full block" aria-hidden />
@@ -176,7 +179,7 @@ const SoundAnimation = ({ type, isPlaying, levelsRef, circular = false, audioRef
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 30% 20%, rgba(71,73,249,0.55), transparent 60%), radial-gradient(circle at 70% 80%, rgba(217,119,6,0.35), transparent 55%), linear-gradient(135deg, #0d0e3a 0%, #080820 100%)",
+            "radial-gradient(circle at 30% 20%, rgba(71,73,249,0.55), transparent 60%), radial-gradient(circle at 70% 80%, rgba(96,165,250,0.35), transparent 55%), linear-gradient(135deg, #0d0e3a 0%, #080820 100%)",
         }}
       />
       <canvas ref={canvasRef} className="relative w-full h-full block" aria-hidden />
@@ -209,7 +212,7 @@ function drawWaves(
   const glowR = Math.min(w, h) * (0.35 + 0.15 * intensity + bass * 0.2);
   const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
   glow.addColorStop(0, `rgba(71, 73, 249, ${0.35 * intensity})`);
-  glow.addColorStop(0.6, `rgba(217, 119, 6, ${0.12 * intensity})`);
+  glow.addColorStop(0.6, `rgba(96, 165, 250, ${0.12 * intensity})`);
   glow.addColorStop(1, "rgba(71, 73, 249, 0)");
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
@@ -221,9 +224,9 @@ function drawWaves(
     const amp = (14 + i * 8) * (0.4 + intensity) * (0.7 + bass * 1.2);
     const yBase = h * (0.5 + (i - layers / 2) * 0.06);
     const t = i / (layers - 1);
-    const r = Math.round(lerp(COLORS.brandSoft.r, COLORS.orange.r, t));
-    const g = Math.round(lerp(COLORS.brandSoft.g, COLORS.orange.g, t));
-    const b = Math.round(lerp(COLORS.brandSoft.b, COLORS.orange.b, t));
+    const r = Math.round(lerp(COLORS.brandSoft.r, COLORS.sky.r, t));
+    const g = Math.round(lerp(COLORS.brandSoft.g, COLORS.sky.g, t));
+    const b = Math.round(lerp(COLORS.brandSoft.b, COLORS.sky.b, t));
     const alpha = (0.12 + 0.10 * intensity) * (1 - i * 0.08);
 
     ctx.beginPath();
@@ -311,7 +314,7 @@ function drawRain(
   }
   ctx.globalCompositeOperation = "source-over";
 
-  // Aurora violeta pulsando com bass
+  // Aurora na cor da marca pulsando com bass
   const cx = w / 2;
   const cy = h * 0.55;
   const r = Math.min(w, h) * (0.25 + levels.bass * 0.35 * intensity);
@@ -378,7 +381,7 @@ function drawFire(
       continue;
     }
 
-    // Amarelo → laranja → cor da marca conforme sobe
+    // Amarelo → laranja → brasa conforme sobe
     let r: number, g: number, b: number;
     if (t < 0.4) {
       const k = t / 0.4;
@@ -387,9 +390,9 @@ function drawFire(
       b = Math.round(lerp(120, COLORS.orange.b, k));
     } else {
       const k = (t - 0.4) / 0.6;
-      r = Math.round(lerp(COLORS.orange.r, COLORS.brand.r, k));
-      g = Math.round(lerp(COLORS.orange.g, COLORS.brand.g, k));
-      b = Math.round(lerp(COLORS.orange.b, COLORS.brand.b, k));
+      r = Math.round(lerp(COLORS.orange.r, COLORS.ember.r, k));
+      g = Math.round(lerp(COLORS.orange.g, COLORS.ember.g, k));
+      b = Math.round(lerp(COLORS.orange.b, COLORS.ember.b, k));
     }
     const alpha = clamp01(1 - t) * 0.65 * intensity;
 
@@ -439,10 +442,10 @@ function drawBreathing(
   }
   ctx.globalCompositeOperation = "source-over";
 
-  // Núcleo laranja → cor da marca
+  // Núcleo claro → cor da marca
   const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-  core.addColorStop(0, `rgba(252, 211, 77, ${0.6 * intensity + 0.1})`);
-  core.addColorStop(0.5, `rgba(217, 119, 6, ${0.45 * intensity + 0.08})`);
+  core.addColorStop(0, `rgba(214, 228, 255, ${0.6 * intensity + 0.1})`);
+  core.addColorStop(0.5, `rgba(96, 165, 250, ${0.45 * intensity + 0.08})`);
   core.addColorStop(1, "rgba(71, 73, 249, 0)");
   ctx.fillStyle = core;
   ctx.beginPath();
@@ -450,7 +453,7 @@ function drawBreathing(
   ctx.fill();
 
   // Anel fino brilhante
-  ctx.strokeStyle = `rgba(255, 240, 220, ${0.22 * intensity + 0.06})`;
+  ctx.strokeStyle = `rgba(220, 228, 255, ${0.22 * intensity + 0.06})`;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -475,8 +478,7 @@ function drawAmbient(
     const nx = w * (0.5 + Math.cos(t + i) * 0.28);
     const ny = h * (0.5 + Math.sin(t * 1.3 + i * 2) * 0.25);
     const nr = Math.min(w, h) * (0.32 + 0.1 * Math.sin(t * 0.7));
-    const isOrange = i % 2 === 0;
-    const c = isOrange ? COLORS.orange : COLORS.brand;
+    const c = i % 2 === 0 ? COLORS.sky : COLORS.brand;
     const grad = ctx.createRadialGradient(nx, ny, 0, nx, ny, nr);
     grad.addColorStop(0, `rgba(${c.r},${c.g},${c.b},${0.18 * intensity + 0.04})`);
     grad.addColorStop(1, `rgba(${c.r},${c.g},${c.b},0)`);
