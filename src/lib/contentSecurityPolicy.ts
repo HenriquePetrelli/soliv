@@ -1,6 +1,7 @@
 /**
  * Política de segurança de conteúdo (CSP) do app publicado. O navegador só
- * executa scripts do próprio app e só conversa com o Supabase, o Firebase e
+ * executa scripts do próprio app (e da verificação contra robôs da
+ * Cloudflare) e só conversa com o Supabase, o Firebase e
  * o coletor de erros do Grafana Cloud:
  * se alguém conseguir injetar HTML (XSS), o script injetado não roda e não
  * consegue mandar o login da pessoa para fora.
@@ -16,7 +17,8 @@ export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   // A fonte (Poppins) é servida pelo próprio app (public/fonts): sem script
   // inline nem Google Fonts.
-  "script-src 'self'",
+  // De fora, só a verificação contra robôs (src/lib/captcha.ts).
+  "script-src 'self' https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "img-src 'self' data: blob: https:",
@@ -24,7 +26,7 @@ export const CONTENT_SECURITY_POLICY = [
   // Só o projeto do Veliv no Supabase: com "*.supabase.co", um script injetado
   // poderia mandar dados para um projeto Supabase de outra pessoa.
   `connect-src 'self' https://${SUPABASE_HOST} wss://${SUPABASE_HOST} https://*.googleapis.com https://*.grafana.net`,
-  `frame-src 'self' blob: https://${SUPABASE_HOST}`,
+  `frame-src 'self' blob: https://${SUPABASE_HOST} https://challenges.cloudflare.com`,
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",

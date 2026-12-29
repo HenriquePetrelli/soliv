@@ -1,3 +1,4 @@
+import { CAPTCHA_ERROR_MESSAGE } from '@/lib/captcha';
 import { PASSWORD_RULES_MESSAGE } from '@/lib/password';
 /**
  * Mensagens de erro para o usuário — um catálogo só, como nos apps grandes:
@@ -102,7 +103,7 @@ const AUTH_MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: 'Enviamos muitos e-mails para este endereço. Aguarde alguns minutos antes de pedir outro.',
   over_sms_send_rate_limit: 'Enviamos muitos SMS para este número. Aguarde alguns minutos antes de pedir outro.',
   over_request_rate_limit: RATE_LIMIT_MESSAGE,
-  captcha_failed: 'Não conseguimos confirmar que você não é um robô. Recarregue a página e tente novamente.',
+  captcha_failed: CAPTCHA_ERROR_MESSAGE,
   // Permissão
   not_admin: PERMISSION_ERROR_MESSAGE,
   request_timeout: TIMEOUT_ERROR_MESSAGE,

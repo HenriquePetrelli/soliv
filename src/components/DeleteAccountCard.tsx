@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { supabase } from '@/integrations/supabase/client';
+import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken, isCaptchaError } from '@/lib/captcha';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage, getFunctionErrorMessage } from '@/utils/errorMessage';
 
@@ -61,9 +62,13 @@ export const DeleteAccountCard = ({ email }: { email: string }) => {
     setError(null);
     setDeleting(true);
     try {
-      const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken: await getCaptchaToken('confirm_password') },
+      });
       if (reauthError) {
-        setError('Senha incorreta.');
+        setError(isCaptchaError(reauthError) ? CAPTCHA_ERROR_MESSAGE : 'Senha incorreta.');
         return;
       }
 

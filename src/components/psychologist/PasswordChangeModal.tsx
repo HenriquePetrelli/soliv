@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
 import { supabase } from '@/integrations/supabase/client';
+import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken, isCaptchaError } from '@/lib/captcha';
 import { passwordProblem } from '@/lib/password';
 
 interface PasswordChangeModalProps {
@@ -58,7 +59,12 @@ export const PasswordChangeModal = ({ open, onOpenChange, currentEmail }: Passwo
     try {
       setLoading(true);
       // Verificar senha atual realizando um sign-in silencioso
-      const { error: signInErr } = await supabase.auth.signInWithPassword({ email: currentEmail, password: currentPassword });
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: currentEmail,
+        password: currentPassword,
+        options: { captchaToken: await getCaptchaToken('confirm_password') },
+      });
+      if (isCaptchaError(signInErr)) throw new Error(CAPTCHA_ERROR_MESSAGE);
       if (signInErr) {
         throw new Error('Senha atual incorreta.');
       }

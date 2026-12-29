@@ -8,6 +8,7 @@ import { Save } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { CAPTCHA_ERROR_MESSAGE, getCaptchaToken, isCaptchaError } from '@/lib/captcha';
 import { getSessionUser } from '@/lib/currentUser';
 import { useToast } from "@/hooks/use-toast";
 import { getFriendlyErrorMessage } from "@/utils/errorMessage";
@@ -187,12 +188,13 @@ const AccountSettings = () => {
       const { error: reauthError } = await supabase.auth.signInWithPassword({
         email: user.email,
         password: formData.currentPassword,
+        options: { captchaToken: await getCaptchaToken('confirm_password') },
       });
 
       if (reauthError) {
         toast({
           title: "Erro",
-          description: "Senha atual incorreta",
+          description: isCaptchaError(reauthError) ? CAPTCHA_ERROR_MESSAGE : "Senha atual incorreta",
           variant: "destructive",
         });
         setLoading(false);

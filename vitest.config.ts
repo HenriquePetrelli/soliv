@@ -8,6 +8,8 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],
+    // Nenhum teste baixa a verificação contra robôs (só captcha.test.ts, com um dublê).
+    env: { VITE_TURNSTILE_SITE_KEY: "off" },
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
   },
   resolve: {
