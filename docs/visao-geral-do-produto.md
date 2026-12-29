@@ -35,7 +35,7 @@ Regras:
 - Admin pode bloquear usuários por período determinado, editar dados cadastrais e excluir contas (paciente e psicólogo) via Edge Functions dedicadas.
 - Papéis vivem em tabela própria com função `security definer`; nunca no perfil do usuário.
 - Ao deslogar, o tema volta sempre para light mode.
-- A navegação do paciente usa superfícies neutras próprias nos temas claro e escuro. Na barra inferior, os cinco destinos têm áreas iguais, sem preenchimento no hover/foco: ativo e foco usam o roxo da marca no ícone; hover usa a cor principal de texto. O SOS mantém laranja exclusivo, em tom luminoso e com texto/ícone escuro para contraste.
+- A navegação do paciente usa superfícies neutras próprias nos temas claro e escuro. Na barra inferior, os cinco destinos têm áreas iguais, sem preenchimento no hover/foco: o item ativo tem a pílula do ícone em roxo cheio com o ícone claro; o foco usa o roxo da marca; hover usa a cor principal de texto. O SOS mantém laranja exclusivo, em tom luminoso e com texto/ícone escuro para contraste.
 
 ---
 
@@ -478,3 +478,5 @@ Navegação do paciente: menus lateral e inferior persistem entre Home, Chat, Co
 - 2026-12-28 — **Home: humor do dia com altura fixa.** Antes e depois de escolher, o cartão tem a mesma altura (78px), igual à de "Meus hábitos" fechado na tela larga (`HOME_STRIP_HEIGHT`). As opções ficam menores, numa linha só; no celular, embaixo do título.
 - 2026-12-28 — **Home: "Exibir todos" em Meus hábitos.** No celular e no tablet, o botão abre a lista inteira no próprio cartão (antes levava à tela de hábitos). Com até 4 hábitos todos já aparecem e não há botão. No painel lateral do desktop nada muda.
 - 2026-12-28 — **Home: "Seus recursos" em dois grupos.** Cartões "Para agora" (Respiração, Sons, Plano de Segurança) e "Para o dia a dia" (Diário, Hábitos, Grupos), com blocos menores, só ícone e nome, e cores novas (`HomeResources`, `--res-*`). Os grupos ficam lado a lado quando cabem.
+- 2026-12-29 — **Home mais estreita no computador e menu com o item ativo cheio.** No computador a Home vira uma coluna centralizada de até 720 px (832 px com a faixa de "Meus hábitos", a partir de 1280 px; `HOME_WIDTH`), e o espaço que sobra fica dos lados; "Para agora" e "Para o dia a dia" ficam sempre um embaixo do outro. Nos menus de paciente, psicólogo e admin (barra inferior e menu lateral), o item aberto fica em roxo cheio com ícone claro. O SOS não muda.
+- 2026-12-29 — **Home: "Meus hábitos" já aberto no computador.** Com algum hábito cadastrado, a lista vem aberta a partir de 1024 px (no cartão ou, a partir de 1280 px, no painel ao lado) e pode ser fechada. No celular e no tablet em pé continua fechada de início. O cartão de humor passa para duas linhas quando fica estreito.

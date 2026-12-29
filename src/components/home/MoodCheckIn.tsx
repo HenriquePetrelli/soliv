@@ -16,8 +16,10 @@ import { MOOD_OPTIONS, getMoodOptionByValue, type MoodOption } from '@/component
  * - já registrado: uma linha compacta "Hoje: Bem" com "Alterar", que reabre
  *   as opções no próprio cartão.
  * Os dois estados têm a mesma altura (HOME_STRIP_HEIGHT), para a tela não pular
- * ao escolher: na tela larga, título, opções e "Ocultar" numa linha só; no
- * celular, título e "Ocultar" em cima e as opções, menores, embaixo.
+ * ao escolher: com 640px ou mais de cartão, título, opções e "Ocultar" numa
+ * linha só; mais estreito (celular, ou com "Meus hábitos" aberto ao lado),
+ * título e "Ocultar" em cima e as opções, menores, embaixo. Conta a largura do
+ * cartão (variante card-wide), não a da janela.
  * Sem caixa de recomendação depois da escolha. "Ocultar" some ao alterar,
  * dando lugar a "Cancelar".
  */
@@ -93,61 +95,63 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
   }
 
   return (
-    <section
-      aria-labelledby="humor-titulo"
-      className={cn(
-        'flex flex-wrap content-center items-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-card px-3 shadow-sm md:flex-nowrap md:px-4',
-        HOME_STRIP_HEIGHT,
-      )}
-    >
-      <h2 id="humor-titulo" className="min-w-0 flex-1 text-sm font-semibold leading-5 text-foreground md:flex-none lg:text-base">
-        Como você está hoje?
-      </h2>
+    <div className="min-w-0 [container-type:inline-size]">
+      <section
+        aria-labelledby="humor-titulo"
+        className={cn(
+          'flex flex-wrap content-center items-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-card px-3 shadow-sm card-wide:flex-nowrap card-wide:px-4',
+          HOME_STRIP_HEIGHT,
+        )}
+      >
+        <h2 id="humor-titulo" className="min-w-0 flex-1 text-sm font-semibold leading-5 text-foreground card-wide:flex-none lg:text-base">
+          Como você está hoje?
+        </h2>
 
-      <div role="group" aria-labelledby="humor-titulo" className="order-last grid basis-full grid-cols-5 gap-1 min-[360px]:gap-1.5 md:order-none md:flex md:min-w-0 md:flex-1 md:basis-auto">
-        {MOOD_OPTIONS.map((mood) => {
-          const Icon = mood.Icon;
-          const isSelected = currentValue === mood.value;
-          return (
-            <button
-              key={mood.value}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => handleSelect(mood)}
-              disabled={saving && pending !== mood.value}
-              className={cn(
-                'flex h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border transition-[background-color,border-color,transform] duration-200',
-                'md:h-11 md:flex-auto md:flex-row md:gap-1.5 md:rounded-xl md:px-1.5',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                'active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
-                isSelected ? `${mood.borderClass} ${mood.bgClass}` : 'border-border/60 bg-background hover:border-foreground/20',
-                pending === mood.value && 'animate-pulse',
-              )}
-            >
-              <Icon className={cn('h-[1.125rem] w-[1.125rem] shrink-0 lg:h-5 lg:w-5', isSelected ? mood.colorClass : 'text-muted-foreground')} />
-              <span
+        <div role="group" aria-labelledby="humor-titulo" className="order-last grid basis-full grid-cols-5 gap-1 min-[360px]:gap-1.5 card-wide:order-none card-wide:flex card-wide:min-w-0 card-wide:flex-1 card-wide:basis-auto">
+          {MOOD_OPTIONS.map((mood) => {
+            const Icon = mood.Icon;
+            const isSelected = currentValue === mood.value;
+            return (
+              <button
+                key={mood.value}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => handleSelect(mood)}
+                disabled={saving && pending !== mood.value}
                 className={cn(
-                  'whitespace-nowrap text-[0.5625rem] font-medium leading-none min-[360px]:text-[0.625rem] sm:text-xs xl:text-sm',
-                  isSelected ? mood.colorClass : 'text-muted-foreground',
+                  'flex h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border transition-[background-color,border-color,transform] duration-200',
+                  'card-wide:h-11 card-wide:flex-auto card-wide:flex-row card-wide:gap-1.5 card-wide:rounded-xl card-wide:px-1.5',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
+                  'active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
+                  isSelected ? `${mood.borderClass} ${mood.bgClass}` : 'border-border/60 bg-background hover:border-foreground/20',
+                  pending === mood.value && 'animate-pulse',
                 )}
               >
-                {mood.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                <Icon className={cn('h-[1.125rem] w-[1.125rem] shrink-0 lg:h-5 lg:w-5', isSelected ? mood.colorClass : 'text-muted-foreground')} />
+                <span
+                  className={cn(
+                    'whitespace-nowrap text-[0.5625rem] font-medium leading-none min-[360px]:text-[0.625rem] sm:text-xs xl:text-sm',
+                    isSelected ? mood.colorClass : 'text-muted-foreground',
+                  )}
+                >
+                  {mood.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-      {/* No celular a área de toque passa do texto (after:-inset-2). */}
-      <button
-        type="button"
-        onClick={editing ? () => setEditing(false) : handleHide}
-        disabled={isHiding}
-        className="relative shrink-0 rounded-md text-xs font-medium leading-5 text-muted-foreground transition-colors after:absolute after:-inset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 md:h-9 md:border md:border-border md:px-2.5 md:after:hidden md:hover:bg-muted lg:text-sm"
-      >
-        {editing ? 'Cancelar' : isHiding ? 'Ocultando...' : 'Ocultar'}
-      </button>
-    </section>
+        {/* No celular a área de toque passa do texto (after:-inset-2). */}
+        <button
+          type="button"
+          onClick={editing ? () => setEditing(false) : handleHide}
+          disabled={isHiding}
+          className="relative shrink-0 rounded-md text-xs font-medium leading-5 text-muted-foreground transition-colors after:absolute after:-inset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 card-wide:h-9 card-wide:border card-wide:border-border card-wide:px-2.5 card-wide:after:hidden card-wide:hover:bg-muted lg:text-sm"
+        >
+          {editing ? 'Cancelar' : isHiding ? 'Ocultando...' : 'Ocultar'}
+        </button>
+      </section>
+    </div>
   );
 };
 

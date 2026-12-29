@@ -50,11 +50,12 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
           return (
             <Button
               key={item.path}
+              aria-current={isActive ? 'page' : undefined}
               variant="ghost"
               className={`
                 w-full justify-start gap-3 h-12 text-left transition-all duration-200
                 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground
-                ${isActive ? 'bg-sidebar-accent text-sidebar-primary' : ''}
+                ${isActive ? 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground' : ''}
               `}
               onClick={() => navigate(item.path)}
               onPointerEnter={() => preloadRoute(item.path)}

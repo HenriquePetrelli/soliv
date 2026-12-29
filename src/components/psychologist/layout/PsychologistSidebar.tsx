@@ -66,7 +66,7 @@ const PsychologistSidebar = () => {
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'h-12 w-full justify-start gap-3 text-left text-sidebar-foreground transition-all duration-200 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                active && 'bg-sidebar-accent text-sidebar-primary',
+                active && 'bg-primary text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground',
               )}
               onClick={() => navigate(item.path)}
             >

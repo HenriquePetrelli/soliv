@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
@@ -244,5 +245,9 @@ export default {
 			}
 		}
 	},
-	plugins: [tailwindcssAnimate],
+	plugins: [
+		tailwindcssAnimate,
+		// Largura do próprio cartão (o pai precisa de container-type: inline-size).
+		plugin(({ addVariant }) => addVariant('card-wide', '@container (min-width: 640px)')),
+	],
 } satisfies Config;

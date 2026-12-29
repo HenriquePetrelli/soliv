@@ -30,27 +30,29 @@ const MAX_ON_HOME = 4;
 /** Tela larga (1280px ou mais): só aí sobra espaço para a coluna lateral de
  * hábitos ao lado da nav lateral. Acompanha mudanças de tamanho da janela. */
 const WIDE = '(min-width: 1280px)';
-const useWideScreen = () => {
-  const [wide, setWide] = useState(
-    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches,
+/** Computador (1024px ou mais): a lista já vem aberta. */
+const DESKTOP = '(min-width: 1024px)';
+const useMinWidth = (media: string) => {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(media).matches,
   );
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia(WIDE);
-    const onChange = () => setWide(query.matches);
+    const query = window.matchMedia(media);
+    const onChange = () => setMatches(query.matches);
     onChange();
     query.addEventListener?.('change', onChange);
     return () => query.removeEventListener?.('change', onChange);
-  }, []);
-  return wide;
+  }, [media]);
+  return matches;
 };
 
 interface HomeHabitsCardProps {
   /**
    * Na tela larga, vira um painel na coluna da direita da Home, com todos os
-   * hábitos. Começa fechado, como uma faixa estreita com um botão que abre o
-   * painel (assim os recursos ocupam a largura toda). No celular (e sem a
-   * prop) continua o bloco que abre e fecha, fechado de início: mostra 4 e
+   * hábitos. Começa aberto; fechado, vira uma faixa estreita com um botão que
+   * abre o painel. Abaixo disso (e sem a prop) é o bloco que abre e fecha,
+   * aberto de início só no computador (1024px ou mais): mostra 4 e
    * "Exibir todos" abre o resto ali mesmo.
    */
   panelOnDesktop?: boolean;
@@ -62,9 +64,13 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
   const { habits, eventsByHabit, loading, error, logIntake, deleteEvent } = useHabits();
   const log = useHabitLogger(logIntake, deleteEvent);
   const now = useNow(60_000);
-  const wide = useWideScreen();
+  const wide = useMinWidth(WIDE);
+  const desktop = useMinWidth(DESKTOP);
   const asPanel = panelOnDesktop && wide;
-  const [panelOpen, setPanelOpen] = useState(false);
+  // No computador a lista já vem aberta; no celular, fechada. Depois que a
+  // pessoa abre ou fecha, vale a escolha dela (até sair da tela).
+  const [openChoice, setOpenChoice] = useState<boolean | null>(null);
+  const panelOpen = openChoice ?? desktop;
   // Fora da coluna lateral: lista curta até tocar em "Exibir todos".
   const [showAll, setShowAll] = useState(false);
 
@@ -180,7 +186,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
       >
         <button
           type="button"
-          onClick={() => setPanelOpen(true)}
+          onClick={() => setOpenChoice(true)}
           aria-expanded={false}
           aria-controls="habitos-painel"
           aria-label={`Abrir Meus hábitos (${habits.length})`}
@@ -220,7 +226,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
               variant="ghost"
               size="icon"
               className="h-8 w-8 shrink-0 rounded-full text-[hsl(var(--res-habits-icon))] hover:bg-[hsl(var(--res-habits-tile)/0.45)] hover:text-[hsl(var(--res-habits-icon))]"
-              onClick={() => setPanelOpen(false)}
+              onClick={() => setOpenChoice(false)}
               aria-expanded={true}
               aria-controls="habitos-painel"
               aria-label="Fechar Meus hábitos"
@@ -242,7 +248,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
   }
 
   return (
-    <ExpandableCard title="Meus hábitos" subtitle={summary}>
+    <ExpandableCard title="Meus hábitos" subtitle={summary} open={panelOpen} onOpenChange={setOpenChoice}>
       {list}
       {habits.length > MAX_ON_HOME && (
         <Button
