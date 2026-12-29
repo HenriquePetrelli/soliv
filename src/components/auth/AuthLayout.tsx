@@ -51,8 +51,8 @@ const AuthLayout = ({
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      {/* Painel da marca (computador): roxo fixo da marca, igual no claro e no escuro */}
-      <aside className="relative hidden overflow-hidden bg-[linear-gradient(150deg,hsl(262_83%_58%),hsl(263_70%_42%))] text-white lg:block">
+      {/* Painel da marca (computador): cor fixa da marca, igual no claro e no escuro */}
+      <aside className="relative hidden overflow-hidden bg-[linear-gradient(150deg,#4749F9,hsl(239_70%_45%))] text-white lg:block">
         <div className="sticky top-0 flex h-screen flex-col justify-between p-10 xl:p-14">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <span className="absolute -right-40 top-1/2 h-[42rem] w-[42rem] -translate-y-1/2 rounded-full border border-white/10" />

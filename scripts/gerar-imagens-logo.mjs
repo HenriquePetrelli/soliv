@@ -24,7 +24,7 @@ const wordmarkViewBox = wordmarkSrc.match(/viewBox="([^"]+)"/)[1];
 const wordmark = (color) =>
   `<svg viewBox="${wordmarkViewBox}" style="height:var(--wh);display:block" fill="${color}"><path d="${wordmarkPath}"/></svg>`;
 
-const PURPLE = '#7C3AED'; // cor do "veliv" (--primary)
+const BRAND = '#4749F9'; // cor do "veliv" (--primary)
 
 // [arquivo, largura, altura, fundo, conteúdo]
 const square = (bg, logoWidth, radius = 0) => (size) =>
@@ -48,12 +48,12 @@ const jobs = [
   [
     'public/email/veliv-logo.png', 561, 168,
     () => `<div style="width:561px;height:168px;display:flex;align-items:center;justify-content:center;gap:26px;--wh:84px">
-             <img src="${logoUrl}" style="height:104px">${wordmark(PURPLE)}</div>`,
+             <img src="${logoUrl}" style="height:104px">${wordmark(BRAND)}</div>`,
   ],
   [
     'public/og-image.png', 1200, 630,
-    () => `<div style="width:1200px;height:630px;background:#F5F2FB;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;--wh:96px">
-             <img src="${logoUrl}" style="width:420px">${wordmark(PURPLE)}</div>`,
+    () => `<div style="width:1200px;height:630px;background:#F2F2FC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;--wh:96px">
+             <img src="${logoUrl}" style="width:420px">${wordmark(BRAND)}</div>`,
   ],
 ];
 

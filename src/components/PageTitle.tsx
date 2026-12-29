@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** Título das telas dentro dos layouts do psicólogo e do admin (sem cabeçalho roxo). */
+/** Título das telas dentro dos layouts do psicólogo e do admin (sem cabeçalho colorido). */
 const PageTitle = ({
   title,
   description,

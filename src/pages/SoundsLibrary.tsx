@@ -31,7 +31,7 @@ const SoundsLibrary = () => {
       icon: Moon,
       title: "Para Dormir",
       description: "Sons relaxantes profundos e sono reparador",
-      iconBg: "bg-[#7C3AED]",
+      iconBg: "bg-[#4749F9]",
       sounds: soundsData.categories.sleep.sounds.length,
     },
     {
@@ -64,7 +64,7 @@ const SoundsLibrary = () => {
       id: "instrumental",
       icon: Music,
       title: "Músicas Instrumentais",
-      iconBg: "bg-[#A855F7]",
+      iconBg: "bg-[#7C7EFB]",
       count: soundsData.subcategories.instrumental.sounds.length,
     },
     {
@@ -172,7 +172,7 @@ const SoundsLibrary = () => {
                     onClick={() => navigate(`/sounds/player/${sound.id}`)}
                     className="group flex items-center gap-3 p-4 rounded-2xl border border-border bg-card hover:border-primary/40 transition-all text-left"
                   >
-                    <div className="w-12 h-12 rounded-xl bg-[#7C3AED] flex items-center justify-center text-white shrink-0 group- transition-transform">
+                    <div className="w-12 h-12 rounded-xl bg-[#4749F9] flex items-center justify-center text-white shrink-0 group- transition-transform">
                       <Play className="w-5 h-5 fill-current" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -279,7 +279,7 @@ const SoundsLibrary = () => {
                   <p className="text-sm text-muted-foreground">Baseado no seu histórico de uso</p>
                 </div>
 
-                <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-6 sm:p-8 shadow-lg">
+                <div className="relative overflow-hidden rounded-2xl bg-brand text-white p-6 sm:p-8 shadow-lg">
                   <div className="absolute -right-6 -bottom-6 w-40 h-40 rounded-full bg-white/10 pointer-events-none" />
                   <div className="absolute right-10 top-6 w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center pointer-events-none">
                     <Music className="w-10 h-10 text-white/80" />
@@ -298,7 +298,7 @@ const SoundsLibrary = () => {
                     </p>
                     <Button
                       onClick={() => navigate(`/sounds/player/${featuredSound.id}`)}
-                      className="bg-white text-primary hover:bg-white/90 rounded-full font-semibold h-11 px-5 shadow-md"
+                      className="bg-white text-brand hover:bg-white/90 rounded-full font-semibold h-11 px-5 shadow-md"
                     >
                       <Play className="w-4 h-4 mr-2 fill-current" />
                       Reproduzir agora

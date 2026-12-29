@@ -52,6 +52,7 @@ export default {
 					active: 'hsl(var(--primary-active))',
 					glow: 'hsl(var(--primary-glow))',
 				},
+				brand: 'hsl(var(--brand))', // cor pura da marca, só para fundos com texto branco
 				secondary: {
 					DEFAULT: 'hsl(var(--secondary))',
 					foreground: 'hsl(var(--secondary-foreground))',
@@ -115,9 +116,9 @@ export default {
 					pause: 'hsl(var(--breathing-pause))',        // Azul muito suave para pausa
 				},
 				'sounds': {
-					primary: 'hsl(var(--sounds-primary))',       // Roxo relaxante
-					secondary: 'hsl(var(--sounds-secondary))',   // Lilás suave
-					accent: 'hsl(var(--sounds-accent))',         // Lavanda
+					primary: 'hsl(var(--sounds-primary))',       // Cor da marca
+					secondary: 'hsl(var(--sounds-secondary))',   // Cor da marca, mais clara
+					accent: 'hsl(var(--sounds-accent))',         // Cor da marca, bem clara
 				},
 				'evolution': {
 					primary: 'hsl(var(--evolution-primary))',    // Verde de crescimento

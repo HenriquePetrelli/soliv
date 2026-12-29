@@ -201,7 +201,7 @@ const PracticeScreen = ({ technique, onBack, onComplete }: PracticeScreenProps) 
   if (currentPhase === "preparation") {
     const Icon = technique.icon;
     return (
-      <div className="min-h-screen bg-primary flex items-center justify-center p-6">
+      <div className="min-h-screen bg-brand flex items-center justify-center p-6">
         <div className="text-center space-y-6">
           <div
             className={cn(

@@ -91,7 +91,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   // Públicas: só o fundo (a tela de entrada aparece em seguida).
   { match: /^\/($|entrar|signup-type|patient-signup|psychologist-signup|psicologo\/concluir-cadastro|psicologo\/reenviar-crp|admin\/verificacao|reset-password|termos|privacidade)/, render: () => <PublicPageSkeleton /> },
 
-  // Paciente, telas com a barra do app (sem cabeçalho roxo).
+  // Paciente, telas com a barra do app (sem cabeçalho colorido).
   { match: /^\/home\/?$/, render: () => <HomeSkeleton /> },
   { match: /^\/profile\/?$/, render: () => <ProfileSkeleton /> },
   { match: /^\/appointments\/?$/, render: () => <AppointmentsSkeleton /> },
@@ -100,7 +100,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/statistics\/?$/, render: () => <StatisticsSkeleton /> },
   { match: /^\/notifications\/?$/, render: () => <NotificationsBodySkeleton /> },
 
-  // Paciente, telas com cabeçalho roxo.
+  // Paciente, telas com cabeçalho colorido.
   { match: /^\/habitos\/?$/, render: () => screen("Meus hábitos", <><IntroLinesSkeleton lines={1} />{blocks(2)}</>) },
   { match: /^\/habitos\/novo\/?$/, render: () => screen("Adicionar hábito", <HabitCatalogSkeleton />) },
   { match: /^\/habitos\/novo\/[^/]+\/?$/, render: (pathname) => screen(habitTitle(pathname.split("/")[3]), <HabitFormSkeleton />) },

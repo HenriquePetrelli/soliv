@@ -12,7 +12,7 @@ Para cada funcionalidade, o passo a passo, como validar, o status e os problemas
 
 Veliv é uma plataforma de saúde mental que conecta pacientes a psicólogos por meio de consultas agendadas, atendimento emergencial (SOS) por vídeo, chat e ferramentas de autocuidado.
 
-- Frontend: React 18 + Vite + TypeScript + Tailwind (design tokens Light/Dark, laranja #F97316 e roxo #7C3AED, raio 14px)
+- Frontend: React 18 + Vite + TypeScript + Tailwind (design tokens Light/Dark, laranja #F97316 e azul-violeta #4749F9, raio 14px)
 - Backend: Supabase (Postgres com RLS, Realtime, Edge Functions, pg_cron)
 - Pagamentos: Stripe (checkout, portal do cliente, verificação de assinatura)
 - Comunicação em tempo real: WebRTC (vídeo/áudio + data channel de controle) e Supabase Realtime para sinalização e presença
@@ -481,3 +481,4 @@ Navegação do paciente: menus lateral e inferior persistem entre Home, Chat, Co
 - 2026-12-29 — **Home mais estreita no computador e menu com o item ativo cheio.** No computador a Home vira uma coluna centralizada de até 720 px (832 px com a faixa de "Meus hábitos", a partir de 1280 px; `HOME_WIDTH`), e o espaço que sobra fica dos lados; "Para agora" e "Para o dia a dia" ficam sempre um embaixo do outro. Nos menus de paciente, psicólogo e admin (barra inferior e menu lateral), o item aberto fica em roxo cheio com ícone claro. O SOS não muda.
 - 2026-12-29 — **Home: "Meus hábitos" já aberto no computador.** Com algum hábito cadastrado, a lista vem aberta a partir de 1024 px (no cartão ou, a partir de 1280 px, no painel ao lado) e pode ser fechada. No celular e no tablet em pé continua fechada de início. O cartão de humor passa para duas linhas quando fica estreito.
 - 2026-12-29 — **Barra inferior: item ativo em bloco.** O roxo cheio passa a cobrir ícone e nome (antes só o ícone), nas barras de paciente, psicólogo e admin. O SOS não muda.
+- 2026-12-29 — **Nova cor principal: #4749F9 no lugar do roxo.** Vale para o app inteiro, a logo, os ícones e os e-mails. No modo escuro, fundos e cartões passam ao mesmo matiz, e botões e textos usam uma versão mais clara (#9293FC), porque a cor pura não dá leitura sobre o fundo escuro; cabeçalhos e cartões de destaque usam a cor pura com texto branco (`--brand`). O laranja do SOS não muda.

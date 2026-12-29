@@ -27,7 +27,7 @@ describe('skeleton de cada tela', () => {
     expect(document.querySelectorAll('.grid-cols-2')).toHaveLength(0);
   });
 
-  it('telas com cabeçalho roxo já mostram o título', () => {
+  it('telas com cabeçalho colorido já mostram o título', () => {
     render(
       <MemoryRouter initialEntries={['/questionarios']}>
         <RouteSkeleton />

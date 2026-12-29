@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Veliv Design System — Orange + Purple, Light & Dark
+/* Veliv Design System — Orange + Azul-violeta (#4749F9), Light & Dark
    Inspired by Stripe (UI) + Google Meet (video)
    All colors HSL. Use semantic tokens only.
 */
@@ -27,30 +27,32 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
 
-    /* Primary — Purple #7C3AED (marca, Fase 1 pergunta 0: inversão completa —
+    /* Primary — azul-violeta #4749F9 (marca, Fase 1 pergunta 0: inversão completa —
        laranja deixou de ser cor de botão comum e ficou exclusivo do SOS) */
-    --primary: 262 83% 58%;
+    --primary: 239.3 93.7% 62.75%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 263 70% 50%;     /* #6D28D9 */
-    --primary-active: 263 69% 42%;    /* #5B21B6 */
-    --primary-glow: 258 90% 66%;      /* #8B5CF6 */
+    /* Cor pura da marca, igual no claro e no escuro: só para fundos com texto branco. */
+    --brand: 239.3 93.7% 62.75%;
+    --primary-hover: 239 78% 54%;     /* #2E31E5 */
+    --primary-active: 239 70% 45%;    /* #2225C3 */
+    --primary-glow: 239 95% 71%;      /* #6F71FB */
 
-    /* Secondary — tom neutro/cinza-arroxeado (Fase 3). Usos que queriam o roxo
+    /* Secondary — tom neutro/cinza-azulado (Fase 3). Usos que queriam a cor
        de marca (wordmark, headers "cheios" com texto branco fixo) foram
        migrados para --primary antes desta troca de valor — ver
        docs/visual/03-regra-do-laranja.md. */
-    --secondary: 258 10% 92%;
-    --secondary-foreground: 258 20% 25%;   /* contraste 9,82:1 sobre --secondary */
-    --secondary-hover: 258 10% 87%;        /* contraste 8,64:1 */
-    --secondary-active: 258 10% 82%;
-    --secondary-glow: 258 10% 95%;
+    --secondary: 239 10% 92%;
+    --secondary-foreground: 239 20% 25%;   /* contraste 9,82:1 sobre --secondary */
+    --secondary-hover: 239 10% 87%;        /* contraste 8,64:1 */
+    --secondary-active: 239 10% 82%;
+    --secondary-glow: 239 10% 95%;
 
     --muted: 220 14% 96%;             /* #F3F4F6 */
     --muted-foreground: 220 9% 46%;   /* #6B7280 */
 
-    /* Accent — subtle PURPLE tint hover surface (primary brand, Fase 1 pergunta 0). */
-    --accent: 262 100% 97%;           /* very light purple tint */
-    --accent-foreground: 263 70% 40%; /* primary-ish foreground on hover */
+    /* Accent — subtle BRAND tint hover surface (primary brand, Fase 1 pergunta 0). */
+    --accent: 239 100% 97%;           /* very light brand tint */
+    --accent-foreground: 239 70% 42%; /* primary-ish foreground on hover */
 
     --destructive: 0 84% 48%;         /* Fase 5: escurecido, branco em cima passa AA (era 3,78:1, agora 4,87:1) */
     --destructive-foreground: 0 0% 100%;
@@ -63,18 +65,18 @@
 
     --border: 220 13% 91%;            /* #E5E7EB */
     --input: 220 13% 91%;
-    --ring: 262 83% 58%;
+    --ring: 239.3 93.7% 62.75%;
     --progress-track: 220 9% 78%;      /* neutral gray for media sliders */
 
     /* Brand gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(262 83% 58%), hsl(258 90% 66%));
-    --gradient-secondary: linear-gradient(135deg, hsl(258 10% 92%), hsl(258 10% 82%));
-    --gradient-brand: linear-gradient(135deg, hsl(262 83% 58%), hsl(258 90% 66%));
+    --gradient-primary: linear-gradient(135deg, hsl(239.3 93.7% 62.75%), hsl(239 95% 71%));
+    --gradient-secondary: linear-gradient(135deg, hsl(239 10% 92%), hsl(239 10% 82%));
+    --gradient-brand: linear-gradient(135deg, hsl(239.3 93.7% 62.75%), hsl(239 95% 71%));
     --gradient-card: linear-gradient(180deg, hsl(0 0% 100%), hsl(220 14% 98%));
     --gradient-calm: linear-gradient(180deg, hsl(220 20% 98%), hsl(220 14% 96%));
-    --gradient-professional: linear-gradient(135deg, hsl(262 83% 58%), hsl(263 70% 50%));
+    --gradient-professional: linear-gradient(135deg, hsl(239.3 93.7% 62.75%), hsl(239 78% 54%));
     --gradient-breathing: linear-gradient(135deg, hsl(199 89% 48%), hsl(160 84% 39%));
-    --gradient-sounds: linear-gradient(135deg, hsl(262 83% 58%), hsl(258 90% 66%));
+    --gradient-sounds: linear-gradient(135deg, hsl(239.3 93.7% 62.75%), hsl(239 95% 71%));
     --gradient-evolution: linear-gradient(135deg, hsl(142 71% 45%), hsl(142 76% 73%));
     --gradient-sos: linear-gradient(135deg, hsl(0 84% 60%), hsl(20 85% 38%));
 
@@ -86,9 +88,9 @@
     --breathing-exhale: 199 92% 74%;
     --breathing-pause: 220 14% 96%;
 
-    --sounds-primary: 262 83% 58%;
-    --sounds-secondary: 258 90% 66%;
-    --sounds-accent: 251 91% 95%;
+    --sounds-primary: 239.3 93.7% 62.75%;
+    --sounds-secondary: 239 95% 71%;
+    --sounds-accent: 239 91% 95%;
 
     --evolution-primary: 142 71% 30%;   /* Fase 5: escurecido, mesmo motivo do --success (branco em cima) */
     --evolution-secondary: 142 76% 73%;
@@ -99,11 +101,11 @@
     --sos-secondary-active: 17 88% 40%;
     --sos-secondary-foreground: 222 47% 11%;
     --sos-soft: 20 100% 95%;          /* fundo laranja suave, também exclusivo do SOS */
-    --calm: 258 30% 96%;              /* fundo do modo crise, Fase 6c */
+    --calm: 239 30% 96%;              /* fundo do modo crise, Fase 6c */
     --sos-glow: 0 84% 60% / 0.3;
 
-    --premium-primary: 262 83% 58%;
-    --professional-primary: 262 83% 58%;
+    --premium-primary: 239.3 93.7% 62.75%;
+    --professional-primary: 239.3 93.7% 62.75%;
 
     /* Shadows */
     --shadow-xs: 0 1px 2px 0 hsl(222 47% 11% / 0.05);
@@ -125,47 +127,47 @@
     --radius: 0.875rem;
 
     /* Sidebar — Light */
-    --sidebar-background: 260 100% 99%;
+    --sidebar-background: 239 100% 99%;
     --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 262 83% 58%;   /* roxo da marca: item ativo do menu lateral */
+    --sidebar-primary: 239.3 93.7% 62.75%;   /* cor da marca: item ativo do menu lateral */
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 262 100% 97%;
-    --sidebar-accent-foreground: 263 70% 40%;
-    --sidebar-border: 258 24% 90%;
-    --sidebar-ring: 262 83% 58%;
+    --sidebar-accent: 239 100% 97%;
+    --sidebar-accent-foreground: 239 70% 42%;
+    --sidebar-border: 239 24% 90%;
+    --sidebar-ring: 239.3 93.7% 62.75%;
   }
 
   .dark {
-    /* Base — Dark (purple-tinted, NOT blue) */
-    --background: 258 22% 18%;        /* lighter dark surface */
+    /* Base — Dark (tons derivados de #4749F9) */
+    --background: 239 22% 18%;        /* lighter dark surface */
     --foreground: 0 0% 100%;          /* pure white for max contrast */
 
-    --card: 256 22% 24%;              /* raised card */
+    --card: 239 22% 24%;              /* raised card */
     --card-foreground: 0 0% 100%;
 
-    --popover: 256 22% 24%;
+    --popover: 239 22% 24%;
     --popover-foreground: 0 0% 100%;
 
-    /* Primary — roxo (mesmo mapeamento do light mode, ver Fase 1 pergunta 0) */
-    --primary: 258 92% 74%;
-    --primary-foreground: 260 44% 10%;
-    --primary-hover: 258 90% 68%;
-    --primary-active: 262 83% 60%;
-    --primary-glow: 252 95% 82%;
+    /* Primary — #4749F9 clareado: a cor pura teria só 2,2:1 sobre os cartões escuros */
+    --primary: 239 95% 78%;
+    --primary-foreground: 239 44% 10%;
+    --primary-hover: 239 92% 72%;
+    --primary-active: 239 90% 68%;
+    --primary-glow: 239 95% 84%;
 
-    /* Secondary — tom neutro/cinza-arroxeado (Fase 3), ver nota no light mode (:root) */
-    --secondary: 256 14% 32%;
-    --secondary-foreground: 255 20% 92%;   /* contraste 7,27:1 sobre --secondary */
-    --secondary-hover: 256 14% 38%;
-    --secondary-active: 256 14% 44%;
-    --secondary-glow: 256 14% 50%;
+    /* Secondary — tom neutro/cinza-azulado (Fase 3), ver nota no light mode (:root) */
+    --secondary: 239 14% 32%;
+    --secondary-foreground: 239 20% 92%;   /* contraste 7,27:1 sobre --secondary */
+    --secondary-hover: 239 14% 38%;
+    --secondary-active: 239 14% 44%;
+    --secondary-glow: 239 14% 50%;
 
-    --muted: 256 20% 30%;             /* lighter muted surface */
-    --muted-foreground: 255 25% 88%;  /* higher contrast secondary text */
+    --muted: 239 20% 30%;             /* lighter muted surface */
+    --muted-foreground: 239 25% 88%;  /* higher contrast secondary text */
 
-    /* Accent — subtle PURPLE tint hover surface */
-    --accent: 260 35% 28%;
-    --accent-foreground: 258 80% 85%;
+    /* Accent — subtle BRAND tint hover surface */
+    --accent: 239 35% 28%;
+    --accent-foreground: 239 80% 85%;
 
     --destructive: 0 84% 48%;         /* Fase 5: escurecido, branco em cima passa AA (era 3,30:1, agora 4,87:1) */
     --destructive-foreground: 0 0% 100%;
@@ -176,23 +178,23 @@
     --warning: 38 92% 58%;
     --warning-foreground: 222 47% 11%;
 
-    --border: 256 20% 36%;            /* visible border on cards */
-    --input: 256 20% 34%;
-    --ring: 258 92% 74%;
+    --border: 239 20% 36%;            /* visible border on cards */
+    --input: 239 20% 34%;
+    --ring: 239 95% 78%;
 
 
-    --progress-track: 255 18% 42%;     /* neutral muted gray for dark sliders */
+    --progress-track: 239 18% 42%;     /* neutral muted gray for dark sliders */
 
-    --gradient-primary: linear-gradient(135deg, hsl(258 92% 74%), hsl(252 95% 82%));
-    --gradient-secondary: linear-gradient(135deg, hsl(256 14% 32%), hsl(256 14% 44%));
-    --gradient-brand: linear-gradient(135deg, hsl(258 92% 74%), hsl(252 95% 82%));
-    --gradient-card: linear-gradient(180deg, hsl(256 22% 24%), hsl(258 22% 20%));
-    --gradient-calm: linear-gradient(180deg, hsl(258 22% 18%), hsl(256 22% 22%));
+    --gradient-primary: linear-gradient(135deg, hsl(239 95% 78%), hsl(239 95% 84%));
+    --gradient-secondary: linear-gradient(135deg, hsl(239 14% 32%), hsl(239 14% 44%));
+    --gradient-brand: linear-gradient(135deg, hsl(239 95% 78%), hsl(239 95% 84%));
+    --gradient-card: linear-gradient(180deg, hsl(239 22% 24%), hsl(239 22% 20%));
+    --gradient-calm: linear-gradient(180deg, hsl(239 22% 18%), hsl(239 22% 22%));
 
 
-    --gradient-professional: linear-gradient(135deg, hsl(258 92% 74%), hsl(258 90% 68%));
+    --gradient-professional: linear-gradient(135deg, hsl(239 95% 78%), hsl(239 92% 72%));
     --gradient-breathing: linear-gradient(135deg, hsl(199 89% 60%), hsl(160 84% 49%));
-    --gradient-sounds: linear-gradient(135deg, hsl(258 90% 70%), hsl(252 95% 78%));
+    --gradient-sounds: linear-gradient(135deg, hsl(239 93% 74%), hsl(239 95% 80%));
     --gradient-evolution: linear-gradient(135deg, hsl(142 71% 50%), hsl(142 76% 65%));
     --gradient-sos: linear-gradient(135deg, hsl(0 84% 65%), hsl(20 85% 40%));
 
@@ -201,11 +203,11 @@
     --breathing-inhale: 142 71% 55%;
     --breathing-hold: 199 89% 55%;
     --breathing-exhale: 199 92% 70%;
-    --breathing-pause: 256 35% 18%;
+    --breathing-pause: 239 35% 18%;
 
-    --sounds-primary: 258 90% 70%;
-    --sounds-secondary: 252 95% 78%;
-    --sounds-accent: 251 91% 85%;
+    --sounds-primary: 239 93% 74%;
+    --sounds-secondary: 239 95% 80%;
+    --sounds-accent: 239 91% 85%;
 
     --evolution-primary: 142 71% 30%;   /* Fase 5: escurecido, mesmo motivo do --success (branco em cima) */
     --evolution-secondary: 142 76% 65%;
@@ -214,13 +216,13 @@
     --sos-secondary: 27 96% 61%;
     --sos-secondary-hover: 25 95% 54%;
     --sos-secondary-active: 21 90% 46%;
-    --sos-secondary-foreground: 260 44% 10%;
+    --sos-secondary-foreground: 239 44% 10%;
     --sos-soft: 20 45% 20%;
-    --calm: 258 20% 16%;
+    --calm: 239 20% 16%;
     --sos-glow: 0 84% 65% / 0.4;
 
-    --premium-primary: 258 90% 70%;
-    --professional-primary: 258 92% 74%;
+    --premium-primary: 239 93% 74%;
+    --professional-primary: 239 95% 78%;
 
     --shadow-xs: 0 1px 2px 0 hsl(0 0% 0% / 0.4);
     --shadow-sm: 0 1px 3px 0 hsl(0 0% 0% / 0.5), 0 1px 2px -1px hsl(0 0% 0% / 0.4);
@@ -238,14 +240,14 @@
     --shadow-sounds: 0 10px 25px -5px hsl(var(--sounds-primary) / 0.3);
     --shadow-evolution: 0 10px 25px -5px hsl(var(--evolution-primary) / 0.3);
 
-    --sidebar-background: 258 28% 18%;
+    --sidebar-background: 239 28% 18%;
     --sidebar-foreground: 220 20% 98%;
-    --sidebar-primary: 258 92% 74%;
-    --sidebar-primary-foreground: 260 44% 10%;
-    --sidebar-accent: 260 35% 28%;
-    --sidebar-accent-foreground: 258 80% 85%;
-    --sidebar-border: 256 20% 36%;
-    --sidebar-ring: 258 92% 74%;
+    --sidebar-primary: 239 95% 78%;
+    --sidebar-primary-foreground: 239 44% 10%;
+    --sidebar-accent: 239 35% 28%;
+    --sidebar-accent-foreground: 239 80% 85%;
+    --sidebar-border: 239 20% 36%;
+    --sidebar-ring: 239 95% 78%;
   }
 }
 
@@ -723,7 +725,7 @@
     box-shadow: 0 0 0 2px hsl(var(--primary));
   }
 
-  /* Item ativo: bloco roxo cheio atrás do ícone e do nome, os dois claros. Fica
+  /* Item ativo: bloco cheio na cor da marca atrás do ícone e do nome, os dois claros. Fica
      depois das regras de hover e foco, que deixam o fundo transparente. */
   .tabs .tab-item.is-active {
     width: calc(100% - 2px);

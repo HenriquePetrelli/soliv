@@ -38,7 +38,7 @@ const generateApprovalEmailTemplate = (psychologistName: string) => `
 <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f8fafc;">
   <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
     <!-- Header -->
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center;">
+    <div style="background: linear-gradient(135deg, #4749F9 0%, #2224C3 100%); padding: 40px 20px; text-align: center;">
       <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Cadastro Aprovado!</h1>
     </div>
     
@@ -91,7 +91,7 @@ const generateRejectionEmailTemplate = (psychologistName: string, reason: string
 <body style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f8fafc;">
   <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
     <!-- Header -->
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center;">
+    <div style="background: linear-gradient(135deg, #4749F9 0%, #2224C3 100%); padding: 40px 20px; text-align: center;">
       <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Informações sobre seu Cadastro</h1>
     </div>
     

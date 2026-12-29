@@ -47,7 +47,7 @@ const breathingTechniques: Technique[] = [
     difficulty: "basic",
     category: "Relaxamento",
     icon: Flower2,
-    iconBg: "bg-[#7C3AED]",
+    iconBg: "bg-[#4749F9]",
     instructions: "Inspire por 4 segundos, segure por 7 segundos, expire por 8 segundos.",
   },
   {
@@ -92,7 +92,7 @@ const breathingTechniques: Technique[] = [
     difficulty: "advanced",
     category: "Meditação",
     icon: Scale,
-    iconBg: "bg-[#A855F7]",
+    iconBg: "bg-[#7C7EFB]",
     instructions: "Inspire e expire por 5 segundos cada (sem pausas).",
   },
   {
@@ -156,7 +156,7 @@ const difficultyLabel: Record<string, string> = {
 
 const difficultyColor: Record<string, string> = {
   basic: "bg-[#10B981]/15 text-[#059669]",
-  advanced: "bg-[#7C3AED]/15 text-[#7C3AED]",
+  advanced: "bg-primary/15 text-primary",
   emergency: "bg-[#EF4444]/15 text-[#DC2626]",
 };
 
@@ -270,8 +270,8 @@ const GuidedBreathing = () => {
                 className={cn(
                   "h-10 px-4 rounded-full text-sm font-medium transition-all border",
                   isActive
-                    ? "bg-[#7C3AED] text-white border-[#7C3AED] shadow-md"
-                    : "bg-card text-foreground border-border hover:border-[#7C3AED]/40"
+                    ? "bg-[#4749F9] text-white border-[#4749F9] shadow-md"
+                    : "bg-card text-foreground border-border hover:border-[#4749F9]/40"
                 )}
               >
                 {f.label}
@@ -307,7 +307,7 @@ const GuidedBreathing = () => {
                   <button
                     key={technique.id}
                     onClick={() => handleSelectTechnique(technique)}
-                    className="group flex items-start gap-4 p-4 rounded-2xl border border-border bg-card hover:border-[#7C3AED]/40 transition-all text-left"
+                    className="group flex items-start gap-4 p-4 rounded-2xl border border-border bg-card hover:border-[#4749F9]/40 transition-all text-left"
                   >
                     <div
                       className={cn(
@@ -355,7 +355,7 @@ const GuidedBreathing = () => {
             <button
               type="button"
               onClick={() => navigate("/comer-com-atencao")}
-              className="flex w-full items-start gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-all hover:border-[#7C3AED]/40"
+              className="flex w-full items-start gap-4 rounded-2xl border border-border bg-card p-4 text-left transition-all hover:border-[#4749F9]/40"
             >
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#B45309] text-white shadow-md">
                 <Leaf className="h-6 w-6" />
@@ -381,7 +381,7 @@ const GuidedBreathing = () => {
               <p className="text-sm text-muted-foreground">A técnica mais usada para relaxar</p>
             </div>
 
-            <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground p-6 sm:p-8 shadow-lg">
+            <div className="relative overflow-hidden rounded-2xl bg-brand text-white p-6 sm:p-8 shadow-lg">
               <div className="absolute -right-6 -bottom-6 w-40 h-40 rounded-full bg-white/10 pointer-events-none" />
               <div className="absolute right-10 top-6 w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center pointer-events-none">
                 <featuredTechnique.icon className="w-10 h-10 text-white/80" />
@@ -400,7 +400,7 @@ const GuidedBreathing = () => {
                 </p>
                 <Button
                   onClick={() => handleSelectTechnique(featuredTechnique)}
-                  className="bg-white text-primary hover:bg-white/90 rounded-full font-semibold h-11 px-5 shadow-md"
+                  className="bg-white text-brand hover:bg-white/90 rounded-full font-semibold h-11 px-5 shadow-md"
                 >
                   <Play className="w-4 h-4 mr-2 fill-current" />
                   Iniciar prática
