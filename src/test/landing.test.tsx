@@ -31,6 +31,21 @@ describe('Página de apresentação', () => {
     expect(screen.getByRole('link', { name: /Como funciona o SOS/ })).toHaveAttribute('href', '#sos');
   });
 
+  it('separa as vantagens do paciente e do psicólogo, cada uma com o seu cadastro', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Landing />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('link', { name: /Sou paciente.*Ver vantagens/ })).toHaveAttribute('href', '#pacientes');
+    expect(screen.getByRole('link', { name: /Sou psicólogo.*Ver vantagens/ })).toHaveAttribute('href', '#psicologos');
+    const patients = within(container.querySelector<HTMLElement>('section#pacientes')!);
+    const psychologists = within(container.querySelector<HTMLElement>('section#psicologos')!);
+    expect(patients.getByRole('link', { name: 'Criar conta de paciente' })).toHaveAttribute('href', '/patient-signup');
+    expect(psychologists.getByRole('link', { name: 'Criar conta de psicólogo' })).toHaveAttribute('href', '/psychologist-signup');
+    expect(psychologists.getByText(/repasse é mensal/)).toBeInTheDocument();
+  });
+
   it('deixa experimentar a respiração sem conta', () => {
     const { container } = render(
       <MemoryRouter>
