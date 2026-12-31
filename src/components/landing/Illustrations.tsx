@@ -9,6 +9,7 @@ import {
   Smile,
   User,
   Video,
+  Wallet,
   Flame,
   ArrowUp,
   ThumbsUp,
@@ -474,3 +475,53 @@ export const ConsultationScreen = () => {
     </div>
   );
 };
+
+/** Início do psicólogo: online para o SOS, consultas do dia e próximo repasse. */
+export const PsychologistScreen = () => (
+  <div className="relative h-full">
+    <StatusBar />
+    <div className="space-y-3 px-5 pt-4">
+      <p className="text-lg font-semibold text-foreground">Seu dia</p>
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+        <SosIcon className="h-9 w-9 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-foreground">SOS ligado</p>
+          <p className="text-xs text-muted-foreground">Você está online</p>
+        </div>
+        <span className="flex h-6 w-10 shrink-0 items-center justify-end rounded-full bg-primary p-0.5">
+          <span className="h-5 w-5 rounded-full bg-primary-foreground" />
+        </span>
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <p className="text-sm font-semibold text-foreground">Novo pedido</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">Quinta, 17 · 19:00 · 50 min</p>
+        <div className="mt-3 flex gap-2 text-xs font-semibold">
+          <span className="flex-1 rounded-full bg-primary py-2 text-center text-primary-foreground">Aceitar</span>
+          <span className="flex-1 rounded-full border border-border py-2 text-center text-foreground">Outro horário</span>
+        </div>
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <p className="text-sm font-semibold text-foreground">Consultas de hoje</p>
+        {[
+          { time: '10:00', who: 'Ana P.' },
+          { time: '14:30', who: 'Bruno S.' },
+        ].map(({ time, who }) => (
+          <div key={time} className="mt-3 flex items-center gap-3">
+            <span className="rounded-lg bg-accent px-2 py-1 text-xs font-semibold tabular-nums text-accent-foreground">{time}</span>
+            <span className="flex-1 text-sm text-foreground">{who}</span>
+            <Video className="h-4 w-4 text-primary" />
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-success/10">
+          <Wallet className="h-4 w-4 text-success" />
+        </span>
+        <div>
+          <p className="text-sm font-semibold text-foreground">Próximo repasse</p>
+          <p className="text-xs text-muted-foreground">No 5º dia útil do mês</p>
+        </div>
+      </div>
+    </div>
+  </div>
+);

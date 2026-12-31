@@ -63,7 +63,7 @@ Mesma fila, mesmo aceite, mesmo endereço da sala; a tela é uma conversa em tel
 
 ### 5. Depois
 - Acompanhamento: 24 h depois, o paciente recebe uma mensagem de cuidado (`queue_sos_followups`).
-- O psicólogo recebe R$ 40 por SOS concluído no repasse semanal, se a chamada teve pelo menos 5 minutos com os dois conectados (ficha 09). **Por mensagem**: pelo menos 5 min entre a primeira resposta do psicólogo e o fim, com pelo menos 3 respostas dele e uma mensagem do paciente.
+- O psicólogo recebe R$ 40 por SOS concluído no repasse mensal, se a chamada teve pelo menos 5 minutos com os dois conectados (ficha 09). **Por mensagem**: pelo menos 5 min entre a primeira resposta do psicólogo e o fim, com pelo menos 3 respostas dele e uma mensagem do paciente.
 
 ## Regras
 

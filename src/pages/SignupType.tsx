@@ -25,7 +25,7 @@ const OPTIONS: {
     Icon: Stethoscope,
     title: "Sou psicólogo",
     text: "Quero atender pacientes pelo Veliv.",
-    points: ["CRP ativo e análise da equipe", "Agenda sua e repasse semanal"],
+    points: ["CRP ativo e análise da equipe", "Agenda sua e repasse mensal"],
   },
 ];
 

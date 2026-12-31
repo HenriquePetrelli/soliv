@@ -3,26 +3,33 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BadgeCheck,
+  CalendarDays,
   Check,
+  HeartHandshake,
   Lock,
   Menu,
   MessageCircle,
+  NotebookPen,
   Phone,
   Sprout,
   Stethoscope,
+  UserPlus,
+  UserRoundSearch,
   Users,
   Video,
+  Wallet,
   Wind,
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Wordmark from '@/components/Wordmark';
 import SosIcon from '@/components/icons/SosIcon';
 import Reveal from '@/components/landing/Reveal';
 import BreathingTry from '@/components/landing/BreathingTry';
-import { PhoneFrame, SosChatScreen, SosScreen } from '@/components/landing/Illustrations';
+import { PhoneFrame, PsychologistScreen, SosChatScreen, SosScreen } from '@/components/landing/Illustrations';
 import { FREE_PLAN, PLAN_LIST } from '@/lib/plans';
 import { LOGIN_PATH } from '@/lib/authPaths';
 import { cn } from '@/lib/utils';
@@ -31,17 +38,20 @@ import { cn } from '@/lib/utils';
  * Página de apresentação (antes do login), no navegador do computador e do
  * celular. No app instalado (Android/iOS) a rota "/" abre direto o login.
  *
- * Enxuta de propósito: cada seção diz uma coisa só. Topo (a promessa) → SOS
- * (o diferencial) → o que mais tem no app, em quatro cartões → respiração
- * para experimentar ali mesmo → planos → faixa para psicólogos → dúvidas →
- * chamada final. No celular, uma barra fixa com "Criar conta" aparece depois
- * do topo. Nada de número inventado: é saúde mental.
+ * Dois públicos, cada um com o seu caminho, como nas grandes plataformas de
+ * terapia: topo (a promessa) → "Sou paciente" / "Sou psicólogo" → vantagens
+ * do paciente e como começar → SOS (o diferencial) → respiração para
+ * experimentar → planos → vantagens do psicólogo e como começar → dúvidas de
+ * cada um → chamada final para os dois. No celular, a barra fixa embaixo
+ * troca de botão conforme a parte da página. Nada de número inventado, nem
+ * depoimento: é saúde mental.
  */
 
 const NAV = [
+  { href: '#pacientes', label: 'Para pacientes' },
   { href: '#sos', label: 'SOS emocional' },
-  { href: '#recursos', label: 'Recursos' },
   { href: '#planos', label: 'Planos' },
+  { href: '#psicologos', label: 'Para psicólogos' },
   { href: '#perguntas', label: 'Dúvidas' },
 ];
 
@@ -117,7 +127,7 @@ const Header = () => {
           <Wordmark className="h-[24px] text-primary" />
         </a>
 
-        <nav aria-label="Seções" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Seções" className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
             const current = active === item.href.slice(1);
             return (
@@ -145,7 +155,7 @@ const Header = () => {
           </Button>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-10 w-10 md:hidden" aria-label="Abrir menu">
+              <Button variant="ghost" size="icon" className="h-10 w-10 lg:hidden" aria-label="Abrir menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -205,7 +215,7 @@ const Hero = () => (
         <Reveal delay={160}>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <Button asChild size="lg" className="h-[3.25rem] w-full rounded-full px-8 text-base shadow-primary sm:w-auto">
-              <Link to="/signup-type">
+              <Link to="/patient-signup">
                 Começar grátis
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
               </Link>
@@ -253,6 +263,194 @@ const Hero = () => (
 );
 
 /* ------------------------------------------------------------------ */
+/* Os dois caminhos                                                    */
+/* ------------------------------------------------------------------ */
+
+const AUDIENCES: { href: string; Icon: LucideIcon; title: string; text: string; link: string }[] = [
+  {
+    href: '#pacientes',
+    Icon: HeartHandshake,
+    title: 'Sou paciente',
+    text: 'Quero ajuda num momento difícil e cuidado no dia a dia.',
+    link: 'Ver vantagens para pacientes',
+  },
+  {
+    href: '#psicologos',
+    Icon: Stethoscope,
+    title: 'Sou psicólogo',
+    text: 'Quero atender online, nos horários que eu escolher.',
+    link: 'Ver vantagens para psicólogos',
+  },
+];
+
+const Audiences = () => (
+  <section aria-label="Escolha o seu caminho" className="px-4 pb-4 sm:px-6">
+    <ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
+      {AUDIENCES.map(({ href, Icon, title, text, link }, i) => (
+        <Reveal as="li" key={href} delay={i * 60}>
+          <a
+            href={href}
+            className="group flex h-full items-start gap-4 rounded-3xl border border-border bg-card p-5 shadow-md transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
+          >
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
+              <Icon className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-xl font-semibold text-foreground">{title}</span>
+              <span className="mt-1 block text-base text-muted-foreground">{text}</span>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                {link}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </span>
+          </a>
+        </Reveal>
+      ))}
+    </ul>
+  </section>
+);
+
+/* ------------------------------------------------------------------ */
+/* Peças iguais nos dois lados: vantagens e "como começar"             */
+/* ------------------------------------------------------------------ */
+
+interface Benefit {
+  Icon: LucideIcon | typeof SosIcon;
+  title: string;
+  text: string;
+}
+
+const BenefitGrid = ({ items, className }: { items: Benefit[]; className?: string }) => (
+  <ul className={cn('grid gap-3 sm:grid-cols-2 sm:gap-4', className)}>
+    {items.map(({ Icon, title, text }, i) => (
+      <Reveal as="li" key={title} delay={(i % 3) * 50} className="flex gap-4 rounded-3xl border border-border bg-card p-5 shadow-xs sm:block sm:p-6">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
+          <Icon className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 sm:mt-5">
+          <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+          <p className="mt-1 text-base leading-relaxed text-muted-foreground">{text}</p>
+        </div>
+      </Reveal>
+    ))}
+  </ul>
+);
+
+const StepsCard = ({
+  title,
+  steps,
+  to,
+  cta,
+  note,
+}: {
+  title: string;
+  steps: { title: string; text: string }[];
+  to: string;
+  cta: string;
+  note: string;
+}) => (
+  <Reveal className="mt-6 rounded-[2rem] border border-primary/15 bg-calm p-6 sm:p-10">
+    <h3 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h3>
+    <ol className="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
+      {steps.map((step, i) => (
+        <li key={step.title} className="flex gap-4 md:flex-col md:gap-3">
+          <span
+            aria-hidden="true"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold tabular-nums text-primary-foreground"
+          >
+            {i + 1}
+          </span>
+          <div>
+            <h4 className="text-base font-semibold text-foreground">{step.title}</h4>
+            <p className="mt-1 text-base text-muted-foreground">{step.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+      <Button asChild size="lg" className="h-12 rounded-full px-7 text-base shadow-primary">
+        <Link to={to}>
+          {cta}
+          <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+        </Link>
+      </Button>
+      <p className="text-center text-sm text-muted-foreground sm:text-left">{note}</p>
+    </div>
+  </Reveal>
+);
+
+/* ------------------------------------------------------------------ */
+/* Para pacientes                                                      */
+/* ------------------------------------------------------------------ */
+
+const PATIENT_BENEFITS: Benefit[] = [
+  {
+    Icon: SosIcon,
+    title: 'Ajuda na hora difícil',
+    text: 'No SOS, um psicólogo online atende você por vídeo ou mensagem, sem marcar horário.',
+  },
+  {
+    Icon: UserRoundSearch,
+    title: 'Você escolhe o psicólogo',
+    text: 'Compare especialidade, CRP e avaliação de outros pacientes antes de marcar.',
+  },
+  {
+    Icon: Video,
+    title: 'Consulta de onde estiver',
+    text: 'São 50 minutos por vídeo, no horário que cabe no seu dia.',
+  },
+  {
+    Icon: Wind,
+    title: 'Calma em poucos minutos',
+    text: 'Respiração guiada e sons para acalmar, focar e dormir. Grátis.',
+  },
+  {
+    Icon: Sprout,
+    title: 'Sua evolução, dia a dia',
+    text: 'Registre humor, hábitos e diário, e veja o que muda com o tempo.',
+  },
+  {
+    Icon: Users,
+    title: 'Gente que entende',
+    text: 'Leia histórias de quem passa pelo mesmo. Se quiser contar a sua, pode ser anônimo.',
+  },
+];
+
+const PATIENT_STEPS = [
+  { title: 'Crie sua conta', text: 'É grátis e não pede cartão.' },
+  { title: 'Conte como você está', text: 'Marque o que tem sentido, no seu tempo.' },
+  { title: 'Comece a se cuidar', text: 'Use os recursos grátis ou escolha um plano com psicólogo.' },
+];
+
+const ForPatients = () => (
+  <section id="pacientes" className={SECTION_Y}>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <SectionTitle
+        eyebrow="Para pacientes"
+        title="Apoio de verdade, no momento difícil e no dia a dia"
+        text="Psicólogos e ferramentas de autocuidado no mesmo lugar."
+      />
+      <BenefitGrid items={PATIENT_BENEFITS} className="mt-12 lg:grid-cols-3" />
+      <StepsCard
+        title="Como começar"
+        steps={PATIENT_STEPS}
+        to="/patient-signup"
+        cta="Criar conta de paciente"
+        note="SOS e consultas fazem parte dos planos pagos."
+      />
+      <Reveal className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <BadgeCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Psicólogos com CRP verificado
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Lock className="h-4 w-4 text-primary" aria-hidden="true" /> Seu diário é só seu
+        </span>
+      </Reveal>
+    </div>
+  </section>
+);
+
+/* ------------------------------------------------------------------ */
 /* SOS                                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -263,7 +461,7 @@ const SOS_STEPS = [
 ];
 
 const SosSection = () => (
-  <section id="sos" className={SECTION_Y}>
+  <section id="sos" className={cn(SECTION_Y, 'pt-0 sm:pt-0')}>
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <div className="relative overflow-hidden rounded-[2.5rem] border border-primary/15 bg-calm px-5 py-12 sm:px-10 lg:px-14 lg:py-16">
         <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />
@@ -312,69 +510,6 @@ const SosSection = () => (
           </Reveal>
         </div>
       </div>
-    </div>
-  </section>
-);
-
-/* ------------------------------------------------------------------ */
-/* Recursos                                                            */
-/* ------------------------------------------------------------------ */
-
-const FEATURES: { Icon: LucideIcon; title: string; text: string; tone: string }[] = [
-  {
-    Icon: Video,
-    title: 'Consultas por vídeo',
-    text: 'Com seu psicólogo, nos horários livres, e chat entre um encontro e outro.',
-    tone: 'bg-accent text-primary',
-  },
-  {
-    Icon: Wind,
-    title: 'Respiração e sons',
-    text: 'Pausas guiadas para acalmar, focar e dormir. Grátis.',
-    tone: 'bg-breathing-primary/10 text-breathing-primary',
-  },
-  {
-    Icon: Sprout,
-    title: 'Hábitos e humor',
-    text: 'Pequenos passos do dia e a evolução do seu humor.',
-    tone: 'bg-evolution-primary/10 text-evolution-primary dark:text-evolution-secondary',
-  },
-  {
-    Icon: Users,
-    title: 'Grupos de apoio',
-    text: 'Histórias de quem passa pelo mesmo, com opção de anônimo.',
-    tone: 'bg-accent text-primary',
-  },
-];
-
-const Features = () => (
-  <section id="recursos" className={cn(SECTION_Y, 'pt-4 sm:pt-8')}>
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <SectionTitle eyebrow="No dia a dia" title="Cuidado também entre um momento difícil e outro" />
-      <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURES.map(({ Icon, title, text, tone }, i) => (
-          <Reveal
-            as="li"
-            key={title}
-            delay={i * 50}
-            className="rounded-3xl border border-border bg-card p-6 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-primary/30 hover:shadow-md"
-          >
-            <span className={cn('grid h-12 w-12 place-items-center rounded-2xl', tone)}>
-              <Icon className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <h3 className="mt-5 text-base font-semibold text-foreground">{title}</h3>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
-          </Reveal>
-        ))}
-      </ul>
-      <Reveal className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <BadgeCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Psicólogos com CRP verificado
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Lock className="h-4 w-4 text-primary" aria-hidden="true" /> Seu diário e suas conversas são só seus
-        </span>
-      </Reveal>
     </div>
   </section>
 );
@@ -463,33 +598,81 @@ const Plans = () => (
 );
 
 /* ------------------------------------------------------------------ */
-/* Psicólogos, dúvidas, chamada final                                  */
+/* Para psicólogos, dúvidas, chamada final                             */
 /* ------------------------------------------------------------------ */
 
+const PSYCHOLOGIST_BENEFITS: Benefit[] = [
+  {
+    Icon: CalendarDays,
+    title: 'A agenda é sua',
+    text: 'Você define dias, horários, intervalos e férias. O paciente só vê o que está livre.',
+  },
+  {
+    Icon: UserPlus,
+    title: 'Pedidos de pacientes no app',
+    text: 'Aceite, recuse ou proponha outro horário. A decisão é sempre sua.',
+  },
+  {
+    Icon: SosIcon,
+    title: 'SOS só quando quiser',
+    text: 'Fique online nos momentos livres e escolha quais chamados atender.',
+  },
+  {
+    Icon: Wallet,
+    title: 'Valor fixo por atendimento',
+    text: 'O repasse é mensal, no 5º dia útil, e você acompanha tudo no app.',
+  },
+  {
+    Icon: NotebookPen,
+    title: 'Tudo no mesmo lugar',
+    text: 'Vídeo, chat, histórico do paciente e anotações que só você lê.',
+  },
+  {
+    Icon: BadgeCheck,
+    title: 'Cadastro sem custo',
+    text: 'Você não paga mensalidade para atender pelo Veliv.',
+  },
+];
+
+const PSYCHOLOGIST_STEPS = [
+  { title: 'Envie seu cadastro', text: 'Tenha em mãos o CRP e um documento de identidade.' },
+  { title: 'Aguarde a análise', text: 'Nossa equipe confere os documentos e avisa por e-mail.' },
+  { title: 'Abra sua agenda', text: 'Escolha seus horários e comece a receber pedidos.' },
+];
+
 const ForPsychologists = () => (
-  <section id="psicologos" className="scroll-mt-20 pb-16 sm:pb-24">
-    <div className="mx-auto max-w-5xl px-4 sm:px-6">
-      <Reveal className="flex flex-col items-start gap-5 rounded-[2rem] bg-gradient-professional p-6 text-primary-foreground shadow-primary sm:flex-row sm:items-center sm:p-8">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-foreground/15">
-          <Stethoscope className="h-6 w-6" aria-hidden="true" />
-        </span>
-        <div className="flex-1">
-          <h2 className="text-xl font-semibold text-primary-foreground">É psicólogo? Atenda pelo Veliv</h2>
-          <p className="mt-1 text-sm text-primary-foreground/85">
-            Agenda sua, consultas e SOS por vídeo, valor fixo e repasse semanal.
-          </p>
-        </div>
-        <Button asChild variant="secondary" className="h-11 rounded-full px-6">
-          <Link to="/psychologist-signup">
-            Quero atender <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
-          </Link>
-        </Button>
-      </Reveal>
+  <section id="psicologos" className={cn(SECTION_Y, 'border-y border-border/70 bg-accent/40')}>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <SectionTitle
+        eyebrow="Para psicólogos"
+        title="Atenda online, com autonomia"
+        text="Você cuida das pessoas. O Veliv cuida da agenda, da sala de vídeo e do pagamento."
+      />
+      <div className="mt-12 grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-10">
+        <BenefitGrid items={PSYCHOLOGIST_BENEFITS} />
+        <Reveal delay={100} className="hidden lg:block">
+          <PhoneFrame>
+            <PsychologistScreen />
+          </PhoneFrame>
+        </Reveal>
+      </div>
+      <StepsCard
+        title="Como começar a atender"
+        steps={PSYCHOLOGIST_STEPS}
+        to="/psychologist-signup"
+        cta="Criar conta de psicólogo"
+        note="É preciso ter CRP ativo."
+      />
     </div>
   </section>
 );
 
-const FAQ = [
+interface Question {
+  q: string;
+  a: string;
+}
+
+const PATIENT_FAQ: Question[] = [
   {
     q: 'O Veliv substitui a terapia?',
     a: 'Não. O Veliv aproxima você de psicólogos de verdade, em consultas e no SOS. As ferramentas de autocuidado ajudam no dia a dia, entre um atendimento e outro.',
@@ -504,7 +687,7 @@ const FAQ = [
   },
   {
     q: 'Meus dados ficam seguros?',
-    a: 'Sim. Seguimos a LGPD, as conexões são criptografadas, ninguém da equipe lê suas conversas e o diário é só seu. Você pode baixar seus dados ou excluir a conta quando quiser.',
+    a: 'Sim. Seguimos a LGPD, as conexões são criptografadas e o diário é só seu. As chamadas por vídeo só são transcritas com o seu consentimento, e o vídeo nunca é gravado. Você pode baixar seus dados ou excluir a conta quando quiser.',
   },
   {
     q: 'Posso usar de graça?',
@@ -516,21 +699,60 @@ const FAQ = [
   },
 ];
 
+const PSYCHOLOGIST_FAQ: Question[] = [
+  {
+    q: 'Quem pode atender pelo Veliv?',
+    a: 'Psicólogos com CRP ativo. No cadastro, você envia o documento do CRP e a identidade ou CNH. A equipe confere e avisa por e-mail quando estiver aprovado.',
+  },
+  {
+    q: 'Quanto custa para o psicólogo?',
+    a: 'Nada. Não há mensalidade nem taxa de cadastro.',
+  },
+  {
+    q: 'Como e quando eu recebo?',
+    a: 'Cada consulta ou SOS realizado tem um valor fixo. O que você atende num mês é pago no 5º dia útil do mês seguinte, e os valores ficam na área de Pagamentos.',
+  },
+  {
+    q: 'Sou obrigado a atender o SOS?',
+    a: 'Não. Você só recebe chamados quando fica online, e escolhe quais aceitar. Dá para atender só consultas agendadas.',
+  },
+  {
+    q: 'Preciso instalar algum programa?',
+    a: 'Não. As consultas e o SOS por vídeo funcionam direto no navegador, no computador ou no celular.',
+  },
+];
+
+const FaqList = ({ items }: { items: Question[] }) => (
+  <Accordion type="single" collapsible className="rounded-[2rem] border border-border bg-card px-6 shadow-xs sm:px-8">
+    {items.map((item, i) => (
+      <AccordionItem key={item.q} value={`q${i}`} className={cn(i === items.length - 1 && 'border-b-0')}>
+        <AccordionTrigger className="py-5 text-left text-base font-semibold text-foreground hover:no-underline">
+          {item.q}
+        </AccordionTrigger>
+        <AccordionContent className="pb-5 text-base leading-relaxed text-muted-foreground">{item.a}</AccordionContent>
+      </AccordionItem>
+    ))}
+  </Accordion>
+);
+
+const FAQ_TAB =
+  'h-10 rounded-full px-5 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground';
+
 const Faq = () => (
-  <section id="perguntas" className="scroll-mt-20 pb-16 sm:pb-24">
+  <section id="perguntas" className={SECTION_Y}>
     <div className="mx-auto max-w-3xl px-4 sm:px-6">
       <SectionTitle eyebrow="Dúvidas" title="Perguntas frequentes" />
-      <Reveal className="mt-10">
-        <Accordion type="single" collapsible className="rounded-[2rem] border border-border bg-card px-6 shadow-xs sm:px-8">
-          {FAQ.map((item, i) => (
-            <AccordionItem key={item.q} value={`q${i}`} className={cn(i === FAQ.length - 1 && 'border-b-0')}>
-              <AccordionTrigger className="py-5 text-left text-base font-semibold text-foreground hover:no-underline">
-                {item.q}
-              </AccordionTrigger>
-              <AccordionContent className="pb-5 text-base leading-relaxed text-muted-foreground">{item.a}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+      <Reveal className="mt-8">
+        <Tabs defaultValue="paciente">
+          <div className="flex justify-center">
+            <TabsList className="h-auto rounded-full p-1" aria-label="Dúvidas de quem">
+              <TabsTrigger value="paciente" className={FAQ_TAB}>Pacientes</TabsTrigger>
+              <TabsTrigger value="psicologo" className={FAQ_TAB}>Psicólogos</TabsTrigger>
+            </TabsList>
+          </div>
+          <TabsContent value="paciente" className="mt-6"><FaqList items={PATIENT_FAQ} /></TabsContent>
+          <TabsContent value="psicologo" className="mt-6"><FaqList items={PSYCHOLOGIST_FAQ} /></TabsContent>
+        </Tabs>
       </Reveal>
     </div>
   </section>
@@ -548,10 +770,11 @@ const FinalCta = () => (
           <h2 className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-primary-foreground text-balance sm:text-[2.75rem] sm:leading-[1.1]">
             Dê o primeiro passo hoje. No seu tempo.
           </h2>
+          <p className="mt-4 text-base text-primary-foreground/85">Escolha como quer entrar no Veliv.</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary" className="h-[3.25rem] w-full rounded-full px-8 text-base shadow-lg sm:w-auto">
-              <Link to="/signup-type">
-                Criar conta grátis
+              <Link to="/patient-signup">
+                Sou paciente
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
@@ -559,9 +782,9 @@ const FinalCta = () => (
               asChild
               size="lg"
               variant="ghost"
-              className="h-[3.25rem] w-full rounded-full px-8 text-base text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto"
+              className="h-[3.25rem] w-full rounded-full px-8 text-base border border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto"
             >
-              <Link to={LOGIN_PATH}>Já tenho conta</Link>
+              <Link to="/psychologist-signup">Sou psicólogo</Link>
             </Button>
           </div>
         </div>
@@ -612,10 +835,11 @@ const Footer = () => (
 
 /**
  * Celular: depois que o topo sai da tela, uma barra fixa embaixo mantém o
- * "Criar conta" à mão. Some de novo na chamada final, que já tem o botão.
+ * cadastro à mão (na parte dos psicólogos, o cadastro deles). Some de novo na chamada final, que já tem o botão.
  */
 const MobileCta = () => {
   const [show, setShow] = useState(false);
+  const [psychologist, setPsychologist] = useState(false);
   useEffect(() => {
     let frame = 0;
     const check = () => {
@@ -625,6 +849,9 @@ const MobileCta = () => {
       const pastHero = hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 600;
       const atEnd = end ? end.getBoundingClientRect().top < window.innerHeight : false;
       setShow(pastHero && !atEnd);
+      const area = document.getElementById('psicologos')?.getBoundingClientRect();
+      const middle = window.innerHeight / 2;
+      setPsychologist(!!area && area.top < middle && area.bottom > middle);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -650,11 +877,17 @@ const MobileCta = () => {
     >
       <div className="mx-auto flex max-w-md items-center gap-3">
         <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
-          <strong className="font-semibold text-foreground">Comece grátis</strong>, sem cartão.
+          {psychologist ? (
+            <strong className="font-semibold text-foreground">Atenda pelo Veliv</strong>
+          ) : (
+            <>
+              <strong className="font-semibold text-foreground">Comece grátis</strong>, sem cartão.
+            </>
+          )}
         </p>
         <Button asChild className="h-11 shrink-0 rounded-full px-5 shadow-primary">
-          <Link to="/signup-type" tabIndex={show ? 0 : -1}>
-            Criar conta <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
+          <Link to={psychologist ? '/psychologist-signup' : '/signup-type'} tabIndex={show ? 0 : -1}>
+            {psychologist ? 'Quero atender' : 'Criar conta'} <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>
       </div>
@@ -683,8 +916,9 @@ const Landing = () => {
       <Header />
       <main id="conteudo">
         <Hero />
+        <Audiences />
+        <ForPatients />
         <SosSection />
-        <Features />
         <BreatheNow />
         <Plans />
         <ForPsychologists />
