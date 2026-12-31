@@ -1,22 +1,24 @@
-// Gera as imagens da marca (favicon, ícones do PWA, iOS, e-mail, imagem de
-// compartilhamento e o assets/logo.png usado pelo script do Android) a partir
-// de src/assets/veliv-logo.svg.
+// Gera as imagens da marca (favicon.ico, ícones do PWA, iOS, e-mail, imagem de
+// compartilhamento e os PNG usados pelo script do Android) a partir dos SVG
+// que scripts/gerar-logo.py desenha.
 //
-// Uso (na raiz do projeto):
+// Uso (na raiz do projeto), sempre que a logo mudar:
+//     python3 scripts/gerar-logo.py
 //     node scripts/gerar-imagens-logo.mjs
-//     python3 scripts/gerar-icones-android.py assets/logo.png android/app/src/main/res
+//     python3 scripts/gerar-icones-android.py assets/logo android/app/src/main/res
 //
 // Precisa do Pillow (pip install pillow): os ícones do iOS não podem ter
 // canal alfa, então são regravados em RGB no final.
-//
-// Rodar de novo sempre que a logo mudar. Copie também o SVG para
-// public/veliv-logo.svg e atualize public/favicon.svg e o LogoLoader.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const logo = readFileSync('src/assets/veliv-logo.svg', 'utf8');
-const logoUrl = `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`;
+const dataUrl = (file) => `data:image/svg+xml;base64,${readFileSync(file).toString('base64')}`;
+const LOGO = dataUrl('assets/logo/detalhada.svg'); // colorida, com todos os fios
+const LOGO_MD = dataUrl('public/veliv-logo.svg'); // colorida, para tamanhos médios
+const WHITE = dataUrl('assets/logo/branca.svg'); // sobre o azul da marca
+const MASK = dataUrl('assets/logo/silhueta.svg'); // só branco
+const MASK_BOLD = dataUrl('assets/logo/silhueta-negrito.svg'); // só branco, traço grosso
 // Mesmo "veliv" do componente Wordmark (texto em curvas).
 const wordmarkSrc = readFileSync('src/components/Wordmark.tsx', 'utf8');
 const wordmarkPath = wordmarkSrc.match(/<path d="([^"]+)"/)[1];
@@ -27,33 +29,36 @@ const wordmark = (color) =>
 const BRAND = '#4749F9'; // cor do "veliv" (--primary)
 
 // [arquivo, largura, altura, fundo, conteúdo]
-const square = (bg, logoWidth, radius = 0) => (size) =>
-  `<div style="width:${size}px;height:${size}px;background:${bg};border-radius:${radius}px;display:grid;place-items:center">
-     <img src="${logoUrl}" style="width:${Math.round(size * logoWidth)}px">
+const square = (bg, img, logoWidth, radius = 0) => (size) =>
+  `<div style="width:${size}px;height:${size}px;background:${bg};border-radius:${size * radius}px;display:grid;place-items:center">
+     <img src="${img}" style="width:${Math.round(size * logoWidth)}px">
    </div>`;
 
 const jobs = [
-  ['assets/logo.png', 1200, 1200, square('transparent', 1)],
-  ['public/apple-touch-icon.png', 180, 180, square('#FFFFFF', 0.8)],
-  ['public/icons/icon-192.png', 192, 192, square('transparent', 0.9)],
-  ['public/icons/icon-512.png', 512, 512, square('transparent', 0.9)],
+  ['assets/logo/colorida.png', 1200, 1200, square('transparent', LOGO, 1)],
+  ['assets/logo/branca.png', 1200, 1200, square('transparent', WHITE, 1)],
+  ['assets/logo/silhueta.png', 1200, 1200, square('transparent', MASK, 1)],
+  ['assets/logo/silhueta-negrito.png', 1200, 1200, square('transparent', MASK_BOLD, 1)],
+  ['public/apple-touch-icon.png', 180, 180, square(BRAND, WHITE, 0.8)],
+  ['public/icons/icon-192.png', 192, 192, square(BRAND, WHITE, 0.8, 0.22)],
+  ['public/icons/icon-512.png', 512, 512, square(BRAND, WHITE, 0.8, 0.22)],
   // Maskable: o sistema recorta em círculo/forma; a logo fica na zona segura (80%).
-  ['public/icons/icon-maskable-192.png', 192, 192, square('#FFFFFF', 0.66)],
-  ['public/icons/icon-maskable-512.png', 512, 512, square('#FFFFFF', 0.66)],
-  ['ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 1024, 1024, square('#FFFFFF', 0.78)],
+  ['public/icons/icon-maskable-192.png', 192, 192, square(BRAND, WHITE, 0.62)],
+  ['public/icons/icon-maskable-512.png', 512, 512, square(BRAND, WHITE, 0.62)],
+  ['ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 1024, 1024, square(BRAND, WHITE, 0.8)],
   ...['', '-1', '-2'].map((s) => [
-    `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732${s}.png`, 2732, 2732, square('#FFFFFF', 0.32),
+    `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732${s}.png`, 2732, 2732, square('#FFFFFF', LOGO, 0.26),
   ]),
-  ['favicon-48.png', 48, 48, square('transparent', 0.96)],
+  ['favicon-48.png', 48, 48, square('transparent', dataUrl('public/favicon.svg'), 1)],
   [
     'public/email/veliv-logo.png', 561, 168,
-    () => `<div style="width:561px;height:168px;display:flex;align-items:center;justify-content:center;gap:26px;--wh:84px">
-             <img src="${logoUrl}" style="height:104px">${wordmark(BRAND)}</div>`,
+    () => `<div style="width:561px;height:168px;display:flex;align-items:center;justify-content:center;gap:22px;--wh:88px">
+             <img src="${LOGO_MD}" style="height:160px">${wordmark(BRAND)}</div>`,
   ],
   [
     'public/og-image.png', 1200, 630,
-    () => `<div style="width:1200px;height:630px;background:#F2F2FC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;--wh:96px">
-             <img src="${logoUrl}" style="width:420px">${wordmark(BRAND)}</div>`,
+    () => `<div style="width:1200px;height:630px;background:#F2F2FC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;--wh:100px">
+             <img src="${LOGO}" style="height:350px">${wordmark(BRAND)}</div>`,
   ],
 ];
 

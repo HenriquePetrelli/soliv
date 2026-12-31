@@ -40,6 +40,8 @@ Esse valor corrige a falha de contraste identificada na Fase 0 (§8) com folga c
 
 **Decisão: manter o logo atual (cérebro dividido laranja/roxo). Não substituir.**
 
+> **Substituída em 2026-12-31** pela logo do dente-de-leão "Ao vento", escolhida por Henrique. Ver `guia-de-marca.md`, seção 3.
+
 Isso reverte a premissa original do plano (seção 1 dizia "logo vai ser substituído"). A seção 1 e a Fase 7 do `plano.md` foram atualizadas para refletir essa decisão. Os três conceitos de ícone novo apresentados na página (anel/"o" do wordmark, gota, duas formas se apoiando) não serão usados.
 
 **Fica registrado, sem ação decidida ainda:** o arquivo atual do logo (`veliv-logo.svg`) não é um vetor de verdade — é uma imagem PNG embrulhada num `<svg>` (achado da Fase 0, §5). Isso não foi parte da decisão sobre TROCAR o símbolo, então continua valendo como está por enquanto; só vira relevante se a qualidade visual do logo em tamanhos grandes (splash, ícone 512px) incomodar quando esses assets forem gerados na Fase 7 — nesse caso, vetorizar as mesmas formas existentes é uma conversa separada, não uma reabertura desta decisão.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { ArrowLeft, Check, Phone } from 'lucide-react';
+import LogoMark from '@/components/LogoMark';
 import Wordmark from '@/components/Wordmark';
 import { cn } from '@/lib/utils';
 
@@ -69,7 +70,7 @@ const AuthLayout = ({
             aria-label="Veliv, página inicial"
           >
             <span className="grid h-11 w-11 place-items-center rounded-xl bg-white shadow-lg">
-              <img src="/veliv-logo.svg" alt="" className="h-auto w-9" width={36} height={15} />
+              <LogoMark onLight className="h-9" />
             </span>
             <Wordmark className="h-[26px] text-white" />
           </Link>
@@ -134,7 +135,7 @@ const AuthLayout = ({
           <div className={cn('w-full animate-fade-in', WIDTHS[width])}>
             {/* Marca no celular (no computador ela está no painel) */}
             <div className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
-              <img src="/veliv-logo.svg" alt="" className="h-9 w-auto" width={84} height={36} />
+              <LogoMark className="h-12" />
               <Wordmark className="h-[28px] text-primary" />
             </div>
             {children}

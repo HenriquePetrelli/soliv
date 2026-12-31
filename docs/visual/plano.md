@@ -13,7 +13,7 @@ O Veliv é um app de bem-estar mental (React + Supabase + Capacitor; bundler Vit
 A identidade visual atual tem três peças:
 
 - **Nome:** "veliv" em minúsculas, fonte arredondada personalizada, roxo. **Fica.**
-- **Logo:** cérebro dividido, metade laranja com traços de vento, metade roxa com eletrocardiograma. **[Decisão da Fase 1: fica como está — Henrique optou por manter o logo atual, não substituir.]** A preocupação original do plano com o laranja diluir o SOS perde peso com a inversão de cores decidida (pergunta 0): o laranja do logo deixa de ser a cor primária do app de qualquer forma. Continua pendente o problema técnico do arquivo (ver `docs/visual/00-inventario.md` §5: o SVG atual embrulha um PNG, não é vetor de verdade) — fora do escopo visual/de marca, mas vale registrar para uma limpeza técnica futura se o arquivo continuar sendo usado.
+- **Logo:** cérebro dividido, metade laranja com traços de vento, metade roxa com eletrocardiograma. **[Decisão da Fase 1: fica como está — Henrique optou por manter o logo atual, não substituir.]** A preocupação original do plano com o laranja diluir o SOS perde peso com a inversão de cores decidida (pergunta 0): o laranja do logo deixa de ser a cor primária do app de qualquer forma. Continua pendente o problema técnico do arquivo (ver `docs/visual/00-inventario.md` §5: o SVG atual embrulha um PNG, não é vetor de verdade) — fora do escopo visual/de marca, mas vale registrar para uma limpeza técnica futura se o arquivo continuar sendo usado. **Trocada em 2026-12-31 pelo dente-de-leão "Ao vento" (ver `guia-de-marca.md`).**
 - **Botão SOS:** círculo laranja com boia salva-vidas. **Fica, e ganha exclusividade** (tom ajustado na Fase 1 — ver `docs/visual/01-decisoes.md`).
 
 ### Objetivo

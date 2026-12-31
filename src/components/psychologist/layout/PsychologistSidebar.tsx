@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import logoImg from '@/assets/veliv-logo.svg';
+import LogoMark from '@/components/LogoMark';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePsychologistPresence } from '@/hooks/usePsychologistPresence';
 import { cn } from '@/lib/utils';
@@ -49,7 +49,7 @@ const PsychologistSidebar = () => {
   return (
     <aside className="hidden md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:border-r md:border-sidebar-border md:bg-sidebar md:text-sidebar-foreground">
       <div className="flex items-center justify-center border-b border-secondary-foreground/15 p-6">
-        <img src={logoImg} alt="Veliv" className="h-auto w-28 select-none" width={112} height={48} draggable={false} />
+        <LogoMark alt="Veliv" className="h-16" />
       </div>
 
       <div className="px-4 pt-4">
