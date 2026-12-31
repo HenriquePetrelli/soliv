@@ -118,7 +118,7 @@ const CompanyPortal = () => {
           <PageHeader title="Portal da empresa" backTo="/home" />
         </div>
 
-        <main className="w-full min-w-0 p-4 space-y-5 max-w-2xl mx-auto">
+        <main className="w-full min-w-0 p-4 space-y-5 md:page-gutter">
           {loading || membershipLoading ? (
             <CompanyPortalBodySkeleton />
           ) : !orgId || !data ? (

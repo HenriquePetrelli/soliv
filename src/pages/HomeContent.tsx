@@ -12,7 +12,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from 'sonner';
 import ActiveCallBanner from "@/components/sos/ActiveCallBanner";
 import HomeAllowanceLine from "@/components/home/HomeAllowanceLine";
-import { HOME_WIDTH } from "@/components/home/homeStrip";
 import { HomeSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useCompanyBenefit } from "@/hooks/useCompanyBenefit";
 
@@ -164,7 +163,7 @@ const HomeContent = () => {
   }
 
   return (
-    <div className={`${HOME_WIDTH} flex flex-col gap-3`}>
+    <div className="flex w-full flex-col gap-3">
       <HomeAllowanceLine />
       <ActiveCallBanner />
 

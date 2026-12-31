@@ -59,7 +59,7 @@ const Questionnaires = () => {
           <PageHeader title="Questionários do mês" backTo="/statistics" />
         </div>
 
-        <main className="mx-auto max-w-2xl space-y-5 p-4">
+        <main className="w-full space-y-5 p-4 md:page-gutter">
           <p className="text-sm text-muted-foreground">
             Uma vez por mês, responda dois questionários curtos usados por profissionais do mundo todo. Assim você acompanha
             como a ansiedade e o humor mudam com o tempo. Só você vê os resultados, a não ser que escolha mostrar ao seu

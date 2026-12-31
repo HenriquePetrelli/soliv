@@ -204,7 +204,7 @@ const PsychologistCrp = ({ standalone = false }: { standalone?: boolean }) => {
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-4">
+    <div className="mx-auto w-full max-w-xl space-y-4 md:max-w-none">
       <PageTitle title="Meu CRP" description="Situação no CFP, reenvio e mudança de região." />
       {body}
     </div>

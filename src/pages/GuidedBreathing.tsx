@@ -230,7 +230,7 @@ const GuidedBreathing = () => {
       <PageHeader title="Respiração Guiada" backTo="/home" />
 
       {/* Intro card + search */}
-      <div className="px-4 sm:px-6 pt-6 max-w-5xl mx-auto">
+      <div className="px-4 sm:px-6 pt-6 md:page-gutter">
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
           <div className="flex items-start gap-3 mb-4">
             <div className="w-14 h-14 shrink-0 rounded-2xl bg-primary/10 flex items-center justify-center">
@@ -258,7 +258,7 @@ const GuidedBreathing = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-8 space-y-10 max-w-5xl mx-auto">
+      <div className="px-4 sm:px-6 py-8 space-y-10 md:page-gutter">
         {/* Filters */}
         <div className="flex flex-wrap gap-2">
           {filters.map((f) => {

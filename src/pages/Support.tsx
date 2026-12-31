@@ -82,7 +82,7 @@ const Support = () => {
       <PageHeader title="Suporte" backTo="/profile" />
 
       {/* Content */}
-      <div className="p-4 space-y-6 pb-24">
+      <div className="p-4 space-y-6 pb-24 md:page-gutter">
         <Card>
           <CardHeader>
             <CardTitle>Entre em contato conosco</CardTitle>

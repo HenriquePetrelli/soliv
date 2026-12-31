@@ -115,7 +115,7 @@ const SoundsLibrary = () => {
       <PageHeader title="Sons terapêuticos" backTo="/home" />
 
       {/* Intro card + search */}
-      <div className="px-4 sm:px-6 pt-6 max-w-5xl mx-auto">
+      <div className="px-4 sm:px-6 pt-6 md:page-gutter">
         <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
           <div className="flex items-start gap-3 mb-4">
             <div className="w-11 h-11 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
@@ -143,7 +143,7 @@ const SoundsLibrary = () => {
         </div>
       </div>
 
-      <div className="px-4 sm:px-6 py-8 space-y-10 max-w-5xl mx-auto">
+      <div className="px-4 sm:px-6 py-8 space-y-10 md:page-gutter">
         {isSearching ? (
           /* Search Results */
           <div className="space-y-4 animate-fade-in">

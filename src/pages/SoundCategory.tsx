@@ -40,7 +40,7 @@ const SoundCategory = () => {
 
       {(category).description && (
         <div className="bg-card border-b border-border">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
+          <div className="md:page-gutter px-4 sm:px-6 py-4">
             <p className="text-sm sm:text-base text-muted-foreground">
               {(category).description}
             </p>
@@ -50,7 +50,7 @@ const SoundCategory = () => {
 
       {/* Stats + Play all */}
       <div className="bg-card border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
+        <div className="md:page-gutter px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
           <div>
             <p className="text-2xl font-bold text-foreground leading-none">
               {category.sounds.length}
@@ -68,7 +68,7 @@ const SoundCategory = () => {
       </div>
 
       {/* Sound list */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-3">
+      <div className="md:page-gutter px-4 sm:px-6 py-6 space-y-3">
         {category.sounds.map((sound, idx) => (
           <button
             key={sound.id}
