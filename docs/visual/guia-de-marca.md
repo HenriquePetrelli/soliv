@@ -35,7 +35,7 @@ Se alguma tela nova "precisar" de laranja para chamar atenção, a resposta é n
 
 - **Ícone:** dente-de-leão "Ao vento" (metade da flor já se soltou e as sementes voam para a direita), escolhido por Henrique em 2026-12-31. Desenhado por `scripts/gerar-logo.py`; não editar os SVG à mão. Na interface, usar sempre `<LogoMark className="h-[N]" />`, que troca sozinho entre a versão clara e a escura.
 - **Ícone do app:** a flor em branco sobre `#4749F9`. Na aba do navegador e na barra de avisos do Android, uma versão com menos fios e traço mais grosso, para continuar legível.
-- **Carregamento:** `<LogoLoader />`, as sementes se soltam da flor e voam. O mesmo desenho e movimento estão no `index.html` (`#app-shell`); `src/test/logoLoader.test.tsx` confere se continuam iguais. Com "reduzir movimento" ligado no aparelho, a logo fica parada.
+- **Carregamento:** `<LogoLoader />`. As sementes se soltam de todos os lados da flor, flutuam como paraquedas, somem e nascem de novo. O desenho e o trajeto vêm de `scripts/gerar-logo.py`; o CSS do movimento fica só no `index.html` (`.logo-loader`), para a animação começar antes do app carregar. Com "reduzir movimento" ligado no aparelho, a logo fica parada.
 - **Wordmark:** usar sempre `<Wordmark className="h-[Npx] text-primary" />` (ou `text-white` sobre fundo colorido sólido), nunca recriar como texto com `fontFamily` inline.
 - **Tamanho mínimo:** o wordmark em SVG mantém a proporção original (≈2,87:1 largura/altura); abaixo de ~24px de altura o traço fino da fonte El Messiri começa a perder legibilidade — evitar.
 - **Área de respiro:** manter pelo menos a altura do próprio elemento como margem lateral livre ao redor do ícone/wordmark, para não ficar espremido contra bordas ou outros elementos.

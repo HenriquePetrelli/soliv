@@ -38,6 +38,7 @@ DETAIL = {
     'hi': dict(n=120, m=17, w=.30, seed_m=26, seed_w=.42),
     'mid': dict(n=64, m=11, w=.52, seed_m=16, seed_w=.62),
     'load': dict(n=44, m=9, w=.70, seed_m=11, seed_w=.80),
+    'anim': dict(n=52, m=12, w=.48, seed_m=17, seed_w=.52),
     'lo': dict(n=26, m=7, w=1.15, seed_m=9, seed_w=1.25),
     'bold': dict(n=20, m=6, w=1.9, seed_m=6, seed_w=2.1),
 }
@@ -162,11 +163,6 @@ def windy(u, rnd):
     return u[0] < .12 + rnd.gauss(0, .16) or (u[0] < .55 and rnd.random() < .25)
 
 
-def bare(u, rnd):
-    """Na animação o lado direito fica por conta das sementes que se soltam: atrás delas, só os fios claros do fundo."""
-    return u[0] < .08 + rnd.gauss(0, .1) or u[2] < -.35
-
-
 # x, y, rotação, escala e sorteio de cada semente solta
 FLYING = [(66, 36, 62, .62, 1), (74, 16, 48, .55, 2), (86, 40, 75, .5, 3), (72, 58, 86, .42, 4), (95, 18, 55, .38, 5)]
 VIEWBOX = '2 3 100 97'  # justo em volta do desenho
@@ -208,17 +204,73 @@ write('assets/logo/branca.svg', svg(logo('white', 'load'), SQUARE))
 write('assets/logo/silhueta.svg', svg(logo('mask', 'lo'), SQUARE))
 write('assets/logo/silhueta-negrito.svg', svg(logo('mask', 'bold'), SQUARE))
 
-css = Art(COLORS['css'])
-flower_art, seed_art = flower(css, 'load', bare), css.seed(.62, 'load', 1)
+# ---- Animação de carregamento -------------------------------------------------
+# Cada semente que se solta ocupa o lugar de uma das sementes da flor. As
+# posições são em px, com a flor em 160 px de largura (100 unidades do desenho).
+LOOSE = 20
+HEAD = (36, 42, 32)
+PX = 1.6
+
+
+def loose_seeds(rnd):
+    """Sementes que se soltam, em volta da flor inteira, na ordem em que saem."""
+    out = []
+    for i in range(LOOSE):
+        a = 6.2832 * (i + .5) / LOOSE + rnd.gauss(0, .07)
+        z = rnd.uniform(-.1, .62) if i % 2 else rnd.uniform(-.1, .2)
+        k = math.sqrt(1 - z * z)
+        out.append((math.cos(a) * k, math.sin(a) * k, z))
+    # Passo 7 entre 20 posições: as saídas vão se alternando pelos lados.
+    return [out[(i * 7 + 17) % LOOSE] for i in range(LOOSE)]
+
+
+def loader(art):
+    rnd = random.Random(11)
+    seeds = loose_seeds(random.Random(5))
+
+    def keep(u, r):
+        # Miolo ralo na borda: quem completa a volta são as sementes soltas.
+        return u[2] < -.3 or u[2] > .55 or r.random() < .3
+
+    cx, cy, r = HEAD
+    head = flower(art, 'anim', keep)
+    items = []
+    for i, (ux, uy, uz) in enumerate(seeds):
+        x0, y0 = cx + ux * r * .66, cy + uy * r * .66
+        r0 = math.degrees(math.atan2(ux, -uy))
+        near = rnd.random()                         # 0 longe, 1 perto de quem olha
+        wind = rnd.uniform(44, 72) * (.75 + .5 * near)
+        x1 = ux * 30 + wind if ux > -.25 else ux * rnd.uniform(50, 66) + wind * rnd.uniform(0, .45)
+        y1 = uy * 26 - rnd.uniform(22, 48)
+        kick = rnd.uniform(6, 10)
+        lean = rnd.uniform(12, 34) * (1 if x1 > 0 else -1)
+        v = {
+            'x0': f'{num((ux * kick) * PX)}px', 'y0': f'{num((uy * kick) * PX)}px',
+            'xm': f'{num((ux * kick * 2.2 + x1 * .3) * PX)}px', 'ym': f'{num((uy * kick * 2.2 + y1 * .24) * PX)}px',
+            'x1': f'{num((x1) * PX)}px', 'y1': f'{num((y1) * PX)}px',
+            'b': f'{num((rnd.uniform(1.6, 3.6)) * PX)}px',
+            'r': f'{round(r0)}deg', 'l': f'{round(lean)}deg', 'a': f'{round(rnd.uniform(14, 26)) * rnd.choice((-1, 1))}deg',
+            't': f'{round(math.degrees(math.asin(uz)))}deg', 'y': f'{round(rnd.uniform(25, 55))}deg',
+            's': f'{.36 + .4 * near:.2f}',
+            'd': f'{i * 4.6 / LOOSE + rnd.uniform(0, .16):.2f}s',
+        }
+        style = f'left:{num(x0 * PX)}px;top:{num(y0 * PX)}px;' + ';'.join(f'--{k}:{w}' for k, w in v.items())
+        items.append(f'<i style="{style}"><b><svg viewBox="-16 -16 32 46"><use href="#veliv-seed"/></svg></b></i>')
+    # O desenho da semente fica com a copa em 0,0: é o ponto em que ela balança.
+    seed = art.seed(.76, 'anim', 1)
+    return (f'<svg class="flower" viewBox="0 0 100 100"><defs><g id="veliv-seed" transform="translate(0 10)">{seed}</g></defs>'
+            f'<circle cx="{cx}" cy="{cy}" r="{r - 2}" style="fill:var(--logo-mid)" opacity=".07"/>{head}</svg>'
+            + ''.join(items))
+
+
+loader_art = loader(Art(COLORS['css']))
 write('src/components/logoLoaderArt.ts',
       '// Gerado por scripts/gerar-logo.py. Não editar à mão.\n'
-      '// O mesmo desenho está no index.html (#app-shell).\n'
-      f"export const LOADER_FLOWER =\n  '{flower_art}';\n"
-      f"export const LOADER_SEED =\n  '{seed_art}';\n")
+      '// O mesmo desenho está no index.html (#app-shell), onde também fica o CSS do movimento.\n'
+      f"export const LOADER_ART =\n  '{loader_art}';\n")
 
 html = ROOT / 'index.html'
-text = html.read_text()
-for name, art in (('flor', flower_art), ('semente', seed_art)):
-    text, n = re.subn(rf'(<!--logo:{name}-->).*?(<!--/logo:{name}-->)', lambda m: m[1] + art + m[2], text, flags=re.S)
-    print(f'{"ok" if n == 1 else "FALTA O MARCADOR"} index.html logo:{name}')
+text, n = re.subn(r'(<!--logo:carregamento-->).*?(<!--/logo:carregamento-->)', lambda m: m[1] + loader_art + m[2],
+                  html.read_text(), flags=re.S)
+print(f'{"ok" if n == 1 else "FALTA O MARCADOR"} index.html')
 html.write_text(text)
