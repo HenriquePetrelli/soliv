@@ -33,15 +33,17 @@ Se alguma tela nova "precisar" de laranja para chamar atenção, a resposta é n
 
 ## 3. Ícone e wordmark
 
-- **Ícone:** o cérebro dividido (metade laranja com traços de vento, metade na cor da marca com eletrocardiograma) — decisão da Fase 1: **mantido, não substituído**. Arquivo fonte: `src/assets/veliv-logo.svg` (nota técnica: não é vetor de verdade, embrulha um PNG — ver `docs/visual/07-wordmark-assets.md` se isso incomodar visualmente em tamanhos grandes no futuro).
+- **Ícone:** dente-de-leão "Ao vento" (metade da flor já se soltou e as sementes voam para a direita), escolhido por Henrique em 2026-12-31. Desenhado por `scripts/gerar-logo.py`; não editar os SVG à mão. Na interface, usar sempre `<LogoMark className="h-[N]" />`, que troca sozinho entre a versão clara e a escura.
+- **Ícone do app:** a flor em branco sobre `#4749F9`. Na aba do navegador e na barra de avisos do Android, uma versão com menos fios e traço mais grosso, para continuar legível.
+- **Carregamento:** `<LogoLoader />`, as sementes se soltam da flor e voam. O mesmo desenho e movimento estão no `index.html` (`#app-shell`); `src/test/logoLoader.test.tsx` confere se continuam iguais. Com "reduzir movimento" ligado no aparelho, a logo fica parada.
 - **Wordmark:** usar sempre `<Wordmark className="h-[Npx] text-primary" />` (ou `text-white` sobre fundo colorido sólido), nunca recriar como texto com `fontFamily` inline.
 - **Tamanho mínimo:** o wordmark em SVG mantém a proporção original (≈2,87:1 largura/altura); abaixo de ~24px de altura o traço fino da fonte El Messiri começa a perder legibilidade — evitar.
 - **Área de respiro:** manter pelo menos a altura do próprio elemento como margem lateral livre ao redor do ícone/wordmark, para não ficar espremido contra bordas ou outros elementos.
-- **O que não fazer:** não colorir o ícone (cores fixas do próprio logo), não esticar/distorcer a proporção, não usar o wordmark em texto vivo, não recolorir o wordmark fora de `text-primary`/branco sem motivo.
+- **O que não fazer:** não recolorir o ícone, não esticar/distorcer a proporção, não usar o wordmark em texto vivo, não recolorir o wordmark fora de `text-primary`/branco sem motivo.
 
 ## 4. Assets gerados
 
-Favicon, `apple-touch-icon`, `manifest.json`, ícones PWA (`public/icons/`), `og-image.png`, e o material de staging para Android/iOS/Capacitor splash (`docs/visual/assets/`) — todos gerados na Fase 7 a partir do mesmo logo. Fonte reaproveitável em `assets/logo.png` (convenção do `@capacitor/assets`). Detalhes completos em `docs/visual/07-wordmark-assets.md`.
+Favicon, `apple-touch-icon`, `manifest.json`, ícones PWA (`public/icons/`), `og-image.png`, e o material de staging para Android/iOS/Capacitor splash (`docs/visual/assets/`) — gerados a partir do mesmo desenho por `scripts/gerar-logo.py`, `scripts/gerar-imagens-logo.mjs` e `scripts/gerar-icones-android.py`, nessa ordem. Fontes em `assets/logo/`. Detalhes completos em `docs/visual/07-wordmark-assets.md`.
 
 ## 5. Tom de voz — resumo
 

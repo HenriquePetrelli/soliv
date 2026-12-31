@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
-import logoImg from '@/assets/veliv-logo.svg';
+import LogoMark from '@/components/LogoMark';
 import Wordmark from '@/components/Wordmark';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -77,7 +77,7 @@ const PsychologistLayout = ({ children }: { children: ReactNode }) => {
               onClick={() => navigate(PSYCHOLOGIST_HOME)}
               aria-label="Início"
             >
-              <img src={logoImg} alt="" className="h-7 w-auto select-none" width={65} height={28} draggable={false} />
+              <LogoMark className="h-11" />
               <Wordmark className="h-[30px] text-primary" />
             </button>
             <NotificationBell />

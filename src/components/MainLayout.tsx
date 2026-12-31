@@ -1,6 +1,6 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import logoImg from '@/assets/veliv-logo.svg';
+import LogoMark from '@/components/LogoMark';
 import Wordmark from '@/components/Wordmark';
 import { Button } from "@/components/ui/button";
 import { NotificationButton } from "@/components/notifications/NotificationButton";
@@ -126,7 +126,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               
               {/* LOGO CENTRALIZADA - Tablet/Mobile (só a logo, sem o nome "veliv") */}
               <div className="absolute left-1/2 -translate-x-1/2">
-                <img src={logoImg} alt="Veliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
+                <LogoMark alt="Veliv" className="h-12" />
               </div>
               
               {/* NOTIFICAÇÕES À DIREITA */}
@@ -140,13 +140,13 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             <div className="max-w-6xl mx-auto flex items-center justify-between relative h-16">
               {/* SPACER ESQUERDO */}
               <div className="flex items-center gap-3 opacity-0 pointer-events-none select-none">
-                <img src={logoImg} alt="" className="h-8 w-auto" width={74} height={32} draggable={false} />
+                <LogoMark className="h-8" />
                 <Wordmark className="h-[34px]" />
               </div>
 
               {/* LOGO CENTRALIZADA - Desktop (o nome "veliv" fica na nav lateral) */}
               <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <img src={logoImg} alt="Veliv" className="h-9 w-auto select-none" width={84} height={36} draggable={false} />
+                <LogoMark alt="Veliv" className="h-12" />
               </div>
               
               <div className="flex items-center gap-4">
