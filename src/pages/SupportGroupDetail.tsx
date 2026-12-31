@@ -361,7 +361,7 @@ const SupportGroupDetail = () => {
             </Button>
           }
         />
-        <main className="container mx-auto px-4 py-6">
+        <main className="w-full px-4 py-6 md:page-gutter">
           <div className="space-y-6">
             <div className="flex items-center justify-center">
               <Dialog open={showSymptoms} onOpenChange={setShowSymptoms}>

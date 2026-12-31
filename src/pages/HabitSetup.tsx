@@ -99,7 +99,7 @@ const HabitSetup = () => {
         <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm">
           <PageHeader title={title} backTo={editing ? `/habitos/${editing.id}` : kind ? '/habitos/novo' : '/habitos'} />
         </div>
-        <main className="w-full p-4 space-y-6 max-w-2xl mx-auto">
+        <main className="w-full p-4 space-y-6 md:page-gutter">
           {loading ? (
             kind || habitId ? <HabitFormSkeleton /> : <HabitCatalogSkeleton />
           ) : habitId && !editing ? (

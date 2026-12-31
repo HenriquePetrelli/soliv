@@ -74,7 +74,7 @@ const SosUnavailable = ({ denial, onBreathe, onSafetyPlan, onNavigate, onBuyExtr
   const { title, text, kind } = describe(denial);
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
+    <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 md:page-gutter">
       <Card>
         <CardContent className="space-y-4 p-6 text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary" aria-hidden="true">

@@ -91,7 +91,7 @@ const Achievements = () => {
           <PageHeader title="Minhas conquistas" backTo="/statistics" />
         </div>
 
-        <main className="mx-auto w-full max-w-3xl space-y-6 p-4">
+        <main className="w-full space-y-6 p-4 md:page-gutter">
           {loading ? (
             <SkeletonCardGrid count={6} />
           ) : totalCount === 0 ? (

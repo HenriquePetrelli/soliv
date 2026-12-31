@@ -447,7 +447,7 @@ const SoundPlayer = () => {
 
 
       {/* Main content */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-between px-4 py-4 max-w-2xl w-full mx-auto">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-between px-4 py-4 w-full md:page-gutter">
         {/* Animation circle */}
         <div className="flex-1 min-h-0 flex items-center justify-center w-full py-2">
           <div className="relative aspect-square h-full max-h-[42vh] max-w-[42vh]">

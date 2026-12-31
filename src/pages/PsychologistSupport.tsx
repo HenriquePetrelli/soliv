@@ -81,7 +81,7 @@ const PsychologistSupport = () => {
       <PageHeader title="Suporte" backTo="/psychologist-profile" />
 
       {/* Content */}
-      <div className="max-w-3xl mx-auto p-4 space-y-6 pb-24">
+      <div className="p-4 space-y-6 pb-24 md:page-gutter">
         <Card>
           <CardHeader>
             <CardTitle>Entre em contato conosco</CardTitle>

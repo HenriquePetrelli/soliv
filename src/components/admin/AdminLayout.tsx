@@ -93,7 +93,7 @@ const AdminLayout = ({ active, badges = {}, children }: AdminLayoutProps) => {
 
         {/* Computador */}
         <header className="hidden border-b border-border bg-card/95 px-6 backdrop-blur-md md:sticky md:top-0 md:z-40 md:block">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between">
             <span className="max-w-64 truncate text-sm text-muted-foreground">{email}</span>
             <Wordmark className="h-[30px] text-primary" />
             {bell}
@@ -101,7 +101,7 @@ const AdminLayout = ({ active, badges = {}, children }: AdminLayoutProps) => {
         </header>
 
         <main className="pb-24 pt-16 md:pb-10 md:pt-0">
-          <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-4 sm:px-6 md:py-6 lg:px-8">{children}</div>
+          <div className="w-full space-y-5 px-4 py-4 sm:px-6 md:page-gutter md:py-6">{children}</div>
         </main>
       </div>
 

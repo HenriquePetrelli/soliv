@@ -212,7 +212,7 @@ const Notifications = () => {
 
 
         {/* Content */}
-        <main className="container mx-auto px-4 py-6 max-w-2xl">
+        <main className="w-full px-4 py-6 md:px-0">
           {notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center text-center py-16">
               <div className="w-24 h-24 rounded-full bg-muted flex items-center justify-center mb-6">

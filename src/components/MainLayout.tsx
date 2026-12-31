@@ -157,7 +157,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
 
           {/* Main Content */}
           <main className="pt-16 md:pt-0 pb-24 md:pb-10">
-            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-4 md:py-6">
+            <div className="w-full px-4 sm:px-6 py-4 md:page-gutter md:py-6">
               {children}
             </div>
           </main>

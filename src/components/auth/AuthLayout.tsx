@@ -52,9 +52,11 @@ const AuthLayout = ({
 
   return (
     <div className="relative min-h-screen lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-      {/* Painel da marca (computador): cor fixa da marca, igual no claro e no escuro */}
-      <aside className="relative hidden overflow-hidden bg-[linear-gradient(150deg,#4749F9,hsl(239_70%_45%))] text-white lg:block">
-        <div className="sticky top-0 flex h-screen flex-col justify-between p-10 xl:p-14">
+      {/* Painel da marca (computador): cor fixa da marca, igual no claro e no escuro.
+          O sticky fica no próprio aside: dentro dele, o overflow-hidden o anularia.
+          Quem rola é a página, então o scroll sobre o painel move só o formulário. */}
+      <aside className="sticky top-0 hidden h-screen self-start overflow-hidden bg-[linear-gradient(150deg,#4749F9,hsl(239_70%_45%))] text-white lg:block">
+        <div className="relative flex h-full flex-col justify-between p-10 xl:p-14">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <span className="absolute -right-40 top-1/2 h-[42rem] w-[42rem] -translate-y-1/2 rounded-full border border-white/10" />
             <span className="absolute -right-24 top-1/2 h-[30rem] w-[30rem] -translate-y-1/2 rounded-full border border-white/10" />

@@ -142,7 +142,7 @@ const ActivityHistory = () => {
           <PageHeader title="Histórico completo" backTo="/statistics" />
         </div>
 
-        <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
+        <main className="w-full space-y-4 p-4 md:page-gutter">
           {loading ? (
             <SkeletonSectionCard rows={6} accent="primary" />
           ) : availableMonths.length === 0 ? (

@@ -131,7 +131,7 @@ const Profile = () => {
           : 'Necessária para usar o SOS e agendar consultas';
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 pb-4">
+    <div className="w-full space-y-6 pb-4">
       {/* Quem é: avatar, nome, e-mail e plano. */}
       <Card className="border-border/60">
         <div className="flex items-center gap-4 p-5">

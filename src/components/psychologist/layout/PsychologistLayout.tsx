@@ -102,7 +102,7 @@ const PsychologistLayout = ({ children }: { children: ReactNode }) => {
         </header>
 
         <main className="pb-24 pt-16 md:pb-10 md:pt-0">
-          <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-4 sm:px-6 md:py-6 lg:px-8">
+          <div className="w-full space-y-4 px-4 py-4 sm:px-6 md:page-gutter md:py-6">
             {isOnline && pathname !== PSYCHOLOGIST_HOME && <EmergencyAlertBanner />}
             {children}
           </div>

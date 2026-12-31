@@ -30,7 +30,7 @@ const PageHeader = ({
 
   return (
     <div className={`bg-brand text-white ${className}`}>
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-2">
+      <div className="md:page-gutter px-4 sm:px-6 h-14 flex items-center gap-2">
         <div className="w-12 flex items-center justify-start">
           {showBack && (
             <Button

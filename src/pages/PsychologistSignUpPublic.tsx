@@ -234,7 +234,7 @@ const PsychologistSignUpPublic = () => {
       asideText="Você define os dias e horários e entra no SOS quando quiser ficar online."
       asidePoints={[
         'Consultas e SOS por vídeo, direto no navegador',
-        'Valor fixo por atendimento e repasse semanal',
+        'Valor fixo por atendimento e repasse mensal',
         'Cadastro analisado pela nossa equipe, com o CRP conferido',
       ]}
       backTo="/signup-type"

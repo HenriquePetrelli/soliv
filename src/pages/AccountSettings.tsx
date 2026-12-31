@@ -231,7 +231,7 @@ const AccountSettings = () => {
       <PageHeader title="Alterar Dados da Conta" backTo="/profile" />
 
       {/* Content */}
-      <div className="p-4 space-y-6 max-w-md mx-auto">
+      <div className="p-4 space-y-6 max-w-md mx-auto md:page-gutter">
         {/* Profile Information */}
         <Card>
           <CardHeader>

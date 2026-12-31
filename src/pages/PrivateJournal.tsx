@@ -113,7 +113,7 @@ const PrivateJournal = () => {
               </Button>
             }
           />
-          <div className="px-4 py-4 border-b">
+          <div className="px-4 py-4 border-b md:page-gutter">
             <MoodFilter
               selectedMood={selectedMood}
               onMoodSelect={handleMoodFilter}
@@ -122,7 +122,7 @@ const PrivateJournal = () => {
         </div>
 
         {/* Conteúdo */}
-        <main className="p-4">
+        <main className="p-4 md:page-gutter">
           {readOnly && (
             <div role="note" className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm">
               No Plano Grátis o diário é só para leitura.{' '}

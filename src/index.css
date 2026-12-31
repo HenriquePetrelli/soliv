@@ -17,6 +17,10 @@
   :root {
     --tab-height: 56px;
 
+    /* Coluna de conteúdo de todas as telas no computador (ver .page-gutter) */
+    --page-width: 720px;
+    --page-gutter-min: 1.5rem;
+
     /* Base — Light */
     --background: 220 20% 98%;        /* #F9FAFB */
     --foreground: 222 47% 11%;        /* #111827 */
@@ -251,6 +255,16 @@
   }
 }
 
+/* Depois do :root de base, para valer sobre ele. */
+@layer base {
+  @media (min-width: 1024px) {
+    :root { --page-gutter-min: 2rem; }
+  }
+  @media (min-width: 1280px) {
+    :root { --page-width: 832px; }
+  }
+}
+
 @layer components {
   /* Estados cromáticos coerentes mesmo em botões de tela que sobrescrevem a variante compartilhada. */
   button.bg-primary:hover {
@@ -279,6 +293,18 @@
 }
 
 @layer utilities {
+  /* Espaço lateral padrão do app no computador: a mesma coluna centralizada em
+     todas as telas (720px; 832px a partir de 1280px), e o que sobra vira
+     respiro dos lados. Use sempre como `md:page-gutter`, no elemento que ocupa
+     a largura toda; no celular valem os px-* da própria tela. Para mudar a
+     largura do app inteiro, mude --page-width. */
+  .page-gutter {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: max(var(--page-gutter-min), calc((100% - var(--page-width)) / 2));
+  }
+
   /* Modern Animation Utilities */
   .animate-fade-in {
     animation: fadeIn 0.6s ease-out forwards;

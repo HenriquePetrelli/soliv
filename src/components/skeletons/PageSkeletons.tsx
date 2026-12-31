@@ -1,4 +1,3 @@
-import { HOME_WIDTH } from '@/components/home/homeStrip';
 import type { ReactNode } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,11 +14,9 @@ import { SkeletonList, SkeletonSectionCard, SkeletonStatsGrid } from "@/componen
 /** Tela com o cabeçalho colorido (PageHeader) e o conteúdo centralizado. */
 export const ScreenSkeleton = ({
   title,
-  maxWidth = "max-w-2xl",
   children,
 }: {
   title: string;
-  maxWidth?: string;
   children: ReactNode;
 }) => (
   <div className="has-tabs" aria-busy="true" aria-label="Carregando">
@@ -29,7 +26,7 @@ export const ScreenSkeleton = ({
           <PageHeader title={title} />
         ) : (
           <div className="bg-brand">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-2">
+            <div className="md:page-gutter px-4 sm:px-6 h-14 flex items-center gap-2">
               <div className="w-12" />
               <div className="flex-1 flex justify-center">
                 <Skeleton className="h-4 w-36 bg-white/25" />
@@ -39,7 +36,7 @@ export const ScreenSkeleton = ({
           </div>
         )}
       </div>
-      <main className={`p-4 space-y-5 mx-auto w-full ${maxWidth}`}>{children}</main>
+      <main className="w-full p-4 space-y-5 md:page-gutter">{children}</main>
     </div>
   </div>
 );
@@ -101,7 +98,7 @@ export const FormCardSkeleton = ({ fields = 2, title = true }: { fields?: number
 
 /** Home: "Registre seu humor" + grade "Seus recursos". */
 export const HomeSkeleton = () => (
-  <div aria-busy="true" aria-label="Carregando" className={HOME_WIDTH}>
+  <div aria-busy="true" aria-label="Carregando">
     <div className="space-y-6">
       <Card className="border-border/60">
         <CardContent className="p-4 flex items-center justify-between gap-3">
@@ -570,7 +567,7 @@ const ProfileRowsSkeleton = ({ rows }: { rows: number }) => (
 );
 
 export const ProfileSkeleton = () => (
-  <div className="mx-auto w-full max-w-3xl space-y-6 pb-4" aria-busy="true" aria-label="Carregando">
+  <div className="w-full space-y-6 pb-4" aria-busy="true" aria-label="Carregando">
     <Card className="border-border/60">
       <div className="flex items-center gap-4 p-5">
         <Skeleton className="w-16 h-16 rounded-2xl shrink-0" />
@@ -612,7 +609,7 @@ export const ProfileSkeleton = () => (
 
 /** Consultas: cartão "Agendar Nova Consulta" + próximas + histórico. */
 export const AppointmentsSkeleton = () => (
-  <div className="space-y-4 max-w-4xl mx-auto" aria-busy="true" aria-label="Carregando">
+  <div className="space-y-4" aria-busy="true" aria-label="Carregando">
     <Card className="border-border/60">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-center gap-3">
@@ -632,14 +629,14 @@ export const AppointmentsSkeleton = () => (
 
 /** Chat: cartão "Conversas" com a lista. */
 export const ChatListSkeleton = () => (
-  <div className="max-w-4xl mx-auto" aria-busy="true" aria-label="Carregando">
+  <div aria-busy="true" aria-label="Carregando">
     <SkeletonSectionCard rows={4} accent="primary" />
   </div>
 );
 
 /** Meu progresso: sequência, atalhos, humor, metas e visão geral. */
 export const StatisticsSkeleton = () => (
-  <div className="max-w-4xl mx-auto space-y-4" aria-busy="true" aria-label="Carregando">
+  <div className="space-y-4" aria-busy="true" aria-label="Carregando">
     {Array.from({ length: 4 }).map((_, i) => (
       <Card key={i} className="border-border/60">
         <CardContent className="p-4 flex items-center gap-3">
@@ -669,7 +666,7 @@ export const StatisticsSkeleton = () => (
 
 /** Notificações: lista de avisos. */
 export const NotificationsBodySkeleton = () => (
-  <div className="max-w-2xl mx-auto space-y-3" aria-busy="true" aria-label="Carregando">
+  <div className="space-y-3" aria-busy="true" aria-label="Carregando">
     {Array.from({ length: 4 }).map((_, i) => (
       <Card key={i} className="border-border/60">
         <CardContent className="p-4 flex gap-4">
@@ -771,7 +768,7 @@ export const PsychologistConsultationsSkeleton = () => (
 
 /** Perfil do psicólogo: identidade, perfil profissional e as seções de opções. */
 export const PsychologistProfileBodySkeleton = () => (
-  <div className="mx-auto w-full max-w-3xl space-y-6" aria-busy="true" aria-label="Carregando">
+  <div className="w-full space-y-6" aria-busy="true" aria-label="Carregando">
     <Card className="border-border/60">
       <div className="flex items-center gap-4 p-5">
         <Skeleton className="h-16 w-16 shrink-0 rounded-2xl" />
@@ -795,7 +792,7 @@ export const PsychologistProfileBodySkeleton = () => (
 
 /** Agenda com o título da tela (o corpo está logo abaixo). */
 export const PsychologistAvailabilitySkeleton = () => (
-  <div className="max-w-3xl space-y-4" aria-busy="true" aria-label="Carregando">
+  <div className="space-y-4" aria-busy="true" aria-label="Carregando">
     <PsychologistTitleSkeleton action />
     <PsychologistAvailabilityBodySkeleton />
   </div>
@@ -948,7 +945,7 @@ export const AdminDashboardSkeleton = () => (
         <Skeleton className="h-7 w-28" />
         <Skeleton className="h-8 w-8 rounded-full" />
       </div>
-      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 md:py-6 lg:px-8">
+      <div className="px-4 py-4 sm:px-6 md:page-gutter md:py-6">
         <AdminDashboardBodySkeleton />
       </div>
     </div>

@@ -246,7 +246,7 @@ const PsychologistProfile = () => {
     );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       {/* Quem é */}
       <Card className="border-border/60">
         <div className="flex items-center gap-4 p-5">
