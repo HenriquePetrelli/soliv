@@ -140,7 +140,7 @@ const SupportGroups = () => {
       <div className="has-tabs">
         <div className="screen">
           <PageHeader title="Grupos de Apoio" backTo="/home" />
-          <main className="container mx-auto px-4 py-6">
+          <main className="w-full px-4 py-6 md:page-gutter">
             <SupportGroupsBodySkeleton />
           </main>
         </div>
@@ -153,7 +153,7 @@ const SupportGroups = () => {
     <div className="has-tabs">
       <div className="screen">
         <PageHeader title="Grupos de Apoio" backTo="/home" />
-        <main className="container mx-auto px-4 py-6">
+        <main className="w-full px-4 py-6 md:page-gutter">
           <div className="space-y-6">
             <p className="text-center text-muted-foreground">
               Conecte-se com pessoas que enfrentam desafios similares aos seus

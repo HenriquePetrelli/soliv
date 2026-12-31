@@ -38,7 +38,7 @@ const SafetyPlans = () => {
           <PageHeader title="Planos de segurança" backTo="/home" />
         </div>
 
-        <main className="p-4 pb-40 space-y-5 max-w-2xl mx-auto">
+        <main className="p-4 pb-40 space-y-5 md:page-gutter">
           <p className="text-sm text-muted-foreground">
             Roteiros seus para os momentos difíceis. Se você pedir ajuda pelo SOS, o psicólogo que atender pode
             consultá-los durante o atendimento, e esse acesso fica registrado.

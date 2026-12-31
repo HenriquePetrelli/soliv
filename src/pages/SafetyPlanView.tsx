@@ -48,7 +48,7 @@ const SafetyPlanView = () => {
           />
         </div>
 
-        <main className="w-full min-w-0 p-4 space-y-5 max-w-2xl mx-auto">
+        <main className="w-full min-w-0 p-4 space-y-5 md:page-gutter">
           {loading ? (
             <div className="space-y-3">
               <Skeleton className="h-24 w-full rounded-2xl" />

@@ -117,7 +117,7 @@ const PsychologistAvailability = () => {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
+    <div className="space-y-4">
         <PageTitle
           title="Agenda"
           description="Horário-padrão, férias e regras de agendamento"

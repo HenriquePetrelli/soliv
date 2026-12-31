@@ -124,7 +124,7 @@ const QuestionnaireForm = () => {
           <PageHeader title={info.title} backTo="/questionarios" />
         </div>
 
-        <main className="mx-auto max-w-2xl space-y-5 p-4">
+        <main className="w-full space-y-5 p-4 md:page-gutter">
           {shownResult ? (
             <>
               <section className="space-y-2 rounded-2xl bg-primary/5 p-6 text-center" aria-live="polite">

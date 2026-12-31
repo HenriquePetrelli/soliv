@@ -49,7 +49,7 @@ const MindfulEating = () => {
           <PageHeader title="Comer com atenção" backTo="/breathing" />
         </div>
 
-        <main className="mx-auto max-w-xl space-y-5 p-4">
+        <main className="mx-auto max-w-xl space-y-5 p-4 md:page-gutter">
           {!started ? (
             <section className="space-y-4 rounded-2xl bg-primary/5 p-6 text-center">
               <Leaf className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />

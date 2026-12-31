@@ -67,7 +67,7 @@ const CompanyBenefit = () => {
           <PageHeader title="Benefício da empresa" backTo="/profile" />
         </div>
 
-        <main className="w-full min-w-0 p-4 space-y-5 max-w-2xl mx-auto">
+        <main className="w-full min-w-0 p-4 space-y-5 md:page-gutter">
           {loading ? (
             <CompanyBenefitBodySkeleton />
           ) : benefit ? (

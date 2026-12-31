@@ -38,7 +38,7 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="flex items-center gap-4 p-4 border-b border-border">
+      <div className="flex items-center gap-4 p-4 border-b border-border md:px-0">
         {currentStep === 'selection' ? (
           <Button variant="ghost" size="sm" onClick={onBack}>
             <ArrowLeft size={20} />
@@ -58,7 +58,7 @@ export const AppointmentScheduler: React.FC<AppointmentSchedulerProps> = ({
       </div>
 
       {/* Content */}
-      <div className="p-4">
+      <div className="p-4 md:px-0">
         {currentStep === 'selection' && (
           <PsychologistSelection onSelect={handlePsychologistSelect} />
         )}

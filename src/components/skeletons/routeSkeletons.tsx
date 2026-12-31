@@ -76,8 +76,8 @@ const soundTitle = (id: string) => {
   return "";
 };
 
-const screen = (title: string, body: ReactNode, maxWidth?: string) => (
-  <ScreenSkeleton title={title} maxWidth={maxWidth}>
+const screen = (title: string, body: ReactNode) => (
+  <ScreenSkeleton title={title}>
     {body}
   </ScreenSkeleton>
 );
@@ -96,7 +96,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/profile\/?$/, render: () => <ProfileSkeleton /> },
   { match: /^\/appointments\/?$/, render: () => <AppointmentsSkeleton /> },
   { match: /^\/chat\/?$/, render: () => <ChatListSkeleton /> },
-  { match: /^\/statistics\/activity-history/, render: () => screen("Histórico completo", <SkeletonSectionCard rows={6} accent="primary" />, "max-w-3xl") },
+  { match: /^\/statistics\/activity-history/, render: () => screen("Histórico completo", <SkeletonSectionCard rows={6} accent="primary" />) },
   { match: /^\/statistics\/?$/, render: () => <StatisticsSkeleton /> },
   { match: /^\/notifications\/?$/, render: () => <NotificationsBodySkeleton /> },
 
@@ -107,7 +107,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/habitos\/[^/]+\/editar\/?$/, render: () => screen("Editar hábito", <HabitFormSkeleton />) },
   { match: /^\/habitos\//, render: () => screen("Hábito", <HabitDetailSkeleton />) },
   { match: /^\/journal/, render: () => screen("Meu Diário", <JournalBodySkeleton />) },
-  { match: /^\/support-groups/, render: () => screen("Grupos de Apoio", <SupportGroupsBodySkeleton />, "max-w-7xl") },
+  { match: /^\/support-groups/, render: () => screen("Grupos de Apoio", <SupportGroupsBodySkeleton />) },
   { match: /^\/support-group\//, render: () => screen("Grupo de Apoio", <SupportGroupDetailSkeleton />) },
   { match: /^\/safety-plan\/?$/, render: () => screen("Planos de segurança", <><IntroLinesSkeleton lines={3} /><Skeleton className="h-11 w-full rounded-lg" />{blocks(2, "h-20")}</>) },
   { match: /^\/safety-plan\/[^/]+\/ver\/?$/, render: () => screen("Plano de segurança", <SafetyPlanViewSkeleton />) },
@@ -115,24 +115,24 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/safety-plan\//, render: () => screen("Editar plano de segurança", <SafetyPlanEditorSkeleton />) },
   { match: /^\/beneficio-empresa/, render: () => screen("Benefício da empresa", <CompanyBenefitBodySkeleton />) },
   { match: /^\/empresa/, render: () => screen("Portal da empresa", <CompanyPortalBodySkeleton />) },
-  { match: /^\/sounds\/?$/, render: () => screen("Sons terapêuticos", <SoundsBodySkeleton />, "max-w-5xl") },
-  { match: /^\/sounds\/category\/[^/]+/, render: (pathname) => screen(soundGroupTitle("categories", pathname.split("/")[3]), <SoundListSkeleton />, "max-w-4xl") },
-  { match: /^\/sounds\/subcategory\/[^/]+/, render: (pathname) => screen(soundGroupTitle("subcategories", pathname.split("/")[3]), <SoundListSkeleton withDescription={false} />, "max-w-4xl") },
-  { match: /^\/sounds\/player\/playlist\//, render: () => screen("", <SoundPlayerSkeleton />, "max-w-md") },
-  { match: /^\/sounds\/player\/[^/]+/, render: (pathname) => screen(soundTitle(pathname.split("/")[3]), <SoundPlayerSkeleton />, "max-w-md") },
+  { match: /^\/sounds\/?$/, render: () => screen("Sons terapêuticos", <SoundsBodySkeleton />) },
+  { match: /^\/sounds\/category\/[^/]+/, render: (pathname) => screen(soundGroupTitle("categories", pathname.split("/")[3]), <SoundListSkeleton />) },
+  { match: /^\/sounds\/subcategory\/[^/]+/, render: (pathname) => screen(soundGroupTitle("subcategories", pathname.split("/")[3]), <SoundListSkeleton withDescription={false} />) },
+  { match: /^\/sounds\/player\/playlist\//, render: () => screen("", <SoundPlayerSkeleton />) },
+  { match: /^\/sounds\/player\/[^/]+/, render: (pathname) => screen(soundTitle(pathname.split("/")[3]), <SoundPlayerSkeleton />) },
   { match: /^\/sounds\/feedback/, render: () => <SoundFeedbackSkeleton /> },
-  { match: /^\/sounds\//, render: () => screen("", <CardListSkeleton count={4} />, "max-w-4xl") },
-  { match: /^\/breathing/, render: () => screen("Respiração Guiada", <BreathingBodySkeleton />, "max-w-5xl") },
-  { match: /^\/comer-com-atencao/, render: () => screen("Comer com atenção", <MindfulEatingBodySkeleton />, "max-w-xl") },
+  { match: /^\/sounds\//, render: () => screen("", <CardListSkeleton count={4} />) },
+  { match: /^\/breathing/, render: () => screen("Respiração Guiada", <BreathingBodySkeleton />) },
+  { match: /^\/comer-com-atencao/, render: () => screen("Comer com atenção", <MindfulEatingBodySkeleton />) },
   { match: /^\/questionarios\/?$/, render: () => screen("Questionários do mês", <><IntroLinesSkeleton lines={4} /><QuestionnairesBodySkeleton /></>) },
   { match: /^\/questionarios\/gad7\/?$/, render: () => screen(INSTRUMENTS.gad7.title, <QuestionnaireFormSkeleton />) },
   { match: /^\/questionarios\/phq9\/?$/, render: () => screen(INSTRUMENTS.phq9.title, <QuestionnaireFormSkeleton />) },
   { match: /^\/questionarios\//, render: () => screen("", <QuestionnaireFormSkeleton />) },
-  { match: /^\/sos/, render: () => screen("Solicitar ajuda", <><IconCardSkeleton withButton /><CardListSkeleton count={2} /></>, "max-w-md") },
-  { match: /^\/account-settings/, render: () => screen("Alterar Dados da Conta", <><FormCardSkeleton fields={5} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>, "max-w-md") },
-  { match: /^\/(paciente|psicologo)\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />, "max-w-3xl") },
-  { match: /^\/achievements/, render: () => screen("Minhas conquistas", <CardListSkeleton count={5} />, "max-w-3xl") },
-  { match: /^\/subscription-plans/, render: () => screen("Planos de Assinatura", <SubscriptionPlansBodySkeleton />, "max-w-4xl") },
+  { match: /^\/sos/, render: () => screen("Solicitar ajuda", <><IconCardSkeleton withButton /><CardListSkeleton count={2} /></>) },
+  { match: /^\/account-settings/, render: () => screen("Alterar Dados da Conta", <><FormCardSkeleton fields={5} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>) },
+  { match: /^\/(paciente|psicologo)\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />) },
+  { match: /^\/achievements/, render: () => screen("Minhas conquistas", <CardListSkeleton count={5} />) },
+  { match: /^\/subscription-plans/, render: () => screen("Planos de Assinatura", <SubscriptionPlansBodySkeleton />) },
   { match: /^\/subscription-(success|cancel)/, render: () => <SubscriptionResultSkeleton /> },
   { match: /^\/avulso\/sucesso/, render: () => <SubscriptionResultSkeleton /> },
 
@@ -143,7 +143,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/psychologist-dashboard/, render: () => <PsychologistDashboardSkeleton /> },
   { match: /^\/psicologo\/consultas/, render: () => <PsychologistConsultationsSkeleton /> },
   { match: /^\/psychologist-profile/, render: () => <PsychologistProfileBodySkeleton /> },
-  { match: /^\/psicologo\/crp/, render: () => screen("Meu CRP", <FormCardSkeleton fields={2} />, "max-w-xl") },
+  { match: /^\/psicologo\/crp/, render: () => screen("Meu CRP", <FormCardSkeleton fields={2} />) },
   { match: /^\/psychologist-availability/, render: () => <PsychologistAvailabilitySkeleton /> },
   { match: /^\/psychologist-payments/, render: () => <PsychologistPaymentsSkeleton /> },
   { match: /^\/psychologist-notifications/, render: () => <PsychologistNotificationsSkeleton /> },

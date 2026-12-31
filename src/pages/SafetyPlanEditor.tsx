@@ -169,7 +169,7 @@ const SafetyPlanEditor = () => {
     return (
       <div className="min-h-screen bg-background">
         <PageHeader title="Plano de segurança" backTo="/safety-plan" />
-        <main className="p-4 max-w-2xl mx-auto space-y-4">
+        <main className="p-4 space-y-4 md:page-gutter">
           <p className="text-foreground">Este plano não existe mais. Ele pode ter sido excluído.</p>
           <Button onClick={() => navigate('/safety-plan')}>Ver meus planos</Button>
         </main>
@@ -187,7 +187,7 @@ const SafetyPlanEditor = () => {
         </div>
 
         <main
-          className="p-4 space-y-5 max-w-2xl mx-auto"
+          className="p-4 space-y-5 md:page-gutter"
           // Espaço para o fim do formulário rolar acima da barra de salvar.
           style={showSaveBar ? { paddingBottom: 'calc(var(--tab-height) + 120px + env(safe-area-inset-bottom))' } : undefined}
         >
@@ -382,8 +382,8 @@ const SafetyPlanEditor = () => {
         {showSaveBar && (
           // Barra fixa com fundo, colada no menu inferior (no desktop, no rodapé),
           // para o botão não ficar solto por cima dos campos.
-          <div className="fixed inset-x-0 bottom-[var(--tab-height)] md:bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-sm px-4 py-3">
-            <div className="mx-auto max-w-2xl">
+          <div className="fixed inset-x-0 bottom-[var(--tab-height)] md:bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-sm px-4 py-3 md:page-gutter">
+            <div>
               <Button className="w-full min-h-12" onClick={handleSave} disabled={saving || limitReached}>
                 {saving ? 'Salvando...' : 'Salvar plano'}
               </Button>

@@ -400,7 +400,7 @@ const SosPage = () => {
     <div className="min-h-screen bg-calm flex flex-col">
       <PageHeader title="Solicitar ajuda" onBack={() => setShowCancelModal(true)} />
 
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 md:page-gutter">
         {/* Situação do pedido: uma informação de cada vez. */}
         <Card>
           <CardContent className="space-y-5 p-6 text-center">

@@ -302,7 +302,7 @@ const SubscriptionPlans = () => {
   return (
     <div className="min-h-screen bg-background">
       <PageHeader title="Planos de Assinatura" backTo="/home" />
-      <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+      <div className="w-full px-4 pb-16 pt-6 sm:px-6 sm:pt-10 md:page-gutter">
         {/* Título */}
         <header className="mx-auto max-w-2xl text-center">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">Escolha seu plano</h1>

@@ -190,7 +190,7 @@ const PracticeScreen = ({ technique, onBack, onComplete }: PracticeScreenProps) 
       <div className="min-h-screen bg-background">
         <PageHeader title="Escolher Padrão" onBack={() => setCurrentPhase("setup")} />
 
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
+        <div className="md:page-gutter px-4 sm:px-6 py-6">
           <PatternSelector onSelect={handlePatternSelect} currentPattern={selectedPatternKey} />
         </div>
       </div>
@@ -251,7 +251,7 @@ const PracticeScreen = ({ technique, onBack, onComplete }: PracticeScreenProps) 
 
       {/* Description */}
       <div className="bg-card border-b border-border">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4">
+        <div className="md:page-gutter px-4 sm:px-6 py-4">
           <p className="text-sm sm:text-base text-muted-foreground">
             {technique.description}
           </p>
@@ -261,7 +261,7 @@ const PracticeScreen = ({ technique, onBack, onComplete }: PracticeScreenProps) 
 
       {/* Hero card */}
       <div className="bg-card border-b border-border">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5 flex items-center gap-4">
+        <div className="md:page-gutter px-4 sm:px-6 py-5 flex items-center gap-4">
           <div
             className={cn(
               "w-16 h-16 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-md",
@@ -281,7 +281,7 @@ const PracticeScreen = ({ technique, onBack, onComplete }: PracticeScreenProps) 
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <div className="md:page-gutter px-4 sm:px-6 py-6 space-y-6">
         {/* Instructions */}
         {technique.instructions && (
           <div className="rounded-2xl border border-border bg-card p-4">
@@ -462,7 +462,7 @@ const ExerciseView = ({
     <div className="h-screen flex flex-col overflow-hidden relative bg-background">
       <PageHeader title={pattern.name} onBack={onBack} />
 
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-between px-5 py-5 max-w-xl w-full mx-auto">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-between px-5 py-5 max-w-xl w-full mx-auto md:page-gutter">
         <div className="shrink-0 flex items-center gap-2 px-3 py-1 rounded-full bg-muted/60 border border-border/60">
           <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
           <span className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">

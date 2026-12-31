@@ -11,8 +11,8 @@ const LegalDocument = ({ document }: { document: LegalPage["id"] }) => {
   const page = LEGAL_PAGES[document];
 
   return (
-    <div className="min-h-screen bg-background px-4 py-6">
-      <div className="max-w-3xl mx-auto space-y-4">
+    <div className="min-h-screen bg-background px-4 py-6 md:page-gutter">
+      <div className="space-y-4">
         <Button
           variant="ghost"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
