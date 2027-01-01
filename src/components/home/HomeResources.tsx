@@ -1,8 +1,8 @@
-import { Activity, BookOpen, Headphones, ShieldCheck, Sprout, Users2, type LucideIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import ResourceIcon, { type ResourceIconName } from './ResourceIcon';
 
 interface Resource {
-  icon: LucideIcon;
+  icon: ResourceIconName;
   title: string;
   to: string;
 }
@@ -10,24 +10,25 @@ interface Resource {
 /*
  * Atalhos de "Seus recursos", em dois grupos: o que ajuda na hora e o que se
  * faz aos poucos. A cor (--resource-* em index.css) é uma só e fica no ícone.
+ * Com o mouse em cima, o ícone acende e faz um gesto (.resource-card em index.css).
  */
 const GROUPS: { id: string; title: string; items: Resource[] }[] = [
   {
     id: 'agora',
     title: 'Para agora',
     items: [
-      { icon: Activity, title: 'Respiração Guiada', to: '/breathing' },
-      { icon: Headphones, title: 'Sons Terapêuticos', to: '/sounds' },
-      { icon: ShieldCheck, title: 'Plano de Segurança', to: '/safety-plan' },
+      { icon: 'breathing', title: 'Respiração Guiada', to: '/breathing' },
+      { icon: 'sounds', title: 'Sons Terapêuticos', to: '/sounds' },
+      { icon: 'safety', title: 'Plano de Segurança', to: '/safety-plan' },
     ],
   },
   {
     id: 'dia-a-dia',
     title: 'Para o dia a dia',
     items: [
-      { icon: BookOpen, title: 'Meu Diário', to: '/journal' },
-      { icon: Sprout, title: 'Melhorar hábitos', to: '/habitos' },
-      { icon: Users2, title: 'Grupos de Apoio', to: '/support-groups' },
+      { icon: 'journal', title: 'Meu Diário', to: '/journal' },
+      { icon: 'habits', title: 'Melhorar hábitos', to: '/habitos' },
+      { icon: 'groups', title: 'Grupos de Apoio', to: '/support-groups' },
     ],
   },
 ];
@@ -43,17 +44,17 @@ const HomeResources = () => {
             {group.title}
           </h3>
           <ul aria-labelledby={`recursos-${group.id}`} className="grid auto-rows-fr grid-cols-3 gap-2 lg:gap-2.5">
-            {group.items.map(({ icon: Icon, title, to }) => (
+            {group.items.map(({ icon, title, to }) => (
               <li key={to} className="min-w-0">
                 <button
                   type="button"
                   onClick={() => navigate(to)}
-                  className="flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 pb-2 pt-3 text-center transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted/40 lg:pt-3.5"
+                  className="resource-card flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 pb-2 pt-3 text-center transition-[transform,border-color] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted/40 lg:pt-3.5"
                 >
                   <span
-                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-[hsl(var(--resource-tile))] text-[hsl(var(--resource-icon))] lg:h-[46px] lg:w-[46px]"
+                    className="resource-tile grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-[hsl(var(--resource-tile))] text-[hsl(var(--resource-icon))] lg:h-[46px] lg:w-[46px]"
                   >
-                    <Icon className="h-6 w-6" strokeWidth={2.1} aria-hidden="true" />
+                    <ResourceIcon name={icon} />
                   </span>
                   {/* Altura de duas linhas: nomes curtos ficam centralizados e os blocos, iguais. */}
                   <span
