@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
   appId: 'br.com.veliv.app',
   appName: 'veliv',
   webDir: 'dist',
+  // Fundo enquanto a página não aparece: claro, também com o celular no escuro.
+  backgroundColor: '#F9FAFB',
   ...(devServerUrl
     ? {
         server: {
