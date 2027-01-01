@@ -5,6 +5,8 @@
 export const homeLayoutHint = {
   /** Itens do saldo no topo (SOS, consulta); 0 no plano grátis. */
   allowanceItems: 2,
+  /** Flex: um cartão só, com SOS ou consulta. */
+  allowanceShared: false,
   hasHabits: false,
   moodEnabled: true,
 };

@@ -110,7 +110,7 @@ describe('Humor do dia na Home', () => {
 const paid = (over: Record<string, unknown> = {}) => ({
   loading: false,
   subscribed: true,
-  subscriptionTier: 'Flex',
+  subscriptionTier: 'Completo',
   planLimits: { appointments: 1, sos_uses: 1 },
   planCanUseSos: true,
   planCanScheduleAppointment: true,
@@ -124,7 +124,7 @@ describe('Disponível no mês, na Home', () => {
   it('abre na cota do plano, com "este mês", sem nome nem renovação do plano', () => {
     subscription = paid({ subscriptionEnd: '2026-12-30T12:00:00Z' });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.queryByText(/Flex|Renova/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Completo|Renova/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '1 SOS, do plano, este mês' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '1 consulta, do plano, este mês' })).toBeInTheDocument();
@@ -188,6 +188,64 @@ describe('Disponível no mês, na Home', () => {
     renderIn(<HomeAllowanceLine />);
     expect(screen.getByTestId('home-allowance')).toHaveTextContent('1SOS');
     expect(screen.queryByText('consulta')).not.toBeInTheDocument();
+  });
+
+  describe('Flex: um atendimento no mês, SOS ou consulta', () => {
+    const flex = (over: Record<string, unknown> = {}) => paid({ subscriptionTier: 'Flex', ...over });
+    const balance = () => within(screen.getByRole('group', { name: 'Saldo de atendimentos' }));
+    const shared = () => screen.getByTestId('home-allowance-shared');
+
+    it('mostra um atendimento só, com "ou" entre as duas escolhas', () => {
+      subscription = flex();
+      renderIn(<HomeAllowanceLine />);
+      expect(shared()).toHaveTextContent('1atendimentoeste mês');
+      expect(screen.getByText('ou')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'SOS, usar o atendimento do mês' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Consulta, usar o atendimento do mês' })).toBeInTheDocument();
+      expect(screen.queryByTestId('home-allowance')).not.toBeInTheDocument();
+    });
+
+    it('"Avulsos" mostra o total e quantos de cada tipo, sem "ou"', () => {
+      subscription = flex({ extraCredits: { sos: 1, appointment: 2 } });
+      renderIn(<HomeAllowanceLine />);
+      fireEvent.click(balance().getByRole('button', { name: 'Avulsos' }));
+      expect(shared()).toHaveTextContent('3atendimentosavulsos');
+      expect(screen.queryByText('ou')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '1 SOS, avulso' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: '2 consultas, avulsas' })).toBeInTheDocument();
+      fireEvent.click(balance().getByRole('button', { name: 'Plano' }));
+      expect(shared()).toHaveTextContent('1atendimentoeste mês');
+    });
+
+    it('atendimento do mês usado: zero no plano, ou abre nos avulsos se houver', () => {
+      const used = { planCanUseSos: false, planCanScheduleAppointment: false };
+      subscription = flex(used);
+      const { unmount } = renderIn(<HomeAllowanceLine />);
+      expect(shared()).toHaveTextContent('0atendimentojá usado este mês');
+      unmount();
+      subscription = flex({ ...used, extraCredits: { sos: 0, appointment: 1 } });
+      renderIn(<HomeAllowanceLine />);
+      expect(shared()).toHaveTextContent('1atendimentoavulso');
+      expect(screen.getByRole('button', { name: '1 consulta, avulsa' })).toBeInTheDocument();
+    });
+
+    it('SOS abre a confirmação e consulta abre Consultas', () => {
+      const onPrompt = vi.fn();
+      const stop = onSosPrompt(onPrompt);
+      subscription = flex();
+      render(
+        <MemoryRouter initialEntries={['/home']}>
+          <HomeAllowanceLine />
+          <Path />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: /^SOS/ }));
+      expect(onPrompt).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('path')).toHaveTextContent('/home');
+      fireEvent.click(screen.getByRole('button', { name: /^Consulta/ }));
+      expect(screen.getByTestId('path')).toHaveTextContent('/appointments');
+      stop();
+    });
   });
 
   it('plano da empresa: também não mostra o benefício', () => {

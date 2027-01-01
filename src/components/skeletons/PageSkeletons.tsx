@@ -101,6 +101,18 @@ export const FormCardSkeleton = ({ fields = 2, title = true }: { fields?: number
 export const HomeAllowanceSkeleton = () => {
   const items = homeLayoutHint.allowanceItems;
   if (items === 0) return <Skeleton className="h-[126px] w-full rounded-2xl sm:h-[78px]" />;
+  if (homeLayoutHint.allowanceShared) {
+    return (
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-card p-2.5 shadow-sm min-[375px]:p-3 sm:px-3.5" aria-hidden="true">
+        <div className="flex min-h-10 items-center gap-2 sm:min-h-11 sm:gap-3">
+          <Skeleton className="h-9 w-9 rounded-xl sm:h-11 sm:w-11" />
+          <Skeleton className="h-5 w-24" />
+          <Skeleton className="ml-auto h-8 w-28 rounded-[8px]" />
+        </div>
+        <Skeleton className="h-[50px] w-full rounded-xl sm:h-[58px]" />
+      </div>
+    );
+  }
   return (
     <div className="grid gap-2 sm:gap-3" style={{ gridTemplateColumns: `repeat(${items}, minmax(0, 1fr))` }} aria-hidden="true">
       {Array.from({ length: items }).map((_, i) => (
