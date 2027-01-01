@@ -1,6 +1,5 @@
 import React, { useCallback, useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import LogoMark from '@/components/LogoMark';
 import Wordmark from '@/components/Wordmark';
 import { Button } from "@/components/ui/button";
 import { NotificationButton } from "@/components/notifications/NotificationButton";
@@ -128,9 +127,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 {firstName.charAt(0).toUpperCase()}
               </button>
               
-              {/* LOGO CENTRALIZADA - Tablet/Mobile (só a logo, sem o nome "veliv") */}
+              {/* NOME CENTRALIZADO - Tablet/Mobile (só o nome "veliv", sem a logo) */}
               <div className="absolute left-1/2 -translate-x-1/2">
-                <LogoMark alt="Veliv" className="h-12" />
+                <Wordmark className="h-[30px] text-primary" />
               </div>
               
               {/* NOTIFICAÇÕES À DIREITA */}
@@ -142,15 +141,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
           {/* Fixo no topo ao rolar, como no celular. */}
           <header className="hidden md:block md:sticky md:top-0 md:z-40 bg-card/95 backdrop-blur-md border-b border-border px-6">
             <div className="max-w-6xl mx-auto flex items-center justify-between relative h-16">
-              {/* SPACER ESQUERDO */}
-              <div className="flex items-center gap-3 opacity-0 pointer-events-none select-none">
-                <LogoMark className="h-8" />
-                <Wordmark className="h-[34px]" />
-              </div>
+              {/* Ocupa a esquerda para o sino ficar à direita (o nome é absoluto). */}
+              <div aria-hidden="true" />
 
-              {/* LOGO CENTRALIZADA - Desktop (o nome "veliv" fica na nav lateral) */}
+              {/* NOME CENTRALIZADO - Desktop (a logo fica na nav lateral) */}
               <div className="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                <LogoMark alt="Veliv" className="h-12" />
+                <Wordmark className="h-[30px] text-primary" />
               </div>
               
               <div className="flex items-center gap-4">
