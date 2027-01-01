@@ -15,6 +15,8 @@ export interface HomeAllowance {
   sos: number;
   /** Cota do mês do plano; null: o plano não tem consulta agendada. */
   appointments: number | null;
+  /** Flex: um atendimento só no mês, usado como SOS ou como consulta. */
+  shared: boolean;
   /** Avulsos já pagos e não usados (não vencem), à parte da cota do mês. */
   extras: { sos: number; appointment: number };
 }
@@ -30,6 +32,7 @@ export const homeAllowance = (input: HomeAllowanceInput): HomeAllowance | null =
   return {
     sos: input.planCanUseSos ? 1 : 0,
     appointments: input.planHasAppointments ? (input.planCanScheduleAppointment ? 1 : 0) : null,
+    shared: input.subscriptionTier === 'Flex',
     extras: {
       sos: Math.max(0, input.extraCredits.sos),
       appointment: Math.max(0, input.extraCredits.appointment),
