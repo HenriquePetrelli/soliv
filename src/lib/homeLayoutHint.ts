@@ -3,10 +3,8 @@
  * dela usa isto para ter os mesmos blocos e nada pular de lugar. Só na memória.
  */
 export const homeLayoutHint = {
-  /** Itens do saldo no topo (SOS, consulta); 0 no plano grátis. */
-  allowanceItems: 2,
-  /** Flex: um cartão só, com SOS ou consulta. */
-  allowanceShared: false,
+  /** Cartão do saldo no topo; false no plano grátis (convite para os planos). */
+  paidAllowance: true,
   hasHabits: false,
   moodEnabled: true,
 };
