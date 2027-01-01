@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useState } from 'react';
 import { FileText, Receipt } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -61,7 +62,7 @@ export const PayoutHistory = ({ psychologistId }: { psychologistId: string }) =>
       </CardHeader>
       <CardContent>
         {loading ? (
-          <p className="text-sm text-muted-foreground">Carregando…</p>
+          <LinesSkeleton />
         ) : logs.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum repasse registrado ainda.</p>
         ) : (

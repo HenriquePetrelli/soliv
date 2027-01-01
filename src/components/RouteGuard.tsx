@@ -150,9 +150,6 @@ const RouteGuard: React.FC<RouteGuardProps> = ({
   }, [accessState, redirectTarget, currentPath, navigate]);
 
   if (accessState !== 'allowed') {
-    if (isPublicRoute) {
-      return <SplashScreen />;
-    }
     return <SplashScreen />;
   }
 

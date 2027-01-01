@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import SplashScreen from '@/components/SplashScreen';
 import LogoLoader from '@/components/LogoLoader';
 import { LOADER_ART } from '@/components/logoLoaderArt';
 
@@ -15,6 +16,13 @@ describe('animação de carregamento da logo', () => {
     const logo = screen.getByRole('img', { name: 'Carregando o Veliv' });
     expect(logo).toHaveClass('logo-loader');
     expect(logo.querySelectorAll('i').length).toBeGreaterThan(0);
+  });
+
+  it('a abertura do index.html tem o nome embaixo, o mesmo do app', () => {
+    const wordmark = readFileSync('src/components/Wordmark.tsx', 'utf8').match(/<path d="([^"]+)"/)![1];
+    expect(html.indexOf(wordmark)).toBeGreaterThan(html.indexOf('<!--/logo:carregamento-->'));
+    render(<SplashScreen />);
+    expect(screen.getByRole('img', { name: 'veliv' })).toBeInTheDocument();
   });
 
   it('solta sementes de todos os lados da flor', () => {

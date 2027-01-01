@@ -31,6 +31,7 @@ import { AuditLogPanel } from '@/components/admin/AuditLogPanel';
 import { AccessLogsPanel } from '@/components/admin/AccessLogsPanel';
 import { OrganizationsPanel } from '@/components/admin/OrganizationsPanel';
 import AdminLayout from '@/components/admin/AdminLayout';
+import { finishHomeSplash } from '@/lib/homeSplash';
 import PageTitle from '@/components/PageTitle';
 import { ADMIN_NAV_ITEMS, isAdminSection, type AdminSection } from '@/components/admin/adminNavConfig';
 import { Button } from '@/components/ui/button';
@@ -139,6 +140,7 @@ const AdminDashboard = () => {
       });
     } finally {
       setMetricsLoading(false);
+      finishHomeSplash();
     }
   };
 

@@ -1,7 +1,7 @@
 import { ArrowUpRight, LayoutDashboard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import MoodCheckIn from "@/components/home/MoodCheckIn";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { MOOD_HEIGHT_VAR } from "@/components/home/homeStrip";
 import { useLegalGateStatus } from "@/lib/legalGateStatus";
 import { useIdentityVerification } from "@/contexts/IdentityVerificationContext";
@@ -15,6 +15,12 @@ import ActiveCallBanner from "@/components/sos/ActiveCallBanner";
 import HomeAllowanceLine from "@/components/home/HomeAllowanceLine";
 import { HomeSkeleton } from "@/components/skeletons/PageSkeletons";
 import { useCompanyBenefit } from "@/hooks/useCompanyBenefit";
+import { useOptionalSubscription } from "@/contexts/SubscriptionContext";
+import { homeLayoutHint } from "@/lib/homeLayoutHint";
+import { finishHomeSplash } from "@/lib/homeSplash";
+
+/** Saldo e hábitos lentos não seguram a tela inicial além disto. */
+const EXTRAS_MAX_WAIT_MS = 4_000;
 
 // As janelas das metas da semana ficam fechadas na maior parte das aberturas:
 // o código delas (com a biblioteca de animação, uns 36 KB) só baixa quando
@@ -31,6 +37,24 @@ const HomeContent = () => {
   const [moodEnabled, setMoodEnabled] = useState(true);
   const [todayMoodValue, setTodayMoodValue] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // O saldo, o humor e os hábitos aparecem juntos: antes o saldo e os hábitos
+  // chegavam depois e empurravam a tela já aberta.
+  const subscriptionLoading = useOptionalSubscription()?.loading ?? false;
+  const [habitsLoaded, setHabitsLoaded] = useState(false);
+  const handleHabitsLoaded = useCallback(() => setHabitsLoaded(true), []);
+  const [waitedEnough, setWaitedEnough] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaitedEnough(true), EXTRAS_MAX_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  // Uma vez pronta, não volta para o skeleton (ex.: saldo conferido de novo).
+  const [ready, setReady] = useState(false);
+  const readyNow = !isLoading && (waitedEnough || (!subscriptionLoading && habitsLoaded));
+  useEffect(() => {
+    if (!readyNow) return;
+    setReady(true);
+    finishHomeSplash();
+  }, [readyNow]);
   // A modal de identidade vem primeiro; a das metas espera ela fechar.
   const { promptOpen: identityPromptOpen } = useIdentityVerification();
   const [showWeeklyGoalModal, setShowWeeklyGoalModal] = useState(false);
@@ -82,7 +106,7 @@ const HomeContent = () => {
       observer.disconnect();
       grid.style.removeProperty(MOOD_HEIGHT_VAR);
     };
-  }, [isLoading, moodEnabled]);
+  }, [ready, moodEnabled]);
 
   const checkTodayMood = async () => {
     try {
@@ -168,6 +192,11 @@ const HomeContent = () => {
     toast.success('Metas da semana escolhidas!');
   };
 
+  // O skeleton da próxima visita repete os blocos que esta mostrou.
+  useEffect(() => {
+    if (ready) homeLayoutHint.moodEnabled = moodEnabled;
+  }, [ready, moodEnabled]);
+
   const handleMoodSelected = (value: number) => {
     setTodayMoodValue(value);
   };
@@ -175,12 +204,11 @@ const HomeContent = () => {
   // Gestor do RH: atalho para o Portal da empresa no topo da Home.
   const { managedOrganizationIds } = useCompanyBenefit();
 
-  if (isLoading) {
-    return <HomeSkeleton />;
-  }
-
   return (
-    <div className="flex w-full flex-col gap-3">
+    <>
+    {!ready && <HomeSkeleton />}
+    {/* Montada desde já (escondida), para os hábitos carregarem junto com o resto. */}
+    <div className={ready ? "flex w-full flex-col gap-3" : "hidden"}>
       <HomeAllowanceLine />
       <ActiveCallBanner />
 
@@ -227,7 +255,7 @@ const HomeContent = () => {
           data-slot="habitos"
           className={`min-w-0 empty:hidden xl:col-start-2 xl:row-start-1 ${moodEnabled ? 'xl:row-span-2' : 'xl:pt-10'}`}
         >
-          <HomeHabitsCard panelOnDesktop />
+          <HomeHabitsCard panelOnDesktop onLoaded={handleHabitsLoaded} />
         </div>
 
         <section
@@ -246,7 +274,7 @@ const HomeContent = () => {
               a animação de fechar). */}
           {weeklyGoalModalMounted && (
             <WeeklyGoalModal
-              open={showWeeklyGoalModal && legalGateStatus === "clear" && !identityPromptOpen}
+              open={ready && showWeeklyGoalModal && legalGateStatus === "clear" && !identityPromptOpen}
               onOpenChange={handleCloseWeeklyGoalModal}
               onAddGoals={handleAddGoals}
               onDontShowAgain={handleDontShowAgain}
@@ -262,6 +290,7 @@ const HomeContent = () => {
           )}
         </Suspense>
     </div>
+    </>
   );
 };
 

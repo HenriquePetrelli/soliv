@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useMemo, useState } from 'react';
 import { BLOCKING_STATUSES } from '@/lib/bookingRules';
 import {
@@ -255,7 +256,7 @@ export const WeeklyScheduleModal: React.FC<WeeklyScheduleModalProps> = ({ open, 
         </DialogHeader>
 
         {loading ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">Carregando...</div>
+          <LinesSkeleton lines={7} className="py-4" />
         ) : activeVacation ? (
           <div className="py-6 text-center space-y-3">
             <Palmtree className="w-8 h-8 text-secondary-foreground mx-auto" />

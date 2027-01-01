@@ -1,5 +1,6 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useState } from 'react';
-import { Loader2, Phone, ShieldCheck, Star } from 'lucide-react';
+import { Phone, ShieldCheck, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { SAFETY_PLAN_SECTIONS, telHref, type SafetyPlanListKey } from '@/lib/safetyPlan';
@@ -67,9 +68,7 @@ export const SafetyPlanSection = ({ requestId }: { requestId: string | null }) =
       )}
 
       {state === 'loading' && (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin" /> Carregando…
-        </p>
+        <LinesSkeleton />
       )}
 
       {state === 'open' && plans.length === 0 && (

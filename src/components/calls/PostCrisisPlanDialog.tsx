@@ -1,5 +1,6 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -101,9 +102,7 @@ const PostCrisisPlanDialog = ({
         </DialogHeader>
 
         {loading || !loaded ? (
-          <div className="flex justify-center py-8" aria-label="Carregando">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-          </div>
+          <LinesSkeleton lines={6} className="py-4" />
         ) : locked ? (
           <p className="rounded-lg border bg-muted/40 p-3 text-sm text-foreground">
             O plano já foi entregue ao paciente e não pode mais ser alterado.

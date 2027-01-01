@@ -1,3 +1,4 @@
+import RouteSkeleton from '@/components/skeletons/RouteSkeleton';
 import { useState, useEffect, useRef } from "react";
 import { Phone, ShieldCheck, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -361,9 +362,10 @@ const SosPage = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center text-muted-foreground">
-        Preparando sua solicitação...
-      </div>
+      <>
+        <p role="status" className="sr-only">Preparando sua solicitação...</p>
+        <RouteSkeleton />
+      </>
     );
   }
 

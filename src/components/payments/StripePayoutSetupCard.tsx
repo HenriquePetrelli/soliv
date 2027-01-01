@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -146,9 +147,7 @@ const StripePayoutSetupCard = ({ psychologistId }: { psychologistId: string }) =
       </CardHeader>
       <CardContent className="space-y-4">
         {!copy ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" /> Carregando…
-          </div>
+          <LinesSkeleton lines={2} />
         ) : (
           <>
             <p className="text-sm text-muted-foreground">{copy.text}</p>

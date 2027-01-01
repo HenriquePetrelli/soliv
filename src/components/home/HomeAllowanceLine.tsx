@@ -5,7 +5,9 @@ import { useOptionalSubscription } from '@/contexts/SubscriptionContext';
 import { homeAllowance } from '@/lib/homeAllowance';
 import { hasPaidPlan } from '@/lib/plans';
 import { openSosPrompt } from '@/lib/sosPrompt';
+import { homeLayoutHint } from '@/lib/homeLayoutHint';
 import { cn } from '@/lib/utils';
+import { HomeAllowanceSkeleton } from '@/components/skeletons/PageSkeletons';
 
 /*
  * O que ainda dá para usar no mês, no topo da home: SOS, consulta agendada
@@ -53,9 +55,12 @@ const Stat = ({ label, value, hint, icon: Icon, onSelect, sos, used, testId }: S
 const HomeAllowanceLine = () => {
   const navigate = useNavigate();
   const subscription = useOptionalSubscription();
-  if (!subscription || subscription.loading) return null;
+  if (!subscription) return null;
+  // Só aparece se o saldo demorar mais que o resto da Home (HomeContent espera por ele).
+  if (subscription.loading) return <HomeAllowanceSkeleton />;
 
   if (!hasPaidPlan(subscription.subscribed, subscription.subscriptionTier)) {
+    homeLayoutHint.allowanceItems = 0;
     return (
       <section
         aria-label="Seu plano"
@@ -130,6 +135,8 @@ const HomeAllowanceLine = () => {
       testId: 'home-allowance-extras',
     });
   }
+
+  homeLayoutHint.allowanceItems = stats.length;
 
   return (
     <section

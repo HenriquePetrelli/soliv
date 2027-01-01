@@ -51,6 +51,7 @@
     --secondary-active: 239 10% 82%;
     --secondary-glow: 239 10% 95%;
 
+    --skeleton: 220 15% 90%;          /* blocos do carregamento: visíveis no fundo e no card */
     --muted: 220 14% 96%;             /* #F3F4F6 */
     --muted-foreground: 220 9% 46%;   /* #6B7280 */
 
@@ -166,6 +167,7 @@
     --secondary-active: 239 14% 44%;
     --secondary-glow: 239 14% 50%;
 
+    --skeleton: 239 18% 38%;
     --muted: 239 20% 30%;             /* lighter muted surface */
     --muted-foreground: 239 25% 88%;  /* higher contrast secondary text */
 

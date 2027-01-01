@@ -1,6 +1,7 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import { ChevronDown, ChevronUp, FileText, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, FileText } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -52,9 +53,7 @@ const CallTranscriptSection = ({ kind, sourceId, viewer }: CallTranscriptSection
         Transcrição da chamada
       </Label>
       {segments === null && !failed ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Carregando...
-        </p>
+        <LinesSkeleton />
       ) : failed ? (
         <p className="text-sm text-muted-foreground">Não foi possível carregar a transcrição.</p>
       ) : segments!.length === 0 ? (

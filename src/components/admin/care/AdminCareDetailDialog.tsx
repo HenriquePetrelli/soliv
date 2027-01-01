@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import { FileText, Loader2, ShieldCheck, Star } from 'lucide-react';
@@ -190,9 +191,7 @@ const TranscriptDialog = ({ kind, id, open, onClose }: { kind: CareKind; id: str
         {error ? (
           <ErrorState description={error} />
         ) : segments === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Carregando...
-          </p>
+          <LinesSkeleton lines={4} />
         ) : visible.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhuma fala transcrita{filter === 'all' ? '' : ' deste lado'}.</p>
         ) : (

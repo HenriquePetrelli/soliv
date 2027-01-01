@@ -63,7 +63,7 @@ const HabitSetup = () => {
     }
   };
 
-  const title = editing ? 'Editar hábito' : kind ? HABIT_CATALOG[kind].title : 'Adicionar hábito';
+  const title = editing || habitId ? 'Editar hábito' : kind ? HABIT_CATALOG[kind].title : 'Adicionar hábito';
 
   const renderCatalogGroup = (label: string, kinds: HabitKind[]) => (
     <section className="space-y-2">

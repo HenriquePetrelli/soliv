@@ -19,6 +19,7 @@ import DeferredMount from "@/components/DeferredMount";
 import BlockedAccountNoticeHost from "@/components/BlockedAccountNoticeHost";
 import { IdentityVerificationProvider } from "@/contexts/IdentityVerificationContext";
 import RouteSeo from "@/components/RouteSeo";
+import HomeSplash from "@/components/HomeSplash";
 
 // Persistent layout: MainLayout stays mounted across nested routes,
 // so sidebar/bottom nav never re-render when switching between them.
@@ -149,8 +150,12 @@ const App = () => {
               <Sonner />
               <AchievementWatcher />
               <AuthLinkNotice />
-              <BrowserRouter>
+              {/* Sem transição do React na troca de tela: com ela, o app ficava
+                  parado na tela antiga até a nova baixar, e o skeleton
+                  (RouteSkeleton) nunca aparecia. */}
+              <BrowserRouter useTransitions={false}>
                 <RouteSeo />
+                <HomeSplash />
                 <IdentityVerificationProvider>
                 <BackgroundWrapper>
                   <Suspense fallback={<RouteSkeleton />}>
