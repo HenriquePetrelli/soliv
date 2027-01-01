@@ -21,7 +21,7 @@ import PatientBottomNav from '@/components/PatientBottomNav';
 import ProgressRing from '@/components/habits/ProgressRing';
 import CravingDialog from '@/components/habits/CravingDialog';
 import RelapseDialog from '@/components/habits/RelapseDialog';
-import { HABIT_VISUALS, OVER_LIMIT_COLOR } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, NEUTRAL_TONE, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
 import { OFFLINE_ITEM, offlineEventToday } from '@/components/habits/dailyHabit';
 import { customItem, useHabitLogger } from '@/components/habits/useHabitLogger';
 import { cn } from '@/lib/utils';
@@ -136,7 +136,7 @@ const DailyDetail = ({
   const [custom, setCustom] = useState('');
   // Depois de registrar refeição ou atividade, pergunta como a pessoa estava (opcional).
   const [askFor, setAskFor] = useState<string | null>(null);
-  const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
+  const Icon = HABIT_ICONS[habit.kind];
   const catalog = HABIT_CATALOG[habit.kind];
   const limit = isLimitHabit(habit.kind);
   const goal = habit.daily_goal ?? catalog.defaultGoal!;
@@ -144,7 +144,6 @@ const DailyDetail = ({
   const totals = totalsByDate(events);
   const total = totals.get(today) ?? 0;
   const over = limit && total > goal;
-  const ringColor = over ? OVER_LIMIT_COLOR : color;
   const week = lastDays(totals, goal, today, 7);
   const weekAverage = week.reduce((sum, d) => sum + d.total, 0) / 7;
   const weekOk = week.filter((d) => dayOk(habit.kind, d.total, goal) && (habit.kind !== 'screen_time' || totals.has(d.date))).length;
@@ -185,17 +184,17 @@ const DailyDetail = ({
 
   return (
     <>
-      <section className="flex flex-col items-center gap-3 rounded-2xl p-4 text-center sm:p-6" style={{ backgroundColor: soft }}>
-        <ProgressRing value={total / goal} color={ringColor} size={148} stroke={12} label={`${Math.round((total / goal) * 100)}% ${limit ? 'do limite' : 'da meta'} de hoje`}>
+      <section className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-4 text-center sm:p-6">
+        <ProgressRing value={total / goal} color={progressColor(habit.kind, total, goal)} size={148} stroke={12} label={`${Math.round((total / goal) * 100)}% ${limit ? 'do limite' : 'da meta'} de hoje`}>
           <div className="flex flex-col items-center">
-            <Icon className="h-6 w-6" style={{ color: ringColor }} aria-hidden="true" />
+            <Icon className="h-6 w-6" style={{ color: habitTone(isGoalReached(habit.kind, total, goal)).color }} aria-hidden="true" />
             <span className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatHabitAmount(habit.kind, total)}</span>
             <span className="text-xs text-muted-foreground">
               {limit ? 'limite' : 'de'} {formatHabitAmount(habit.kind, goal)}
             </span>
           </div>
         </ProgressRing>
-        <p className={cn('text-sm font-medium', over ? 'text-destructive' : 'text-foreground')} aria-live="polite">
+        <p className={cn('text-sm font-medium', over ? 'text-[hsl(var(--progress-danger))]' : 'text-foreground')} aria-live="polite">
           {headline}
         </p>
 
@@ -207,7 +206,6 @@ const DailyDetail = ({
                 key={item.key}
                 className="h-auto min-h-11 min-w-0 gap-1 whitespace-normal rounded-full px-3 py-2 leading-tight"
                 variant={doneItem ? 'default' : 'secondary'}
-                style={doneItem ? { backgroundColor: color } : undefined}
                 aria-pressed={item.once ? doneItem : undefined}
                 onClick={() => void log(item)}
               >
@@ -294,8 +292,8 @@ const DailyDetail = ({
           onClick={() => navigate('/comer-com-atencao')}
           className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-sm hover:bg-muted/40"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: soft }}>
-            <Leaf className="h-5 w-5" style={{ color }} aria-hidden="true" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: NEUTRAL_TONE.soft }}>
+            <Leaf className="h-5 w-5" style={{ color: NEUTRAL_TONE.color }} aria-hidden="true" />
           </span>
           <span className="flex-1">
             <span className="block font-semibold text-foreground">Comer com atenção</span>
@@ -341,8 +339,7 @@ const DailyDetail = ({
           {week.map((day) => {
             const [y, m, d] = day.date.split('-').map(Number);
             const weekday = WEEKDAY[new Date(y, m - 1, d).getDay()];
-            const ok = dayOk(habit.kind, day.total, goal);
-            const barColor = limit ? (day.total > goal ? OVER_LIMIT_COLOR : color) : ok ? color : `${color.replace(')', ' / 0.45)')}`;
+            const barColor = progressColor(habit.kind, day.total, goal, day.date < today);
             return (
               <div key={day.date} role="listitem" className="flex min-w-0 flex-1 flex-col items-center gap-1" aria-label={`${weekday}: ${formatHabitAmount(habit.kind, day.total)}`}>
                 <div className="relative flex w-full flex-1 items-end overflow-hidden rounded-md bg-muted">
@@ -412,7 +409,6 @@ const QuitDetail = ({
   onRelapse: () => void;
 }) => {
   const now = useNow(1000);
-  const { color, soft } = HABIT_VISUALS[habit.kind];
   const stats = quitStats(habit, now);
   const { days, hours, minutes, seconds } = splitDuration(stats.seconds);
   const next = nextMilestone(days);
@@ -427,9 +423,9 @@ const QuitDetail = ({
 
   return (
     <>
-      <section className="rounded-2xl p-6 text-center" style={{ backgroundColor: soft }} aria-live="off">
+      <section className="rounded-2xl border border-border bg-card p-6 text-center" aria-live="off">
         <p className="text-sm text-muted-foreground">Você está há</p>
-        <p className="mt-1 text-5xl font-bold tabular-nums" style={{ color }}>
+        <p className="mt-1 text-5xl font-bold tabular-nums text-primary">
           {days}
           <span className="ml-2 text-xl font-semibold text-foreground">{days === 1 ? 'dia' : 'dias'}</span>
         </p>
@@ -495,7 +491,7 @@ const QuitDetail = ({
         ) : (
           <ul className="flex flex-wrap gap-2">
             {reached.map((m) => (
-              <li key={m} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium" style={{ backgroundColor: soft, color }}>
+              <li key={m} className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
                 <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                 {milestoneLabel(m)}
               </li>
@@ -512,8 +508,7 @@ const QuitDetail = ({
               <li key={m.when} className="space-y-1">
                 <div className="flex items-start gap-2 text-sm">
                   <span
-                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${m.reached ? 'text-white' : 'border border-border text-transparent'}`}
-                    style={m.reached ? { backgroundColor: color } : undefined}
+                    className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${m.reached ? 'bg-primary text-primary-foreground' : 'border border-border text-transparent'}`}
                     aria-hidden="true"
                   >
                     <Check className="h-3 w-3" />

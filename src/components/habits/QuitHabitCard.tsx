@@ -1,6 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { HABIT_VISUALS } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, habitTone } from '@/components/habits/habitVisuals';
 import { formatBRL, habitTitle, milestoneLabel, nextMilestone, quitStats, splitDuration, type UserHabit } from '@/lib/habits';
 
 interface QuitHabitCardProps {
@@ -10,10 +10,11 @@ interface QuitHabitCardProps {
 }
 
 const QuitHabitCard = ({ habit, now, onOpen }: QuitHabitCardProps) => {
-  const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
+  const Icon = HABIT_ICONS[habit.kind];
   const stats = quitStats(habit, now);
   const { days, hours, minutes } = splitDuration(stats.seconds);
   const next = nextMilestone(days);
+  const { color, soft } = habitTone(days > 0);
 
   return (
     <button

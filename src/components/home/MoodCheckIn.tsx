@@ -11,7 +11,7 @@ import { MOOD_OPTIONS, getMoodOptionByValue, type MoodOption } from '@/component
 /*
  * Humor do dia na tela inicial:
  * - sem registro hoje: título, "Ocultar" e as cinco opções numa faixa só; um
- *   toque registra;
+ *   toque registra. Os ícones ficam neutros: só o humor escolhido ganha cor;
  * - já registrado: encolhe para uma linha, "Hoje você está" e o humor numa
  *   etiqueta colorida, com "Alterar". Alterar reabre as opções e o botão volta a ser "Ocultar";
  *   escolher uma opção, ou 5 segundos sem escolher, encolhe de novo.
@@ -156,6 +156,8 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
                 {MOOD_OPTIONS.map((mood) => {
                   const Icon = mood.Icon;
                   const isSelected = currentValue === mood.value;
+                  // Ao trocar, a cor já passa para o humor tocado enquanto salva.
+                  const isColored = pending === null ? isSelected : pending === mood.value;
                   return (
                     <button
                       key={mood.value}
@@ -168,16 +170,16 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
                         'card-wide:min-h-11 card-wide:flex-row card-wide:gap-1.5',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
                         'disabled:cursor-not-allowed disabled:opacity-60',
-                        isSelected ? mood.bgClass : 'hover:bg-muted/60',
+                        isColored ? mood.bgClass : 'hover:bg-muted/60',
                         pending === mood.value && 'animate-pulse',
                       )}
                     >
-                      <Icon className={cn('h-5 w-5 shrink-0', mood.colorClass)} />
+                      <Icon className={cn('h-5 w-5 shrink-0 transition-colors', isColored ? mood.colorClass : 'text-[hsl(var(--icon-neutral))]')} />
                       {/* Estreito, "Muito Bem" vai em duas linhas (w-min). */}
                       <span
                         className={cn(
                           'w-min text-center text-[0.6875rem] leading-tight card-wide:w-auto card-wide:whitespace-nowrap card-wide:text-sm',
-                          isSelected ? `font-semibold ${mood.colorClass}` : 'font-medium text-foreground',
+                          isColored ? `font-semibold ${mood.colorClass}` : 'font-medium text-foreground',
                         )}
                       >
                         {mood.label}

@@ -1,21 +1,49 @@
 import { Ban, CigaretteOff, Coffee, Droplets, Footprints, Moon, Pill, Smartphone, Smile, UtensilsCrossed, WineOff, type LucideIcon } from 'lucide-react';
-import type { HabitKind } from '@/lib/habits';
+import { isLimitHabit, type HabitKind } from '@/lib/habits';
 
-// Cor e ícone de cada hábito. Tons com contraste suficiente sobre o fundo claro
-// e o escuro; o texto sobre o ícone é sempre branco.
-export const HABIT_VISUALS: Record<HabitKind, { icon: LucideIcon; color: string; soft: string }> = {
-  water: { icon: Droplets, color: 'hsl(199 89% 42%)', soft: 'hsl(199 89% 42% / 0.12)' },
-  sleep: { icon: Moon, color: 'hsl(222 62% 48%)', soft: 'hsl(222 62% 48% / 0.12)' },
-  movement: { icon: Footprints, color: 'hsl(158 64% 36%)', soft: 'hsl(158 64% 36% / 0.12)' },
-  caffeine: { icon: Coffee, color: 'hsl(25 55% 38%)', soft: 'hsl(25 55% 38% / 0.12)' },
-  meals: { icon: UtensilsCrossed, color: 'hsl(38 85% 40%)', soft: 'hsl(38 85% 40% / 0.12)' },
-  medication: { icon: Pill, color: 'hsl(190 70% 34%)', soft: 'hsl(190 70% 34% / 0.12)' },
-  screen_time: { icon: Smartphone, color: 'hsl(215 30% 40%)', soft: 'hsl(215 30% 40% / 0.12)' },
-  joy: { icon: Smile, color: 'hsl(320 60% 46%)', soft: 'hsl(320 60% 46% / 0.12)' },
-  quit_smoking: { icon: CigaretteOff, color: 'hsl(var(--sos-secondary))', soft: 'hsl(var(--sos-secondary) / 0.12)' },
-  quit_alcohol: { icon: WineOff, color: 'hsl(340 70% 48%)', soft: 'hsl(340 70% 48% / 0.12)' },
-  quit_custom: { icon: Ban, color: 'hsl(239.3 93.7% 62.75%)', soft: 'hsl(239.3 93.7% 62.75% / 0.12)' },
+/** Ícone de cada hábito. A cor não é do hábito: vem da situação (habitTone). */
+export const HABIT_ICONS: Record<HabitKind, LucideIcon> = {
+  water: Droplets,
+  sleep: Moon,
+  movement: Footprints,
+  caffeine: Coffee,
+  meals: UtensilsCrossed,
+  medication: Pill,
+  screen_time: Smartphone,
+  joy: Smile,
+  quit_smoking: CigaretteOff,
+  quit_alcohol: WineOff,
+  quit_custom: Ban,
 };
 
-/** Cor de alerta quando um hábito de limite passa do limite. */
-export const OVER_LIMIT_COLOR = 'hsl(0 72% 46%)';
+/** Cores do ícone e do quadrado atrás dele. */
+export const NEUTRAL_TONE = { color: 'hsl(var(--icon-neutral))', soft: 'hsl(var(--icon-neutral-tile))' };
+export const SUCCESS_TONE = { color: 'hsl(var(--primary))', soft: 'hsl(var(--primary) / 0.1)' };
+
+/** Ícone neutro; na cor principal quando o hábito teve sucesso. */
+export const habitTone = (success: boolean) => (success ? SUCCESS_TONE : NEUTRAL_TONE);
+
+/**
+ * Meta do dia cumprida. Hábito de limite (cafeína, tela) não conta: ficar
+ * dentro do limite só se confirma quando o dia termina.
+ */
+export const isGoalReached = (kind: HabitKind, total: number, goal: number) => !isLimitHabit(kind) && total >= goal;
+
+/** A partir daqui, um hábito de limite avisa que o limite está perto. */
+export const NEAR_LIMIT = 0.8;
+
+/**
+ * Cor da barra de progresso, igual em todos os hábitos:
+ * - principal: em andamento;
+ * - verde: meta cumprida (ou dia encerrado dentro do limite);
+ * - amarela: perto do limite (só cafeína e tela);
+ * - vermelha: passou do limite. Meta ainda não cumprida nunca fica vermelha.
+ */
+export const progressColor = (kind: HabitKind, total: number, goal: number, dayEnded = false) => {
+  if (isLimitHabit(kind)) {
+    if (total > goal) return 'hsl(var(--progress-danger))';
+    if (dayEnded) return 'hsl(var(--progress-success))';
+    return total >= goal * NEAR_LIMIT ? 'hsl(var(--progress-warning))' : 'hsl(var(--primary))';
+  }
+  return total >= goal ? 'hsl(var(--progress-success))' : 'hsl(var(--primary))';
+};

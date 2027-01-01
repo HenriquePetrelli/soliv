@@ -7,7 +7,7 @@ import { HabitCatalogSkeleton, HabitFormSkeleton } from '@/components/skeletons/
 import PageHeader from '@/components/PageHeader';
 import PatientBottomNav from '@/components/PatientBottomNav';
 import HabitForm from '@/components/habits/HabitForm';
-import { HABIT_VISUALS } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, NEUTRAL_TONE } from '@/components/habits/habitVisuals';
 import { useHabits, type HabitDraft } from '@/hooks/useHabits';
 import {
   HABIT_CATALOG,
@@ -69,7 +69,7 @@ const HabitSetup = () => {
     <section className="space-y-2">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</h2>
       {kinds.map((k) => {
-        const { icon: Icon, color, soft } = HABIT_VISUALS[k];
+        const Icon = HABIT_ICONS[k];
         const already = !allowsMultiple(k) && activeKinds.has(k);
         return (
           <button
@@ -79,8 +79,8 @@ const HabitSetup = () => {
             onClick={() => navigate(`/habitos/novo/${k}`)}
             className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-muted/40 disabled:opacity-60 disabled:hover:bg-card"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: soft }}>
-              <Icon className="h-5 w-5" style={{ color }} aria-hidden="true" />
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: NEUTRAL_TONE.soft }}>
+              <Icon className="h-5 w-5" style={{ color: NEUTRAL_TONE.color }} aria-hidden="true" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold text-foreground">{HABIT_CATALOG[k].title}</span>

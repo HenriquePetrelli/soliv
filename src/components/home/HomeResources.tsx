@@ -10,7 +10,7 @@ interface Resource {
 
 /*
  * Atalhos de "Seus recursos", em dois grupos: o que ajuda na hora e o que se
- * faz aos poucos. As cores de cada um são variáveis do tema em index.css (--res-*).
+ * faz aos poucos. A cor de cada um (--res-* em index.css) fica só no ícone.
  */
 const GROUPS: { id: string; title: string; items: Resource[] }[] = [
   {
@@ -49,8 +49,7 @@ const HomeResources = () => {
                 <button
                   type="button"
                   onClick={() => navigate(to)}
-                  className="flex h-full w-full flex-col items-center gap-2 rounded-2xl border px-1 pb-2 pt-3 text-center transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:pt-3.5"
-                  style={{ backgroundColor: `hsl(var(--res-${tone}-bg))`, borderColor: `hsl(var(--res-${tone}-border))` }}
+                  className="flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 pb-2 pt-3 text-center transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted/40 lg:pt-3.5"
                 >
                   <span
                     className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] lg:h-[46px] lg:w-[46px]"
@@ -60,8 +59,7 @@ const HomeResources = () => {
                   </span>
                   {/* Altura de duas linhas: nomes curtos ficam centralizados e os blocos, iguais. */}
                   <span
-                    className="grid min-h-[34px] max-w-[104px] place-items-center text-[11px] font-semibold leading-[1.3] min-[360px]:text-[12.5px] lg:text-[13.5px]"
-                    style={{ color: `hsl(var(--res-${tone}-fg))` }}
+                    className="grid min-h-[34px] max-w-[104px] place-items-center text-[11px] font-semibold leading-[1.3] text-foreground min-[360px]:text-[12.5px] lg:text-[13.5px]"
                   >
                     {title}
                   </span>

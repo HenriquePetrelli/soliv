@@ -5,7 +5,7 @@ import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
 import { HOME_STRIP_HEIGHT } from '@/components/home/homeStrip';
 import ProgressRing from '@/components/habits/ProgressRing';
-import { HABIT_VISUALS } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
 import { dailySummary } from '@/components/habits/dailyHabit';
 import { useHabitLogger } from '@/components/habits/useHabitLogger';
 import { useHabits } from '@/hooks/useHabits';
@@ -98,11 +98,12 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
   const list = (
     <ul className={asPanel ? 'divide-y divide-border/60' : 'space-y-2'}>
           {shown.map((habit) => {
-            const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
+            const Icon = HABIT_ICONS[habit.kind];
             const events = eventsByHabit.get(habit.id) ?? [];
 
             if (isQuitHabit(habit.kind)) {
               const stats = quitStats(habit, now);
+              const { color, soft } = habitTone(stats.days > 0);
               return (
                 <li key={habit.id} className={asPanel ? 'py-1' : undefined}>
                   <button
@@ -132,16 +133,17 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
             const items = quickItemsFor(habit);
             const quick = items.find((item) => !onceEventFor(events, item, today));
             const over = isLimitHabit(habit.kind) && total > goal;
+            const { color } = habitTone(isGoalReached(habit.kind, total, goal));
             return (
               <li key={habit.id} className={`flex items-center gap-3 rounded-xl p-2 ${asPanel ? 'py-3' : ''}`}>
                 <button type="button" onClick={() => navigate(`/habitos/${habit.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                  <ProgressRing value={total / goal} color={over ? 'hsl(0 72% 46%)' : color} size={40} stroke={4} label={`${habitTitle(habit)}: ${Math.round((total / goal) * 100)}%`}>
+                  <ProgressRing value={total / goal} color={progressColor(habit.kind, total, goal)} size={40} stroke={4} label={`${habitTitle(habit)}: ${Math.round((total / goal) * 100)}%`}>
                     <Icon className="h-4 w-4" style={{ color }} aria-hidden="true" />
                   </ProgressRing>
                   <span className="min-w-0">
                     {/* Na coluna lateral (estreita) o nome quebra em até 2 linhas em vez de cortar. */}
                     <span className={`block font-semibold leading-snug text-foreground ${asPanel ? 'line-clamp-2' : 'truncate'}`}>{habitTitle(habit)}</span>
-                    <span className={`block text-xs ${asPanel ? 'line-clamp-2' : 'truncate'} ${over ? 'text-destructive' : 'text-muted-foreground'}`}>{dailySummary(habit, total)}</span>
+                    <span className={`block text-xs ${asPanel ? 'line-clamp-2' : 'truncate'} ${over ? 'text-[hsl(var(--progress-danger))]' : 'text-muted-foreground'}`}>{dailySummary(habit, total)}</span>
                   </span>
                 </button>
                 {quick && (
@@ -193,7 +195,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           title="Abrir Meus hábitos"
           tabIndex={panelOpen ? -1 : 0}
           aria-hidden={panelOpen}
-          className={`group flex w-[88px] items-center justify-center gap-1 self-stretch px-2 py-2 text-[hsl(var(--res-habits-icon))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-[hsl(var(--res-habits-tile)/0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
+          className={`group flex w-[88px] items-center justify-center gap-1 self-stretch px-2 py-2 text-[hsl(var(--icon-neutral))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
             panelOpen ? 'invisible opacity-0' : 'visible opacity-100 delay-100'
           }`}
         >
@@ -202,7 +204,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
             className="h-5 w-5 shrink-0 opacity-80 transition-[opacity,transform] group-hover:-translate-x-0.5 group-hover:opacity-100"
             aria-hidden="true"
           />
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--res-habits-tile))]">
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--icon-neutral-tile))]">
             <Sprout className="h-5 w-5" aria-hidden="true" />
             <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground ring-2 ring-card">
               {habits.length}
@@ -225,7 +227,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 shrink-0 rounded-full text-[hsl(var(--res-habits-icon))] hover:bg-[hsl(var(--res-habits-tile)/0.45)] hover:text-[hsl(var(--res-habits-icon))]"
+              className="h-8 w-8 shrink-0 rounded-full text-muted-foreground hover:bg-muted/60 hover:text-foreground"
               onClick={() => setOpenChoice(false)}
               aria-expanded={true}
               aria-controls="habitos-painel"
