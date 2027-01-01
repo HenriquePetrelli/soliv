@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 
 const logMood = vi.fn(async () => true);
@@ -12,6 +12,9 @@ vi.mock('@/contexts/SubscriptionContext', () => ({ useOptionalSubscription: () =
 
 import MoodCheckIn from '@/components/home/MoodCheckIn';
 import HomeAllowanceLine from '@/components/home/HomeAllowanceLine';
+import { onSosPrompt } from '@/lib/sosPrompt';
+
+const Path = () => <span data-testid="path">{useLocation().pathname}</span>;
 
 const Mood = ({ initial = null }: { initial?: number | null }) => {
   const [value, setValue] = useState<number | null>(initial);
@@ -31,13 +34,12 @@ describe('Humor do dia na Home', () => {
     }
   });
 
-  it('tem "Ocultar" no canto; ao alterar, dá lugar a "Cancelar"', () => {
+  it('já registrado: o título diz o humor e as opções seguem à vista', () => {
     renderIn(<Mood initial={4} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
-    expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ocultar' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
-    expect(screen.getByText(/Hoje:/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hoje você está: Bem' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bem' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Mal' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
   });
 
   it('sem registro, mostra o botão "Ocultar"', () => {
@@ -45,27 +47,21 @@ describe('Humor do dia na Home', () => {
     expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
   });
 
-  it('um toque registra e vira a linha "Hoje: …", sem caixa de recomendação', async () => {
+  it('um toque registra e marca a opção, sem caixa de recomendação', async () => {
     renderIn(<Mood />);
     fireEvent.click(screen.getByRole('button', { name: 'Mal' }));
-    await waitFor(() => expect(screen.getByText('Mal')).toBeInTheDocument());
+    expect(await screen.findByRole('heading', { name: 'Hoje você está: Mal' })).toBeInTheDocument();
     expect(logMood).toHaveBeenCalledWith(2);
-    expect(screen.getByText(/Hoje:/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.queryByText(/registrado/i)).not.toBeInTheDocument();
   });
 
-  it('"Alterar" reabre as opções; a mesma opção não grava de novo, outra troca', async () => {
+  it('a mesma opção não grava de novo; outra troca', async () => {
     renderIn(<Mood initial={3} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
-    expect(screen.getByRole('button', { name: 'Neutro' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Neutro' }));
     expect(logMood).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Bem' }));
     await waitFor(() => expect(logMood).toHaveBeenCalledWith(4));
-    expect(await screen.findByText('Bem')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hoje você está: Bem' })).toBeInTheDocument();
   });
 });
 
@@ -87,17 +83,45 @@ describe('Disponível no mês, na Home', () => {
     expect(screen.queryByText(/Plano|Renova/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByTestId('home-allowance')).toHaveTextContent('1SOS');
-    expect(screen.getByText('consulta')).toBeInTheDocument();
-    expect(screen.getAllByText('disponível este mês')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: '1 SOS, disponível este mês' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 consulta, disponível este mês' })).toBeInTheDocument();
   });
 
   it('cota usada e avulsos comprados', () => {
     subscription = paid({ planCanUseSos: false, planCanScheduleAppointment: false, extraCredits: { sos: 0, appointment: 3 } });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByTestId('home-allowance')).toHaveTextContent('0SOS');
-    expect(screen.getAllByText('cota do mês já usada')).toHaveLength(2);
-    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('3avulsos');
-    expect(screen.getByTestId('home-allowance-extras')).toHaveTextContent('consultas compradas');
+    expect(screen.getByRole('button', { name: '0 SOS, cota do mês já usada' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '0 consulta, cota do mês já usada' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '3 avulsos, consultas compradas' })).toBeInTheDocument();
+  });
+
+  it('SOS abre a confirmação, sem sair da Home; consulta e avulsos abrem Consultas', () => {
+    const onPrompt = vi.fn();
+    const stop = onSosPrompt(onPrompt);
+    subscription = paid({ extraCredits: { sos: 0, appointment: 3 } });
+    for (const [name, path] of [[/SOS/, '/home'], [/consulta,/, '/appointments'], [/avulsos/, '/appointments']] as const) {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={['/home']}>
+          <HomeAllowanceLine />
+          <Path />
+        </MemoryRouter>,
+      );
+      fireEvent.click(screen.getByRole('button', { name }));
+      expect(screen.getByTestId('path')).toHaveTextContent(path);
+      unmount();
+    }
+    expect(onPrompt).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('só avulsos de SOS: abre a confirmação do SOS', () => {
+    const onPrompt = vi.fn();
+    const stop = onSosPrompt(onPrompt);
+    subscription = paid({ extraCredits: { sos: 2, appointment: 0 } });
+    renderIn(<HomeAllowanceLine />);
+    fireEvent.click(screen.getByRole('button', { name: '2 avulsos, SOS comprados' }));
+    expect(onPrompt).toHaveBeenCalledTimes(1);
+    stop();
   });
 
   it('plano Essencial (sem consulta agendada) não mostra a consulta', () => {

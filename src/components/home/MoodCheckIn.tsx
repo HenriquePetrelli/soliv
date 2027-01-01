@@ -9,19 +9,13 @@ import { HOME_STRIP_HEIGHT } from '@/components/home/homeStrip';
 import { MOOD_OPTIONS, getMoodOptionByValue, type MoodOption } from '@/components/moodOptions';
 
 /*
- * Humor do dia na tela inicial. Antes ficava num bloco fechado (registrar
- * pedia dois toques) e, no celular, numa grade de 2 colunas que deixava
- * "Muito Mal" sozinho na última linha. Agora:
- * - sem registro hoje: as cinco opções numa linha, um toque registra;
- * - já registrado: uma linha compacta "Hoje: Bem" com "Alterar", que reabre
- *   as opções no próprio cartão.
- * Os dois estados têm a mesma altura (HOME_STRIP_HEIGHT), para a tela não pular
- * ao escolher: com 640px ou mais de cartão, título, opções e "Ocultar" numa
- * linha só; mais estreito (celular, ou com "Meus hábitos" aberto ao lado),
- * título e "Ocultar" em cima e as opções, menores, embaixo. Conta a largura do
- * cartão (variante card-wide), não a da janela.
- * Sem caixa de recomendação depois da escolha. "Ocultar" some ao alterar,
- * dando lugar a "Cancelar".
+ * Humor do dia na tela inicial: título em cima e as cinco opções numa faixa
+ * só, sempre à vista; um toque registra. Já registrado, o título vira "Hoje
+ * você está: Bem" e a opção fica marcada; tocar em outra troca. Os dois
+ * estados têm a mesma altura, para a tela não pular ao escolher.
+ * Com 640px ou mais de cartão, ícone e nome lado a lado; mais estreito
+ * (celular, ou com "Meus hábitos" aberto ao lado), o nome vai embaixo. Conta a
+ * largura do cartão (variante card-wide), não a da janela.
  */
 
 interface MoodCheckInProps {
@@ -32,26 +26,17 @@ interface MoodCheckInProps {
 const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
   const { toast } = useToast();
   const { logMood, saving } = useMoodLog();
-  const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const [isHiding, setIsHiding] = useState(false);
 
   const selected = getMoodOptionByValue(currentValue);
-  const showOptions = !selected || editing;
 
   const handleSelect = async (mood: MoodOption) => {
-    if (saving) return;
-    if (mood.value === currentValue) {
-      setEditing(false);
-      return;
-    }
+    if (saving || mood.value === currentValue) return;
     setPending(mood.value);
     const ok = await logMood(mood.value);
     setPending(null);
-    if (ok) {
-      onMoodSelected(mood.value);
-      setEditing(false);
-    }
+    if (ok) onMoodSelected(mood.value);
   };
 
   const handleHide = async () => {
@@ -73,41 +58,38 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
     }
   };
 
-  if (!showOptions && selected) {
-    const Icon = selected.Icon;
-    return (
-      <section aria-label="Humor de hoje" className={cn('flex items-center gap-3 rounded-2xl border border-border bg-card px-4 shadow-sm', HOME_STRIP_HEIGHT)}>
-        <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl', selected.bgClass)}>
-          <Icon className={cn('h-6 w-6', selected.colorClass)} />
-        </span>
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground sm:text-base">
-          Hoje: <strong className={cn('font-semibold', selected.colorClass)}>{selected.label}</strong>
-        </p>
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          Alterar
-        </button>
-      </section>
-    );
-  }
-
   return (
     <div className="min-w-0 [container-type:inline-size]">
       <section
         aria-labelledby="humor-titulo"
-        className={cn(
-          'flex flex-wrap content-center items-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-card px-3 shadow-sm card-wide:flex-nowrap card-wide:px-4',
-          HOME_STRIP_HEIGHT,
-        )}
+        className={cn('flex flex-col justify-center gap-2 rounded-2xl border border-border bg-card px-4 pb-4 pt-3 shadow-sm', HOME_STRIP_HEIGHT)}
       >
-        <h2 id="humor-titulo" className="min-w-0 flex-1 text-sm font-semibold leading-5 text-foreground card-wide:flex-none lg:text-base">
-          Como você está hoje?
-        </h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="humor-titulo" aria-live="polite" className="min-w-0 text-base font-semibold text-foreground lg:text-lg">
+            {selected ? (
+              <>
+                Hoje você está: <span className={selected.colorClass}>{selected.label}</span>
+              </>
+            ) : (
+              'Como você está hoje?'
+            )}
+          </h2>
+          {/* A área de toque passa do texto (after:-inset-2). */}
+          <button
+            type="button"
+            onClick={handleHide}
+            disabled={isHiding}
+            className="relative shrink-0 rounded-md text-sm font-medium text-muted-foreground transition-colors after:absolute after:-inset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          >
+            {isHiding ? 'Ocultando...' : 'Ocultar'}
+          </button>
+        </div>
 
-        <div role="group" aria-labelledby="humor-titulo" className="order-last grid basis-full grid-cols-5 gap-1 min-[360px]:gap-1.5 card-wide:order-none card-wide:flex card-wide:min-w-0 card-wide:flex-1 card-wide:basis-auto">
+        <div
+          role="group"
+          aria-label="Humor de hoje"
+          className="grid grid-cols-5 divide-x divide-border overflow-hidden rounded-xl border border-border card-wide:grid-cols-[1.25fr_1fr_1fr_1fr_1.25fr]"
+        >
           {MOOD_OPTIONS.map((mood) => {
             const Icon = mood.Icon;
             const isSelected = currentValue === mood.value;
@@ -119,19 +101,20 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
                 onClick={() => handleSelect(mood)}
                 disabled={saving && pending !== mood.value}
                 className={cn(
-                  'flex h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border transition-[background-color,border-color,transform] duration-200',
-                  'card-wide:h-11 card-wide:flex-auto card-wide:flex-row card-wide:gap-1.5 card-wide:rounded-xl card-wide:px-1.5',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                  'active:scale-95 disabled:cursor-not-allowed disabled:opacity-60',
-                  isSelected ? `${mood.borderClass} ${mood.bgClass}` : 'border-border/60 bg-background hover:border-foreground/20',
+                  'flex min-h-[3.875rem] min-w-0 flex-col items-center justify-center gap-1 px-0.5 transition-colors duration-200',
+                  'card-wide:min-h-11 card-wide:flex-row card-wide:gap-1.5',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  'disabled:cursor-not-allowed disabled:opacity-60',
+                  isSelected ? mood.bgClass : 'hover:bg-muted/60',
                   pending === mood.value && 'animate-pulse',
                 )}
               >
-                <Icon className={cn('h-[1.125rem] w-[1.125rem] shrink-0 lg:h-5 lg:w-5', isSelected ? mood.colorClass : 'text-muted-foreground')} />
+                <Icon className={cn('h-5 w-5 shrink-0', mood.colorClass)} />
+                {/* Estreito, "Muito Bem" vai em duas linhas (w-min). */}
                 <span
                   className={cn(
-                    'whitespace-nowrap text-[0.5625rem] font-medium leading-none min-[360px]:text-[0.625rem] sm:text-xs xl:text-sm',
-                    isSelected ? mood.colorClass : 'text-muted-foreground',
+                    'w-min text-center text-[0.6875rem] leading-tight card-wide:w-auto card-wide:whitespace-nowrap card-wide:text-sm',
+                    isSelected ? `font-semibold ${mood.colorClass}` : 'font-medium text-foreground',
                   )}
                 >
                   {mood.label}
@@ -140,16 +123,6 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
             );
           })}
         </div>
-
-        {/* No celular a área de toque passa do texto (after:-inset-2). */}
-        <button
-          type="button"
-          onClick={editing ? () => setEditing(false) : handleHide}
-          disabled={isHiding}
-          className="relative shrink-0 rounded-md text-xs font-medium leading-5 text-muted-foreground transition-colors after:absolute after:-inset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 card-wide:h-9 card-wide:border card-wide:border-border card-wide:px-2.5 card-wide:after:hidden card-wide:hover:bg-muted lg:text-sm"
-        >
-          {editing ? 'Cancelar' : isHiding ? 'Ocultando...' : 'Ocultar'}
-        </button>
       </section>
     </div>
   );

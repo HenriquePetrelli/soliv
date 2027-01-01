@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useCallback, useState, useEffect, lazy, Suspense } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import LogoMark from '@/components/LogoMark';
 import Wordmark from '@/components/Wordmark';
@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getPatientHomeRow } from "@/lib/patientHomeRow";
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import { requestAchievementCheck } from '@/lib/achievementEvents';
+import { onSosPrompt } from '@/lib/sosPrompt';
 
 // Só o psicólogo usa (no /chat): fora do pacote do paciente.
 const PsychologistLayout = lazy(() => import("@/components/psychologist/layout/PsychologistLayout"));
@@ -31,10 +32,13 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
   const [moodEnabled, setMoodEnabled] = useState(true);
   const { requireVerified } = useIdentityVerification();
   // SOS sem identidade confirmada: abre a modal de identidade no lugar da confirmação.
-  const openSos = () => {
+  const openSos = useCallback(() => {
     if (!requireVerified('sos')) return;
     setShowSOSModal(true);
-  };
+  }, [requireVerified]);
+
+  // O saldo de SOS da Home abre a mesma confirmação.
+  useEffect(() => (isPatient ? onSosPrompt(openSos) : undefined), [isPatient, openSos]);
 
   useEffect(() => {
     let cancelled = false;
