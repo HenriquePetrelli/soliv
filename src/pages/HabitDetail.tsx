@@ -21,7 +21,7 @@ import PatientBottomNav from '@/components/PatientBottomNav';
 import ProgressRing from '@/components/habits/ProgressRing';
 import CravingDialog from '@/components/habits/CravingDialog';
 import RelapseDialog from '@/components/habits/RelapseDialog';
-import { HABIT_ICONS, NEUTRAL_TONE, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, NEUTRAL_TONE, habitIconColor, progressColor } from '@/components/habits/habitVisuals';
 import { OFFLINE_ITEM, offlineEventToday } from '@/components/habits/dailyHabit';
 import { customItem, useHabitLogger } from '@/components/habits/useHabitLogger';
 import { cn } from '@/lib/utils';
@@ -187,7 +187,7 @@ const DailyDetail = ({
       <section className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card p-4 text-center sm:p-6">
         <ProgressRing value={total / goal} color={progressColor(habit.kind, total, goal)} size={148} stroke={12} label={`${Math.round((total / goal) * 100)}% ${limit ? 'do limite' : 'da meta'} de hoje`}>
           <div className="flex flex-col items-center">
-            <Icon className="h-6 w-6" style={{ color: habitTone(isGoalReached(habit.kind, total, goal)).color }} aria-hidden="true" />
+            <Icon className="h-6 w-6" style={{ color: habitIconColor(habit.kind, total, goal) }} aria-hidden="true" />
             <span className="mt-1 text-xl font-bold tabular-nums text-foreground">{formatHabitAmount(habit.kind, total)}</span>
             <span className="text-xs text-muted-foreground">
               {limit ? 'limite' : 'de'} {formatHabitAmount(habit.kind, goal)}

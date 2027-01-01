@@ -5,7 +5,7 @@ import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
 import { HOME_STRIP_HEIGHT } from '@/components/home/homeStrip';
 import ProgressRing from '@/components/habits/ProgressRing';
-import { HABIT_ICONS, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, habitIconColor, progressColor, quitTone } from '@/components/habits/habitVisuals';
 import { dailySummary } from '@/components/habits/dailyHabit';
 import { useHabitLogger } from '@/components/habits/useHabitLogger';
 import { useHabits } from '@/hooks/useHabits';
@@ -103,7 +103,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
 
             if (isQuitHabit(habit.kind)) {
               const stats = quitStats(habit, now);
-              const { color, soft } = habitTone(stats.days > 0);
+              const { color, soft } = quitTone(stats.days);
               return (
                 <li key={habit.id} className={asPanel ? 'py-1' : undefined}>
                   <button
@@ -133,12 +133,11 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
             const items = quickItemsFor(habit);
             const quick = items.find((item) => !onceEventFor(events, item, today));
             const over = isLimitHabit(habit.kind) && total > goal;
-            const { color } = habitTone(isGoalReached(habit.kind, total, goal));
             return (
               <li key={habit.id} className={`flex items-center gap-3 rounded-xl p-2 ${asPanel ? 'py-3' : ''}`}>
                 <button type="button" onClick={() => navigate(`/habitos/${habit.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <ProgressRing value={total / goal} color={progressColor(habit.kind, total, goal)} size={40} stroke={4} label={`${habitTitle(habit)}: ${Math.round((total / goal) * 100)}%`}>
-                    <Icon className="h-4 w-4" style={{ color }} aria-hidden="true" />
+                    <Icon className="h-4 w-4" style={{ color: habitIconColor(habit.kind, total, goal) }} aria-hidden="true" />
                   </ProgressRing>
                   <span className="min-w-0">
                     {/* Na coluna lateral (estreita) o nome quebra em até 2 linhas em vez de cortar. */}
