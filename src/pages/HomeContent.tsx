@@ -10,6 +10,8 @@ import HomeHabitsCard from "@/components/habits/HomeHabitsCard";
 import { supabase } from "@/integrations/supabase/client";
 import { forgetPatientHomeRow, getPatientHomeRow } from '@/lib/patientHomeRow';
 import { useAuth } from "@/contexts/AuthContext";
+import { useLocalToday } from "@/hooks/useLocalToday";
+import { localDateString } from "@/lib/habits";
 import { toast } from 'sonner';
 import ActiveCallBanner from "@/components/sos/ActiveCallBanner";
 import HomeAllowanceLine from "@/components/home/HomeAllowanceLine";
@@ -35,7 +37,11 @@ const HomeContent = () => {
   const { user } = useAuth();
   const userProfile = user;
   const [moodEnabled, setMoodEnabled] = useState(true);
-  const [todayMoodValue, setTodayMoodValue] = useState<number | null>(null);
+  // O humor vale só no dia em que foi registrado: à meia-noite (horário do
+  // aparelho, o mesmo usado ao gravar) a pergunta volta, mesmo com o app aberto.
+  const today = useLocalToday();
+  const [lastMood, setLastMood] = useState<{ value: number | null; date: string | null }>({ value: null, date: null });
+  const todayMoodValue = lastMood.date === today ? lastMood.value : null;
   const [isLoading, setIsLoading] = useState(true);
   // O saldo, o humor e os hábitos aparecem juntos: antes o saldo e os hábitos
   // chegavam depois e empurravam a tela já aberta.
@@ -112,7 +118,6 @@ const HomeContent = () => {
     try {
       if (!user) return;
 
-      const today = new Date().toISOString().split('T')[0];
       // Já pedida na tela de login, junto com o tipo da conta (patientHomeRow).
       const { data: patientData } = await getPatientHomeRow(user.id);
 
@@ -126,12 +131,7 @@ const HomeContent = () => {
         setTimeout(() => setShowWeeklyGoalModal(true), 500);
       }
 
-      // Reset mood daily at 00:01 Brazil time
-      if (!patientData?.last_mood_date || patientData.last_mood_date !== today) {
-        setTodayMoodValue(null);
-      } else {
-        setTodayMoodValue(patientData.last_mood_value);
-      }
+      setLastMood({ value: patientData?.last_mood_value ?? null, date: patientData?.last_mood_date ?? null });
     } catch (error) {
       console.error('Error checking today mood:', error);
     }
@@ -198,7 +198,7 @@ const HomeContent = () => {
   }, [ready, moodEnabled]);
 
   const handleMoodSelected = (value: number) => {
-    setTodayMoodValue(value);
+    setLastMood({ value, date: localDateString() });
   };
 
   // Gestor do RH: atalho para o Portal da empresa no topo da Home.
