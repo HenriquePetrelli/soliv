@@ -1142,3 +1142,32 @@ body {
   --progress-warning: 45 92% 62%;
   --progress-danger: 0 88% 70%;
 }
+
+/* "Seus recursos" (HomeResources.tsx): com o mouse em cima, ou ao chegar pelo
+   teclado, o quadrado do ícone acende na cor da marca e o desenho faz um gesto
+   uma vez (partes .ri-* em ResourceIcon.tsx). No toque não há hover, para o
+   bloco não ficar aceso depois de tocado. */
+.resource-tile { transition: background-color 0.25s, color 0.25s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.resource-tile svg * { transform-box: fill-box; }
+@media (hover: hover) {
+  .resource-card:is(:hover, :focus-visible) { border-color: hsl(var(--resource-icon)); }
+  .resource-card:is(:hover, :focus-visible) .resource-tile { background-color: hsl(var(--brand)); color: #fff; transform: scale(1.06); }
+  .resource-card:is(:hover, :focus-visible) .ri-pulse { animation: ri-draw 1.1s ease-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-phones { transform-origin: 50% 20%; animation: ri-sway 0.9s ease-in-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-shield { transform-origin: center; animation: ri-beat 0.6s ease-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-check { animation: ri-draw 0.5s 0.2s ease-out backwards; }
+  .resource-card:is(:hover, :focus-visible) .ri-page-left { transform-origin: 100% 50%; animation: ri-page 0.8s ease-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-page-right { transform-origin: 0 50%; animation: ri-page 0.8s ease-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-stem { animation: ri-draw 0.45s ease-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-leaf-left { transform-origin: 100% 100%; animation: ri-grow 0.5s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+  .resource-card:is(:hover, :focus-visible) .ri-leaf-right { transform-origin: 0 100%; animation: ri-grow 0.5s 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+  .resource-card:is(:hover, :focus-visible) .ri-person { animation: ri-hop 0.5s ease-out; }
+  .resource-card:is(:hover, :focus-visible) .ri-friend { animation: ri-near 0.7s 0.1s ease-out backwards; }
+}
+@keyframes ri-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes ri-sway { 20% { transform: rotate(-13deg); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-6deg); } }
+@keyframes ri-beat { 40% { transform: scale(1.14); } }
+@keyframes ri-page { from { transform: scaleX(0.15); } }
+@keyframes ri-grow { from { transform: scale(0); } }
+@keyframes ri-hop { 40% { transform: translateY(-2.5px); } }
+@keyframes ri-near { from { transform: translateX(6px); opacity: 0; } }
