@@ -1,8 +1,18 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { createHash } from "node:crypto";
 import { componentTagger } from "lovable-tagger";
 import { CONTENT_SECURITY_POLICY } from "./src/lib/contentSecurityPolicy";
+
+// Libera na CSP, pelo hash, só os scripts escritos no próprio index.html (o do
+// tema). Um script injetado depois tem outro hash e continua bloqueado.
+const allowInlineScripts = (policy: string, html: string) => {
+  const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    ([, code]) => `'sha256-${createHash("sha256").update(code).digest("base64")}'`,
+  );
+  return policy.replace("script-src 'self'", ["script-src 'self'", ...hashes].join(" "));
+};
 
 // CSP e cabeçalhos de segurança só no build publicado.
 const securityMeta = (policy = CONTENT_SECURITY_POLICY) => ({
@@ -11,7 +21,7 @@ const securityMeta = (policy = CONTENT_SECURITY_POLICY) => ({
   transformIndexHtml: (html: string) =>
     html.replace(
       "<meta charset=\"UTF-8\" />",
-      `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`,
+      `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${allowInlineScripts(policy, html)}" />\n    <meta name="referrer" content="strict-origin-when-cross-origin" />`,
     ),
 });
 

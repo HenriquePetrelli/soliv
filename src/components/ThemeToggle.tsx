@@ -13,7 +13,7 @@ export const ThemeToggle: React.FC = () => {
   const { theme, setTheme } = useTheme();
 
   return (
-    <Select value={theme ?? 'system'} onValueChange={setTheme}>
+    <Select value={theme ?? 'light'} onValueChange={setTheme}>
       <SelectTrigger className="w-[132px] h-9" aria-label="Tema do aplicativo">
         <SelectValue />
       </SelectTrigger>

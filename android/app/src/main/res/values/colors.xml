@@ -2,4 +2,6 @@
 <resources>
     <!-- Cor do Veliv (theme_color do site), usado no ícone dos avisos. -->
     <color name="veliv_notification">#4749F9</color>
+    <!-- Fundo da abertura: claro por padrão, também com o celular no escuro. -->
+    <color name="veliv_background">#F9FAFB</color>
 </resources>

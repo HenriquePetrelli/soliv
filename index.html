@@ -2,6 +2,20 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <!-- Tema do app, antes de qualquer coisa aparecer na tela: claro por padrão;
+         escuro (ou o do aparelho) só se a pessoa escolheu em Perfil > Tema.
+         Mesma chave ("theme") e mesmo padrão do ThemeProvider (src/App.tsx).
+         O build libera este trecho na CSP pelo hash (vite.config.ts). -->
+    <script>
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (e) { /* armazenamento bloqueado: fica no claro */ }
+        var dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.classList.add(dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#4749F9" />
     <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
@@ -88,11 +102,8 @@
         .logo-loader i:nth-of-type(4n+1) { transform: translate(var(--xm), var(--ym)); }
         .logo-loader i:nth-of-type(4n+1) b { transform: rotate(var(--l)) scale(var(--s)); }
       }
-      @media (prefers-color-scheme: dark) {
-        #app-shell { background: #242438; }
-        .app-shell-name { fill: hsl(239 95% 78%); }
-        #app-shell .logo-loader { --logo-back: #46559E; --logo-mid: #7C95EE; --logo-front: #B9CCFF; --logo-deep: #8FA9FF; }
-      }
+      .dark #app-shell { background: #242438; }
+      .dark .app-shell-name { fill: hsl(239 95% 78%); }
     </style>
 
     <!-- SEO: o endereço oficial é solivsaude.com.br (as cópias em lovable.app

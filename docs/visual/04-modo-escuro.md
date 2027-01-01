@@ -2,6 +2,8 @@
 
 Feito em 2026-09-19. Como o próprio plano previa (o modo escuro já existia e funcionava desde antes — achado da Fase 0), esta fase foi revisão + 2 ajustes pontuais, não construção do zero.
 
+> **Atualização (2027-01-01):** o padrão voltou a ser o **claro** (`defaultTheme="light"`), a pedido do Henrique. "Sistema" continua como opção no Perfil. Um trecho no início do `index.html` lê a escolha salva e aplica o tema antes da tela de abertura; `vite.config.ts` o libera na CSP pelo hash.
+
 ## 1. `enableSystem` ligado
 
 `src/App.tsx` — `ThemeProvider`:
