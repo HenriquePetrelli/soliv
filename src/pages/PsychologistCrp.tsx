@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, BadgeCheck, FileText, Info } from 'lucide-react';
@@ -103,7 +104,7 @@ const PsychologistCrp = ({ standalone = false }: { standalone?: boolean }) => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
-        {loading && <p className="text-muted-foreground">Carregando…</p>}
+        {loading && <LinesSkeleton lines={4} />}
 
         {!loading && !state && (
           <p className="text-muted-foreground">Não encontramos um cadastro de psicólogo nesta conta.</p>

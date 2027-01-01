@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useState } from 'react';
 import { Ban, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -73,9 +74,7 @@ const AdminCareVoidSection = ({ kind, id }: { kind: CareKind; id: string }) => {
   if (error) return <p className="text-sm text-destructive">{error}</p>;
   if (!status) {
     return (
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Carregando...
-      </p>
+      <LinesSkeleton lines={2} />
     );
   }
 

@@ -34,7 +34,17 @@ const square = (bg, img, logoWidth, radius = 0) => (size) =>
      <img src="${img}" style="width:${Math.round(size * logoWidth)}px">
    </div>`;
 
+// Tela de abertura: a flor e o nome embaixo, nas proporções da SplashScreen.
+const splash = (size) =>
+  `<div style="width:${size}px;height:${size}px;background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${Math.round(size * 0.04)}px;--wh:${Math.round(size * 0.073)}px">
+     <img src="${LOGO}" style="width:${Math.round(size * 0.26)}px">${wordmark(BRAND)}</div>`;
+// A mesma, sem fundo, para gerar-icones-android.py (Android 11 ou anterior).
+const lockup = () =>
+  `<div style="width:1200px;height:1500px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:150px;--wh:290px">
+     <img src="${LOGO}" style="width:1040px">${wordmark(BRAND)}</div>`;
+
 const jobs = [
+  ['assets/logo/abertura.png', 1200, 1500, lockup],
   ['assets/logo/colorida.png', 1200, 1200, square('transparent', LOGO, 1)],
   ['assets/logo/branca.png', 1200, 1200, square('transparent', WHITE, 1)],
   ['assets/logo/silhueta.png', 1200, 1200, square('transparent', MASK, 1)],
@@ -47,7 +57,7 @@ const jobs = [
   ['public/icons/icon-maskable-512.png', 512, 512, square(BRAND, WHITE, 0.62)],
   ['ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png', 1024, 1024, square(BRAND, WHITE, 0.8)],
   ...['', '-1', '-2'].map((s) => [
-    `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732${s}.png`, 2732, 2732, square('#FFFFFF', LOGO, 0.26),
+    `ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732${s}.png`, 2732, 2732, splash,
   ]),
   ['favicon-48.png', 48, 48, square('transparent', dataUrl('public/favicon.svg'), 1)],
   [

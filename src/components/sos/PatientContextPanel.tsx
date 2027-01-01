@@ -1,5 +1,6 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import React from 'react';
-import { Activity, History, Loader2 } from 'lucide-react';
+import { Activity, History } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSosPatientContext } from '@/hooks/useSosPatientContext';
 import SafetyPlanSection from '@/components/sos/SafetyPlanSection';
@@ -23,9 +24,7 @@ export const PatientContextPanel: React.FC<PatientContextPanelProps> = ({ reques
   return (
     <div className="space-y-5">
       {loading && (
-        <p className="flex items-center gap-2 text-xs text-muted-foreground">
-          <Loader2 className="h-3 w-3 animate-spin" /> Carregando…
-        </p>
+        <LinesSkeleton lines={4} />
       )}
 
       {!loading && (error || !context) && (

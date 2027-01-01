@@ -20,6 +20,7 @@ import { FirstTimeAvailabilityModal } from '@/components/psychologist/FirstTimeA
 import ActiveCallBanner from '@/components/sos/ActiveCallBanner';
 import CrpNoticeBanner from '@/components/psychologist/CrpNoticeBanner';
 import { getWeekStartISO } from '@/lib/psychologistAvailability';
+import { finishHomeSplash } from '@/lib/homeSplash';
 import RouteSkeleton from "@/components/skeletons/RouteSkeleton";
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -144,6 +145,10 @@ const PsychologistDashboard = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!loading) finishHomeSplash();
+  }, [loading]);
 
   if (loading) {
     return <RouteSkeleton />;

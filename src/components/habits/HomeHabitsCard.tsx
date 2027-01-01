@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { homeLayoutHint } from '@/lib/homeLayoutHint';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Plus, Sprout } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
@@ -56,13 +57,20 @@ interface HomeHabitsCardProps {
    * "Exibir todos" abre o resto ali mesmo.
    */
   panelOnDesktop?: boolean;
+  /** Avisa quando a primeira busca terminou (com ou sem hábitos). */
+  onLoaded?: () => void;
 }
 
 /** Card "Meus hábitos" da Home: o dia de hoje num relance, com registro rápido. */
-const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) => {
+const HomeHabitsCard = ({ panelOnDesktop = false, onLoaded }: HomeHabitsCardProps = {}) => {
   const navigate = useNavigate();
   const { habits, eventsByHabit, loading, error, logIntake, deleteEvent } = useHabits();
   const log = useHabitLogger(logIntake, deleteEvent);
+  useEffect(() => {
+    if (loading) return;
+    homeLayoutHint.hasHabits = habits.length > 0;
+    onLoaded?.();
+  }, [loading, habits.length, onLoaded]);
   const now = useNow(60_000);
   const wide = useMinWidth(WIDE);
   const desktop = useMinWidth(DESKTOP);

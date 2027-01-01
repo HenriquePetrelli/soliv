@@ -54,6 +54,15 @@ export const SkeletonList = ({
   </ul>
 );
 
+/** Linhas de texto no lugar de um conteúdo curto dentro de um cartão ou janela. */
+export const LinesSkeleton = ({ lines = 3, className = "" }: { lines?: number; className?: string }) => (
+  <div role="status" aria-label="Carregando" className={`space-y-2.5 ${className}`}>
+    {Array.from({ length: lines }).map((_, i) => (
+      <Skeleton key={i} className={`h-4 ${i === lines - 1 ? "w-2/3" : "w-full"}`} />
+    ))}
+  </div>
+);
+
 /** Grid of stat tiles (icon + big number + label). */
 export const SkeletonStatsGrid = ({
   count = 4,

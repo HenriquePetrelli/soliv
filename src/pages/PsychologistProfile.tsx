@@ -71,18 +71,13 @@ const PsychologistProfile = () => {
         // Use getSession() – reads from local storage (no network) vs getUser() which hits the server
         const { data: { session } } = await supabase.auth.getSession();
         const user = session?.user;
-        if (!user) {
-          setLoading(false);
-          return;
-        }
+        if (!user) return;
         setUserId(user.id);
         setEmail(user.email || '');
         setTempEmail(user.email || '');
-        // Reveal UI immediately with auth data; hydrate psychologist row in background
-        setLoading(false);
 
         // Telefone é dado privado: não sai na leitura da tabela, só por esta função.
-        void supabase.rpc('get_my_psychologist_private').then(({ data }) => {
+        const phoneLoaded = supabase.rpc('get_my_psychologist_private').then(({ data }) => {
           const own = Array.isArray(data) ? data[0] : null;
           const formatted = formatPhone(own?.phone);
           setPhone(formatted);
@@ -106,7 +101,11 @@ const PsychologistProfile = () => {
           setLocation(place);
           setTempLocation(place);
         }
-      } catch {
+        await phoneLoaded;
+      } catch (error) {
+        console.error('Erro ao carregar o perfil do psicólogo:', error);
+      } finally {
+        // Só agora: antes os campos apareciam vazios e se preenchiam depois.
         setLoading(false);
       }
     };

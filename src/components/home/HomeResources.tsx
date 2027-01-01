@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { preloadRoute } from '@/lib/routePreload';
 import ResourceIcon, { type ResourceIconName } from './ResourceIcon';
 
 interface Resource {
@@ -49,6 +50,8 @@ const HomeResources = () => {
                 <button
                   type="button"
                   onClick={() => navigate(to)}
+                  onPointerEnter={() => preloadRoute(to)}
+                  onTouchStart={() => preloadRoute(to)}
                   className="resource-card flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 pb-2 pt-3 text-center transition-[transform,border-color] duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted/40 lg:pt-3.5"
                 >
                   <span

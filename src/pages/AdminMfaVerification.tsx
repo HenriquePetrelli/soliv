@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
@@ -111,7 +112,7 @@ const AdminMfaVerification = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {step.kind === 'loading' && <p className="text-sm text-muted-foreground">Carregando...</p>}
+            {step.kind === 'loading' && <LinesSkeleton />}
 
             {step.kind === 'error' && <p className="text-sm text-destructive">{step.message}</p>}
 

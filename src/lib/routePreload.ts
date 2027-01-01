@@ -178,7 +178,11 @@ export const preloadRoute = (pathname: string) => {
 
 /** Abas principais de cada tipo de conta. */
 const CORE_ROUTES: Record<string, string[]> = {
-  patient: ["/home", "/appointments", "/sos", "/chat", "/statistics", "/profile"],
+  patient: [
+    "/home", "/appointments", "/sos", "/chat", "/statistics", "/profile",
+    // "Seus recursos", na Home.
+    "/breathing", "/sounds", "/safety-plan", "/journal", "/habitos", "/support-groups",
+  ],
   psychologist: ["/psychologist-dashboard", "/psicologo/consultas", "/psychologist-availability", "/chat", "/psychologist-profile"],
   admin: ["/admin-dashboard"],
 };

@@ -19,7 +19,7 @@ def load(name):
     img = Image.open(f'{src}/{name}.png').convert('RGBA')
     return img.crop(img.getbbox())
 
-color, white, sil, sil_bold = (load(n) for n in ('colorida', 'branca', 'silhueta', 'silhueta-negrito'))
+opening, white, sil, sil_bold = (load(n) for n in ('abertura', 'branca', 'silhueta', 'silhueta-negrito'))
 
 def fit(img, box):
     im = img.copy(); im.thumbnail((box, box), Image.LANCZOS); return im
@@ -53,4 +53,4 @@ for name in os.listdir(res):
     p = f'{res}/{name}/splash.png'
     if name.startswith('drawable') and os.path.exists(p):
         w, h = Image.open(p).size
-        centered(Image.new('RGBA', (w, h), WHITE), fit(color, round(min(w, h) * 0.34))).convert('RGB').save(p, optimize=True)
+        centered(Image.new('RGBA', (w, h), WHITE), fit(opening, round(min(w, h) * 0.46))).convert('RGB').save(p, optimize=True)

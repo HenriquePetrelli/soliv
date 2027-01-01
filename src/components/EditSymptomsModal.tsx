@@ -1,3 +1,4 @@
+import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import React, { useState, useEffect } from 'react';
 import {
   Dialog,
@@ -148,9 +149,7 @@ export const EditSymptomsModal: React.FC<EditSymptomsModalProps> = ({
         </DialogHeader>
 
         {loading ? (
-          <div className="flex items-center justify-center py-8">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          </div>
+          <LinesSkeleton lines={7} className="py-4" />
         ) : (
           <ScrollArea className="h-[400px] pr-4">
             <div className="space-y-4">

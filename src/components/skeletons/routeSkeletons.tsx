@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import PageHeader from "@/components/PageHeader";
-import { SkeletonSectionCard } from "@/components/skeletons/Skeletons";
+import SplashScreen from "@/components/SplashScreen";
+import PatientBottomNav from "@/components/PatientBottomNav";
+import PsychologistBottomNav from "@/components/psychologist/layout/PsychologistBottomNav";
+import { SkeletonCardGrid, SkeletonSectionCard } from "@/components/skeletons/Skeletons";
 import { INSTRUMENTS } from "@/lib/screenings";
 import { HABIT_CATALOG, type HabitKind } from "@/lib/habits";
 import { soundsData } from "@/data/soundsData";
 import {
   AdminDashboardSkeleton,
   AppointmentsSkeleton,
+  AuthSkeleton,
   BreathingBodySkeleton,
   CallSkeleton,
   CardListSkeleton,
+  CenteredCardSkeleton,
   ChatListSkeleton,
   CompanyBenefitBodySkeleton,
   CompanyPortalBodySkeleton,
@@ -22,11 +26,13 @@ import {
   IconCardSkeleton,
   IntroLinesSkeleton,
   JournalBodySkeleton,
+  LegalDocumentSkeleton,
   MindfulEatingBodySkeleton,
   NotificationsBodySkeleton,
   ProfileSkeleton,
   PsychologistAvailabilitySkeleton,
   PsychologistConsultationsSkeleton,
+  PsychologistCrpSkeleton,
   PsychologistDashboardSkeleton,
   PsychologistNotificationsSkeleton,
   PsychologistPaymentsSkeleton,
@@ -76,11 +82,18 @@ const soundTitle = (id: string) => {
   return "";
 };
 
-const screen = (title: string, body: ReactNode) => (
-  <ScreenSkeleton title={title}>
-    {body}
-  </ScreenSkeleton>
+/** A barra de baixo fica no lugar durante o carregamento, como na tela pronta. */
+const screen = (title: string, body: ReactNode, nav: ReactNode = <PatientBottomNav />) => (
+  <>
+    <ScreenSkeleton title={title}>
+      {body}
+    </ScreenSkeleton>
+    {nav}
+  </>
 );
+
+/** Telas sem barra de baixo (planos, player, SOS, dados da conta). */
+const screenWithoutNav = (title: string, body: ReactNode) => screen(title, body, null);
 
 /**
  * Skeleton de cada endereço, na ordem: o primeiro que casa vale. Endereço sem
@@ -88,8 +101,14 @@ const screen = (title: string, body: ReactNode) => (
  * teste de rotas garante que toda tela do app tem a sua.
  */
 const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }[] = [
-  // Públicas: só o fundo (a tela de entrada aparece em seguida).
-  { match: /^\/($|entrar|signup-type|patient-signup|psychologist-signup|psicologo\/concluir-cadastro|psicologo\/reenviar-crp|admin\/verificacao|reset-password|termos|privacidade)/, render: () => <PublicPageSkeleton /> },
+  // Públicas. A apresentação mostra a própria abertura.
+  { match: /^\/$/, render: () => <SplashScreen /> },
+  { match: /^\/entrar/, render: () => <AuthSkeleton /> },
+  { match: /^\/signup-type/, render: () => <AuthSkeleton width="md" cards /> },
+  { match: /^\/patient-signup/, render: () => <AuthSkeleton fields={6} width="md" /> },
+  { match: /^\/psychologist-signup/, render: () => <AuthSkeleton fields={6} width="lg" /> },
+  { match: /^\/(termos|privacidade)/, render: () => <LegalDocumentSkeleton /> },
+  { match: /^\/(psicologo\/concluir-cadastro|psicologo\/reenviar-crp|admin\/verificacao|reset-password)/, render: () => <CenteredCardSkeleton /> },
 
   // Paciente, telas com a barra do app (sem cabeçalho colorido).
   { match: /^\/home\/?$/, render: () => <HomeSkeleton /> },
@@ -118,8 +137,8 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/sounds\/?$/, render: () => screen("Sons terapêuticos", <SoundsBodySkeleton />) },
   { match: /^\/sounds\/category\/[^/]+/, render: (pathname) => screen(soundGroupTitle("categories", pathname.split("/")[3]), <SoundListSkeleton />) },
   { match: /^\/sounds\/subcategory\/[^/]+/, render: (pathname) => screen(soundGroupTitle("subcategories", pathname.split("/")[3]), <SoundListSkeleton withDescription={false} />) },
-  { match: /^\/sounds\/player\/playlist\//, render: () => screen("", <SoundPlayerSkeleton />) },
-  { match: /^\/sounds\/player\/[^/]+/, render: (pathname) => screen(soundTitle(pathname.split("/")[3]), <SoundPlayerSkeleton />) },
+  { match: /^\/sounds\/player\/playlist\//, render: () => screenWithoutNav("", <SoundPlayerSkeleton />) },
+  { match: /^\/sounds\/player\/[^/]+/, render: (pathname) => screenWithoutNav(soundTitle(pathname.split("/")[3]), <SoundPlayerSkeleton />) },
   { match: /^\/sounds\/feedback/, render: () => <SoundFeedbackSkeleton /> },
   { match: /^\/sounds\//, render: () => screen("", <CardListSkeleton count={4} />) },
   { match: /^\/breathing/, render: () => screen("Respiração Guiada", <BreathingBodySkeleton />) },
@@ -128,11 +147,12 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/questionarios\/gad7\/?$/, render: () => screen(INSTRUMENTS.gad7.title, <QuestionnaireFormSkeleton />) },
   { match: /^\/questionarios\/phq9\/?$/, render: () => screen(INSTRUMENTS.phq9.title, <QuestionnaireFormSkeleton />) },
   { match: /^\/questionarios\//, render: () => screen("", <QuestionnaireFormSkeleton />) },
-  { match: /^\/sos/, render: () => screen("Solicitar ajuda", <><IconCardSkeleton withButton /><CardListSkeleton count={2} /></>) },
-  { match: /^\/account-settings/, render: () => screen("Alterar Dados da Conta", <><FormCardSkeleton fields={5} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>) },
-  { match: /^\/(paciente|psicologo)\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />) },
-  { match: /^\/achievements/, render: () => screen("Minhas conquistas", <CardListSkeleton count={5} />) },
-  { match: /^\/subscription-plans/, render: () => screen("Planos de Assinatura", <SubscriptionPlansBodySkeleton />) },
+  { match: /^\/sos/, render: () => screenWithoutNav("Solicitar ajuda", <><IconCardSkeleton withButton /><CardListSkeleton count={2} /></>) },
+  { match: /^\/account-settings/, render: () => screenWithoutNav("Alterar Dados da Conta", <><FormCardSkeleton fields={5} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>) },
+  { match: /^\/paciente\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />) },
+  { match: /^\/psicologo\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />, <PsychologistBottomNav />) },
+  { match: /^\/achievements/, render: () => screen("Minhas conquistas", <SkeletonCardGrid count={6} />) },
+  { match: /^\/subscription-plans/, render: () => screenWithoutNav("Planos de Assinatura", <SubscriptionPlansBodySkeleton />) },
   { match: /^\/subscription-(success|cancel)/, render: () => <SubscriptionResultSkeleton /> },
   { match: /^\/avulso\/sucesso/, render: () => <SubscriptionResultSkeleton /> },
 
@@ -143,7 +163,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/psychologist-dashboard/, render: () => <PsychologistDashboardSkeleton /> },
   { match: /^\/psicologo\/consultas/, render: () => <PsychologistConsultationsSkeleton /> },
   { match: /^\/psychologist-profile/, render: () => <PsychologistProfileBodySkeleton /> },
-  { match: /^\/psicologo\/crp/, render: () => screen("Meu CRP", <FormCardSkeleton fields={2} />) },
+  { match: /^\/psicologo\/crp/, render: () => <PsychologistCrpSkeleton /> },
   { match: /^\/psychologist-availability/, render: () => <PsychologistAvailabilitySkeleton /> },
   { match: /^\/psychologist-payments/, render: () => <PsychologistPaymentsSkeleton /> },
   { match: /^\/psychologist-notifications/, render: () => <PsychologistNotificationsSkeleton /> },
