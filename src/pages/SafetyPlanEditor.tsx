@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Skeleton } from '@/components/ui/skeleton';
+import { SafetyPlanPartsSkeleton } from '@/components/skeletons/PageSkeletons';
 import { Check, Star, Trash2 } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import PatientBottomNav from '@/components/PatientBottomNav';
@@ -230,11 +230,7 @@ const SafetyPlanEditor = () => {
           )}
 
           {loading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Skeleton key={i} className="h-14 w-full" />
-              ))}
-            </div>
+            <SafetyPlanPartsSkeleton />
           ) : (
             <Accordion type="single" collapsible defaultValue={firstEmpty} className="space-y-3">
               {SAFETY_PLAN_SECTIONS.map((section, index) => {

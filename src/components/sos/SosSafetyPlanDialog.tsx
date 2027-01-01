@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useMemo, useState } from 'react';
 import { Phone, ShieldCheck } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -10,10 +11,27 @@ import OfflinePlanNotice from '@/components/safety/OfflinePlanNotice';
 /** Na crise, o que mais ajuda primeiro: motivos, o que fazer sozinho, distrações. */
 const CRISIS_ORDER: SafetyPlanListKey[] = ['reasons_to_live', 'coping_strategies', 'distractions', 'safe_environment'];
 
+/** Contatos (botões) e a primeira lista do plano, como no plano carregado. */
+const PlanSkeleton = () => (
+  <div className="space-y-4" role="status" aria-label="Carregando plano">
+    <div className="space-y-2">
+      <Skeleton className="h-4 w-44" />
+      <Skeleton className="h-12 w-full rounded-lg" />
+      <Skeleton className="h-12 w-full rounded-lg" />
+    </div>
+    <div className="space-y-2">
+      <Skeleton className="h-4 w-36" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-4/5" />
+      <Skeleton className="h-3 w-2/3" />
+    </div>
+  </div>
+);
+
 const PlanContent = ({ planId }: { planId: string }) => {
   const { initial, loading, offline } = useSafetyPlan(planId);
 
-  if (loading) return <div className="h-40 animate-pulse rounded-xl bg-muted" aria-label="Carregando plano" />;
+  if (loading) return <PlanSkeleton />;
 
   const sections = CRISIS_ORDER.map((key) => ({
     key,
@@ -74,7 +92,7 @@ const PlanPicker = () => {
   const [selected, setSelected] = useState<string | null>(null);
   const planId = selected ?? ordered[0]?.id ?? null;
 
-  if (loading) return <div className="h-40 animate-pulse rounded-xl bg-muted" aria-label="Carregando plano" />;
+  if (loading) return <PlanSkeleton />;
 
   if (!planId && failed) {
     // Sem internet e sem cópia no aparelho: não dizer "você não tem plano".

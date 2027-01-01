@@ -3,10 +3,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import SplashScreen from "@/components/SplashScreen";
 import PatientBottomNav from "@/components/PatientBottomNav";
 import PsychologistBottomNav from "@/components/psychologist/layout/PsychologistBottomNav";
-import { SkeletonCardGrid, SkeletonSectionCard } from "@/components/skeletons/Skeletons";
 import { INSTRUMENTS } from "@/lib/screenings";
 import { HABIT_CATALOG, type HabitKind } from "@/lib/habits";
 import { soundsData } from "@/data/soundsData";
+import { AchievementsSkeleton, ActivityHistorySkeleton, StatisticsSkeleton } from "@/components/skeletons/ProgressSkeletons";
 import {
   AdminDashboardSkeleton,
   AppointmentsSkeleton,
@@ -22,6 +22,7 @@ import {
   HabitCatalogSkeleton,
   HabitDetailSkeleton,
   HabitFormSkeleton,
+  HabitsListSkeleton,
   HomeSkeleton,
   IconCardSkeleton,
   IntroLinesSkeleton,
@@ -40,6 +41,7 @@ import {
   PublicPageSkeleton,
   QuestionnaireFormSkeleton,
   SafetyPlanEditorSkeleton,
+  SafetyPlanListSkeleton,
   SafetyPlanViewSkeleton,
   QuestionnairesBodySkeleton,
   ScreenSkeleton,
@@ -47,22 +49,12 @@ import {
   SoundListSkeleton,
   SoundPlayerSkeleton,
   SoundsBodySkeleton,
-  StatisticsSkeleton,
   SubscriptionPlansBodySkeleton,
   SubscriptionResultSkeleton,
   SupportBodySkeleton,
   SupportGroupDetailSkeleton,
   SupportGroupsBodySkeleton,
 } from "@/components/skeletons/PageSkeletons";
-
-/** Blocos altos e arredondados (hábitos, planos, diário). */
-const blocks = (count: number, height = "h-32") => (
-  <div className="space-y-3">
-    {Array.from({ length: count }).map((_, i) => (
-      <Skeleton key={i} className={`${height} w-full rounded-2xl`} />
-    ))}
-  </div>
-);
 
 /** Título do formulário de um tipo de hábito ("Beber água"); vazio se o tipo não existe. */
 const habitTitle = (kind: string) => HABIT_CATALOG[kind as HabitKind]?.title ?? "";
@@ -115,12 +107,12 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/profile\/?$/, render: () => <ProfileSkeleton /> },
   { match: /^\/appointments\/?$/, render: () => <AppointmentsSkeleton /> },
   { match: /^\/chat\/?$/, render: () => <ChatListSkeleton /> },
-  { match: /^\/statistics\/activity-history/, render: () => screen("Histórico completo", <SkeletonSectionCard rows={6} accent="primary" />) },
+  { match: /^\/statistics\/activity-history/, render: () => screen("Histórico completo", <ActivityHistorySkeleton />) },
   { match: /^\/statistics\/?$/, render: () => <StatisticsSkeleton /> },
   { match: /^\/notifications\/?$/, render: () => <NotificationsBodySkeleton /> },
 
   // Paciente, telas com cabeçalho colorido.
-  { match: /^\/habitos\/?$/, render: () => screen("Meus hábitos", <><IntroLinesSkeleton lines={1} />{blocks(2)}</>) },
+  { match: /^\/habitos\/?$/, render: () => screen("Meus hábitos", <><IntroLinesSkeleton lines={1} /><HabitsListSkeleton /></>) },
   { match: /^\/habitos\/novo\/?$/, render: () => screen("Adicionar hábito", <HabitCatalogSkeleton />) },
   { match: /^\/habitos\/novo\/[^/]+\/?$/, render: (pathname) => screen(habitTitle(pathname.split("/")[3]), <HabitFormSkeleton />) },
   { match: /^\/habitos\/[^/]+\/editar\/?$/, render: () => screen("Editar hábito", <HabitFormSkeleton />) },
@@ -128,7 +120,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/journal/, render: () => screen("Meu Diário", <JournalBodySkeleton />) },
   { match: /^\/support-groups/, render: () => screen("Grupos de Apoio", <SupportGroupsBodySkeleton />) },
   { match: /^\/support-group\//, render: () => screen("Grupo de Apoio", <SupportGroupDetailSkeleton />) },
-  { match: /^\/safety-plan\/?$/, render: () => screen("Planos de segurança", <><IntroLinesSkeleton lines={3} /><Skeleton className="h-11 w-full rounded-lg" />{blocks(2, "h-20")}</>) },
+  { match: /^\/safety-plan\/?$/, render: () => screen("Planos de segurança", <><IntroLinesSkeleton lines={3} /><Skeleton className="h-11 w-full rounded-lg" /><SafetyPlanListSkeleton /></>) },
   { match: /^\/safety-plan\/[^/]+\/ver\/?$/, render: () => screen("Plano de segurança", <SafetyPlanViewSkeleton />) },
   { match: /^\/safety-plan\/novo\/?$/, render: () => screen("Novo plano de segurança", <SafetyPlanEditorSkeleton />) },
   { match: /^\/safety-plan\//, render: () => screen("Editar plano de segurança", <SafetyPlanEditorSkeleton />) },
@@ -151,7 +143,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/account-settings/, render: () => screenWithoutNav("Alterar Dados da Conta", <><FormCardSkeleton fields={5} /><FormCardSkeleton fields={3} /><Skeleton className="h-72 w-full rounded-xl" /></>) },
   { match: /^\/paciente\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />) },
   { match: /^\/psicologo\/suporte/, render: () => screen("Suporte", <SupportBodySkeleton />, <PsychologistBottomNav />) },
-  { match: /^\/achievements/, render: () => screen("Minhas conquistas", <SkeletonCardGrid count={6} />) },
+  { match: /^\/achievements/, render: () => screen("Minhas conquistas", <AchievementsSkeleton />) },
   { match: /^\/subscription-plans/, render: () => screenWithoutNav("Planos de Assinatura", <SubscriptionPlansBodySkeleton />) },
   { match: /^\/subscription-(success|cancel)/, render: () => <SubscriptionResultSkeleton /> },
   { match: /^\/avulso\/sucesso/, render: () => <SubscriptionResultSkeleton /> },
@@ -167,7 +159,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/psychologist-availability/, render: () => <PsychologistAvailabilitySkeleton /> },
   { match: /^\/psychologist-payments/, render: () => <PsychologistPaymentsSkeleton /> },
   { match: /^\/psychologist-notifications/, render: () => <PsychologistNotificationsSkeleton /> },
-  { match: /^\/admin-notifications/, render: () => <AdminDashboardSkeleton /> },
+  { match: /^\/admin-notifications/, render: () => <AdminDashboardSkeleton><PsychologistNotificationsSkeleton /></AdminDashboardSkeleton> },
 
   // Admin.
   { match: /^\/admin-dashboard/, render: () => <AdminDashboardSkeleton /> },

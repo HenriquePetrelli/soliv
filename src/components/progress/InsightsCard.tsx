@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Lightbulb } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { InsightsSkeleton } from '@/components/skeletons/ProgressSkeletons';
 import { useHabits } from '@/hooks/useHabits';
 import { usePatientMoodHistory } from '@/hooks/usePatientMoodHistory';
 import { computeInsights, daysWithData } from '@/lib/insights';
@@ -27,7 +27,7 @@ const InsightsCard = ({ max = 3 }: { max?: number }) => {
     if (insights.length > 0) requestAchievementUnlock('Seus Padrões');
   }, [insights.length]);
 
-  if (habitsLoading || moodLoading) return <Skeleton className="h-32 w-full rounded-2xl" />;
+  if (habitsLoading || moodLoading) return <InsightsSkeleton />;
 
   return (
     <ProgressSection icon={Lightbulb} title="Seus padrões" subtitle="O que anda junto com os seus dias melhores">

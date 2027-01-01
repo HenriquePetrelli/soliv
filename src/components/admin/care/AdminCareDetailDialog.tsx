@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { LinesSkeleton } from '@/components/skeletons/Skeletons';
 import { useEffect, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
@@ -260,7 +261,7 @@ const AdminCareDetailDialog = ({ kind, id, onClose }: AdminCareDetailDialogProps
           <DialogHeader>
             <DialogTitle>Detalhes · {careKindLabel(kind)}</DialogTitle>
             <DialogDescription>
-              {care ? formatDateTime(kind === 'appointment' ? care.scheduled_at : care.created_at) : 'Carregando...'}
+              {care ? formatDateTime(kind === 'appointment' ? care.scheduled_at : care.created_at) : <Skeleton className="inline-block h-3.5 w-40 align-middle" aria-label="Carregando" />}
             </DialogDescription>
           </DialogHeader>
 

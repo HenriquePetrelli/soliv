@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
 import { Settings2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ const RuleSelect = ({
   options,
   format,
   onChange,
+  loading,
 }: {
   id: string;
   label: string;
@@ -32,21 +34,26 @@ const RuleSelect = ({
   options: number[];
   format: (n: number) => string;
   onChange: (n: number) => void;
+  loading: boolean;
 }) => (
   <div className="space-y-1.5">
     <Label htmlFor={id}>{label}</Label>
-    <Select value={String(value)} onValueChange={(v) => onChange(Number(v))}>
-      <SelectTrigger id={id} className="min-h-11">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {(options.includes(value) ? options : [...options, value].sort((a, b) => a - b)).map((o) => (
-          <SelectItem key={o} value={String(o)}>
-            {format(o)}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    {loading ? (
+      <Skeleton className="h-11 w-full rounded-lg" aria-label="Carregando" />
+    ) : (
+      <Select value={String(value)} onValueChange={(v) => onChange(Number(v))}>
+        <SelectTrigger id={id} className="min-h-11">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {(options.includes(value) ? options : [...options, value].sort((a, b) => a - b)).map((o) => (
+            <SelectItem key={o} value={String(o)}>
+              {format(o)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    )}
     <p className="text-xs text-muted-foreground">{hint}</p>
   </div>
 );
@@ -73,6 +80,7 @@ export const BookingRulesCard = () => {
           id="rule-buffer"
           label="Intervalo entre consultas"
           hint="Tempo livre garantido entre uma consulta e a próxima."
+          loading={loading}
           value={draft.buffer_minutes}
           options={BUFFER_OPTIONS}
           format={bufferLabel}
@@ -82,6 +90,7 @@ export const BookingRulesCard = () => {
           id="rule-notice"
           label="Antecedência mínima"
           hint="O paciente não consegue marcar em cima da hora."
+          loading={loading}
           value={draft.min_notice_hours}
           options={MIN_NOTICE_OPTIONS}
           format={noticeLabel}
@@ -91,6 +100,7 @@ export const BookingRulesCard = () => {
           id="rule-advance"
           label="Agenda aberta até"
           hint="Até quantos dias à frente os pacientes veem seus horários."
+          loading={loading}
           value={draft.max_advance_days}
           options={MAX_ADVANCE_OPTIONS}
           format={advanceLabel}

@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { useWeeklyGoals } from '@/hooks/useWeeklyGoals';
 import { GoalSelectionModal } from '@/components/goals/GoalSelectionModal';
 import { GoalCard } from '@/components/goals/GoalCard';
-import { SkeletonSectionCard } from '@/components/skeletons/Skeletons';
+import { WeeklyGoalsSkeleton } from '@/components/skeletons/ProgressSkeletons';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { currentStep, stepDoneToday } from '@/lib/challenges';
@@ -44,7 +44,7 @@ const WeeklyGoalsSection = () => {
   const total = goals.length;
   const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-  if (loading) return <SkeletonSectionCard rows={3} accent="primary" showAvatar={false} />;
+  if (loading) return <WeeklyGoalsSkeleton />;
 
   return (
     <>

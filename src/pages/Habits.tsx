@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Plus, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { HabitsListSkeleton } from '@/components/skeletons/PageSkeletons';
 import PageHeader from '@/components/PageHeader';
 import PatientBottomNav from '@/components/PatientBottomNav';
 import DailyHabitCard from '@/components/habits/DailyHabitCard';
@@ -45,10 +45,7 @@ const Habits = () => {
           </p>
 
           {loading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-32 w-full rounded-2xl" />
-              <Skeleton className="h-32 w-full rounded-2xl" />
-            </div>
+            <HabitsListSkeleton />
           ) : error ? (
             <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
               Não foi possível carregar os seus hábitos. Verifique a conexão e tente de novo.

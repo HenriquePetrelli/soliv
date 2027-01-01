@@ -21,7 +21,7 @@
    - push e conferência de bloqueio da conta (`DeferredMount` no `App.tsx`).
 5. **Pré-carregar na intenção.** Os itens do menu (barra inferior e menu lateral) baixam a tela ao passar o mouse ou encostar o dedo, então a troca de aba continua instantânea mesmo sem o pré-carregamento antecipado.
 
-6. **Skeleton na hora (2027-01-01).** O `BrowserRouter` usa `useTransitions={false}`: com a transição do React, o app ficava parado na tela antiga até o código da nova baixar e o `RouteSkeleton` nunca aparecia. Toda tela nova precisa do próprio skeleton em `routeSkeletons.tsx` (um teste confere).
+6. **Skeleton na hora (2027-01-01).** O `BrowserRouter` usa `useTransitions={false}`: com a transição do React, o app ficava parado na tela antiga até o código da nova baixar e o `RouteSkeleton` nunca aparecia. Toda tela nova precisa do próprio skeleton em `routeSkeletons.tsx` (um teste confere). O skeleton repete a peça real (mesmas caixas, alturas e colunas) e é o mesmo enquanto o código baixa e enquanto os dados chegam; os de Meu Progresso ficam em `ProgressSkeletons.tsx`. Nada de bloco cinza liso, rodinha ou "Carregando..." no lugar de conteúdo.
 7. **Abertura como carregamento da Home.** `HomeSplash` cobre a primeira tela inicial depois do login até ela chamar `finishHomeSplash()` (no máximo 10 s). Saldo, humor e hábitos aparecem juntos.
 
 ## Como medir de novo

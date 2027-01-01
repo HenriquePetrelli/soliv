@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { CalendarCheck, ChevronRight, User, CheckCircle, Star } from 'lucide-react';
@@ -68,17 +69,17 @@ export const PsychologistList: React.FC<PsychologistListProps> = ({
     return (
       <div className="space-y-3">
         {[...Array(3)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
+          <Card key={i}>
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 bg-muted rounded-full" />
+                  <Skeleton className="w-12 h-12 rounded-full" />
                   <div className="space-y-2">
-                    <div className="h-4 bg-muted rounded w-32" />
-                    <div className="h-3 bg-muted rounded w-24" />
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
                   </div>
                 </div>
-                <div className="w-6 h-6 bg-muted rounded" />
+                <Skeleton className="w-6 h-6" />
               </div>
             </CardContent>
           </Card>

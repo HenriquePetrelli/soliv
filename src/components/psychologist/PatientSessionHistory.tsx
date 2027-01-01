@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Calendar, FileText } from 'lucide-react';
@@ -26,7 +27,13 @@ export const PatientSessionHistory = ({ patientId }: { patientId: string | null 
       {loading ? (
         <div className="space-y-3">
           {[...Array(2)].map((_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />
+            <Card key={i}>
+              <CardContent className="space-y-3 p-4">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-3/4" />
+              </CardContent>
+            </Card>
           ))}
         </div>
       ) : sessions.length === 0 ? (
