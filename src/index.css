@@ -1118,74 +1118,48 @@ body {
   100% { transform: scale(1.25); opacity: 0; }
 }
 
-/* Blocos de "Seus recursos" na tela inicial (src/components/home/HomeResources.tsx),
-   em claro e escuro: fundo e borda do bloco, quadrado do ícone (tile), cor do
-   ícone e do título. Uma cor suave por recurso: respiração ciano, sons verde-limão,
-   diário pêssego-claro, plano de segurança amarelo, grupos azul, hábitos
-   verde-menta. O laranja VIVO segue exclusivo do SOS (--sos-secondary): aqui é
-   pastel no fundo e marrom no texto. Contraste: título 5,8:1 ou mais; ícone
-   3,6:1 ou mais, nos dois temas. O verde também pinta a faixa de "Meus hábitos". */
+/* Cores da tela inicial e dos hábitos, em claro e escuro.
+   - --res-*: "Seus recursos" (HomeResources.tsx). A cor de cada recurso fica só
+     no quadrado do ícone (tile) e no ícone; o bloco e o título são neutros. O
+     laranja VIVO segue exclusivo do SOS (--sos-secondary).
+   - --icon-neutral: ícone em repouso (humor ainda não escolhido, hábito ainda
+     não cumprido) e o quadrado atrás dele.
+   - --progress-*: barras dos hábitos (progressColor em habitVisuals.ts). */
 :root {
-  --res-breath-bg: 192 72% 95.5%;
-  --res-breath-border: 192 56% 80%;
-  --res-breath-tile: 192 80% 86%;
+  --res-breath-tile: 192 70% 91%;
   --res-breath-icon: 192 70% 33%;
-  --res-breath-fg: 192 65% 27%;
-  --res-sounds-bg: 84 54% 95.5%;
-  --res-sounds-border: 84 42% 80%;
-  --res-sounds-tile: 84 60% 86%;
-  --res-sounds-icon: 84 60% 30%;
-  --res-sounds-fg: 84 60% 23%;
-  --res-journal-bg: 22 79% 96.5%;
-  --res-journal-border: 22 62% 84%;
-  --res-journal-tile: 22 88% 89%;
-  --res-journal-icon: 22 60% 37%;
-  --res-journal-fg: 22 55% 27%;
-  --res-safety-bg: 50 81% 95.5%;
-  --res-safety-border: 50 63% 80%;
-  --res-safety-tile: 50 90% 86%;
-  --res-safety-icon: 50 70% 30%;
-  --res-safety-fg: 50 65% 23%;
-  --res-groups-bg: 270 76% 95.5%;
-  --res-groups-border: 270 59% 80%;
-  --res-groups-tile: 270 85% 86%;
-  --res-groups-icon: 270 70% 36%;
-  --res-groups-fg: 270 65% 27%;
-  --res-habits-bg: 152 54% 95.5%;
-  --res-habits-border: 152 42% 80%;
-  --res-habits-tile: 152 60% 86%;
-  --res-habits-icon: 152 60% 33%;
-  --res-habits-fg: 152 60% 27%;
+  --res-sounds-tile: 84 55% 91%;
+  --res-sounds-icon: 84 55% 30%;
+  --res-safety-tile: 45 75% 91%;
+  --res-safety-icon: 45 75% 32%;
+  --res-journal-tile: 22 65% 91%;
+  --res-journal-icon: 22 65% 40%;
+  --res-habits-tile: 152 55% 91%;
+  --res-habits-icon: 152 55% 32%;
+  --res-groups-tile: 270 55% 91%;
+  --res-groups-icon: 270 55% 48%;
+  --icon-neutral: 220 12% 40%;
+  --icon-neutral-tile: 220 14% 94%;
+  --progress-success: 142 65% 34%;
+  --progress-warning: 44 96% 46%;
+  --progress-danger: 0 72% 46%;
 }
 .dark {
-  --res-breath-bg: 192 20% 19%;
-  --res-breath-border: 192 20% 28%;
-  --res-breath-tile: 192 28% 29%;
-  --res-breath-icon: 192 75% 74%;
-  --res-breath-fg: 192 80% 83%;
-  --res-sounds-bg: 84 20% 19%;
-  --res-sounds-border: 84 20% 28%;
-  --res-sounds-tile: 84 28% 29%;
-  --res-sounds-icon: 84 75% 74%;
-  --res-sounds-fg: 84 80% 83%;
-  --res-journal-bg: 22 20% 19%;
-  --res-journal-border: 22 20% 28%;
-  --res-journal-tile: 22 28% 29%;
-  --res-journal-icon: 22 75% 74%;
-  --res-journal-fg: 22 80% 83%;
-  --res-safety-bg: 50 20% 19%;
-  --res-safety-border: 50 20% 28%;
-  --res-safety-tile: 50 28% 29%;
-  --res-safety-icon: 50 75% 74%;
-  --res-safety-fg: 50 80% 83%;
-  --res-groups-bg: 270 20% 19%;
-  --res-groups-border: 270 20% 28%;
-  --res-groups-tile: 270 28% 29%;
-  --res-groups-icon: 270 75% 74%;
-  --res-groups-fg: 270 80% 83%;
-  --res-habits-bg: 152 20% 19%;
-  --res-habits-border: 152 20% 28%;
-  --res-habits-tile: 152 28% 29%;
-  --res-habits-icon: 152 75% 74%;
-  --res-habits-fg: 152 80% 83%;
+  --res-breath-tile: 192 28% 34%;
+  --res-breath-icon: 192 70% 84%;
+  --res-sounds-tile: 84 22% 34%;
+  --res-sounds-icon: 84 55% 84%;
+  --res-safety-tile: 45 30% 34%;
+  --res-safety-icon: 45 75% 84%;
+  --res-journal-tile: 22 26% 34%;
+  --res-journal-icon: 22 65% 84%;
+  --res-habits-tile: 152 22% 34%;
+  --res-habits-icon: 152 55% 84%;
+  --res-groups-tile: 270 22% 34%;
+  --res-groups-icon: 270 55% 84%;
+  --icon-neutral: 239 20% 82%;
+  --icon-neutral-tile: 239 14% 37%;
+  --progress-success: 142 55% 58%;
+  --progress-warning: 45 92% 62%;
+  --progress-danger: 0 88% 70%;
 }

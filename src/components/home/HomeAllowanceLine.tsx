@@ -44,10 +44,7 @@ const Stat = ({ label, value, hint, icon: Icon, onSelect, sos, used, testId }: S
       <span className="text-sm font-medium sm:text-base">{label}</span>
     </span>
     <ArrowUpRight
-      className={cn(
-        'absolute right-2.5 top-2.5 h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none sm:static',
-        sos ? 'text-[hsl(var(--sos-secondary-active))] dark:text-[hsl(var(--sos-secondary))]' : 'text-primary',
-      )}
+      className="absolute right-2.5 top-2.5 h-5 w-5 shrink-0 text-muted-foreground/75 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none sm:static"
       aria-hidden="true"
     />
   </button>

@@ -1,7 +1,7 @@
 import { Check, Flame, MoonStar, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ProgressRing from '@/components/habits/ProgressRing';
-import { HABIT_VISUALS, OVER_LIMIT_COLOR } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
 import { cn } from '@/lib/utils';
 import {
   HABIT_CATALOG,
@@ -31,7 +31,7 @@ interface DailyHabitCardProps {
 
 
 const DailyHabitCard = ({ habit, events, onLog, onOpen, onToggleOffline, compact = false }: DailyHabitCardProps) => {
-  const { icon: Icon, color, soft } = HABIT_VISUALS[habit.kind];
+  const Icon = HABIT_ICONS[habit.kind];
   const goal = habit.daily_goal ?? HABIT_CATALOG[habit.kind].defaultGoal!;
   const today = localDateString();
   const totals = totalsByDate(events);
@@ -39,8 +39,7 @@ const DailyHabitCard = ({ habit, events, onLog, onOpen, onToggleOffline, compact
   const streak = habitStreak(habit, totals, goal, today);
   const limit = isLimitHabit(habit.kind);
   const over = limit && total > goal;
-  const done = !limit && total >= goal;
-  const ringColor = over ? OVER_LIMIT_COLOR : color;
+  const done = isGoalReached(habit.kind, total, goal);
   const items = quickItemsFor(habit);
   const offline = habit.kind === 'screen_time' ? offlineEventToday(events, today) : undefined;
 
@@ -49,17 +48,17 @@ const DailyHabitCard = ({ habit, events, onLog, onOpen, onToggleOffline, compact
       <button type="button" onClick={onOpen} className="flex w-full items-center gap-4 text-left">
         <ProgressRing
           value={total / goal}
-          color={ringColor}
+          color={progressColor(habit.kind, total, goal)}
           size={compact ? 56 : 68}
           label={`${habitTitle(habit)}: ${Math.round((total / goal) * 100)}% ${limit ? 'do limite' : 'da meta'}`}
         >
-          <Icon className={compact ? 'h-5 w-5' : 'h-6 w-6'} style={{ color: ringColor }} aria-hidden="true" />
+          <Icon className={compact ? 'h-5 w-5' : 'h-6 w-6'} style={{ color: habitTone(done).color }} aria-hidden="true" />
         </ProgressRing>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground">{habitTitle(habit)}</p>
-          <p className={cn('text-sm', over ? 'font-medium text-destructive' : 'text-muted-foreground')}>
+          <p className={cn('text-sm', over ? 'font-medium text-[hsl(var(--progress-danger))]' : 'text-muted-foreground')}>
             {dailySummary(habit, total)}
-            {done && <span className="ml-1 font-medium" style={{ color }}>{habit.kind === 'meals' ? '· todas marcadas' : '· meta batida!'}</span>}
+            {done && <span className="ml-1 font-medium text-[hsl(var(--progress-success))]">{habit.kind === 'meals' ? '· todas marcadas' : '· meta batida!'}</span>}
           </p>
           {streak > 0 && (
             <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -79,10 +78,9 @@ const DailyHabitCard = ({ habit, events, onLog, onOpen, onToggleOffline, compact
               <Button
                 key={item.key}
                 type="button"
-                variant="outline"
+                variant={doneItem ? 'default' : 'secondary'}
                 size="sm"
                 className={cn('h-auto min-h-9 min-w-[28%] flex-1 basis-auto gap-1 whitespace-normal rounded-full py-1.5 leading-tight', doneItem && 'font-semibold')}
-                style={{ backgroundColor: doneItem ? color : soft, borderColor: 'transparent', color: doneItem ? 'white' : undefined }}
                 onClick={() => onLog(item)}
                 aria-pressed={item.once ? doneItem : undefined}
                 aria-label={item.once ? item.label : `Registrar ${item.label}`}

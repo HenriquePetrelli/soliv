@@ -12,7 +12,7 @@ import {
   Wind,
   type LucideIcon,
 } from 'lucide-react';
-import { HABIT_VISUALS } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS } from '@/components/habits/habitVisuals';
 import type { FeedIcon } from '@/lib/activityFeed';
 import SosIcon from '@/components/icons/SosIcon';
 
@@ -34,6 +34,8 @@ const ACTIVITY_VISUALS: Record<string, { icon: LucideIcon; color: string; soft: 
   other: { icon: Activity, ...PRIMARY },
 };
 
-/** Ícone e cores de um item do histórico (hábitos usam as cores de Meus hábitos). */
-export const feedVisual = (icon: FeedIcon) =>
-  (HABIT_VISUALS as Record<string, { icon: LucideIcon; color: string; soft: string }>)[icon] ?? ACTIVITY_VISUALS[icon] ?? ACTIVITY_VISUALS.other;
+/** Ícone e cores de um item do histórico (hábitos na cor principal, como as outras atividades). */
+export const feedVisual = (icon: FeedIcon) => {
+  const habitIcon = (HABIT_ICONS as Record<string, LucideIcon>)[icon];
+  return habitIcon ? { icon: habitIcon, ...PRIMARY } : ACTIVITY_VISUALS[icon] ?? ACTIVITY_VISUALS.other;
+};

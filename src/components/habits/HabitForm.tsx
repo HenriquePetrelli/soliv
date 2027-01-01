@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { HABIT_VISUALS } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, NEUTRAL_TONE } from '@/components/habits/habitVisuals';
 import type { HabitDraft } from '@/hooks/useHabits';
 import {
   HABIT_CATALOG,
@@ -87,7 +87,7 @@ const NumberField = ({
 const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
   const catalog = HABIT_CATALOG[kind];
   const quit = isQuitHabit(kind);
-  const { icon: Icon, color, soft } = HABIT_VISUALS[kind];
+  const Icon = HABIT_ICONS[kind];
   const settings = habit?.settings ?? catalog.defaultSettings;
 
   const [title, setTitle] = useState(habit?.title ?? '');
@@ -252,9 +252,9 @@ const HabitForm = ({ kind, habit, saving, onSubmit }: HabitFormProps) => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="flex items-center gap-3 rounded-2xl p-4" style={{ backgroundColor: soft }}>
+      <div className="flex items-center gap-3 rounded-2xl p-4" style={{ backgroundColor: NEUTRAL_TONE.soft }}>
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-card">
-          <Icon className="h-6 w-6" style={{ color }} aria-hidden="true" />
+          <Icon className="h-6 w-6" style={{ color: NEUTRAL_TONE.color }} aria-hidden="true" />
         </span>
         <div>
           <p className="font-semibold text-foreground">{catalog.title}</p>
