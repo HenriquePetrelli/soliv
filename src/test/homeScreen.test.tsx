@@ -131,7 +131,27 @@ describe('Disponível no mês, na Home', () => {
     expect(screen.getByRole('button', { name: '1 SOS, do plano, este mês' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '1 consulta, do plano, este mês' })).toBeInTheDocument();
     expect(screen.queryByText('ou')).not.toBeInTheDocument();
+  });
+
+  it.each(['Essencial', 'Completo', 'Flex'])('%s sem avulso: não mostra os botões "Plano" e "Avulsos"', (subscriptionTier) => {
+    subscription = paid({ subscriptionTier });
+    renderIn(<HomeAllowanceLine />);
+    expect(box()).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Plano' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Avulsos' })).not.toBeInTheDocument();
+  });
+
+  it('o último avulso acaba com "Avulsos" marcado: volta para o plano, sem os botões', () => {
+    subscription = paid({ extraCredits: { sos: 1, appointment: 0 } });
+    const tree = () => <MemoryRouter><HomeAllowanceLine /></MemoryRouter>;
+    const { rerender } = render(tree());
     expect(balance().getByRole('button', { name: 'Plano' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(balance().getByRole('button', { name: 'Avulsos' }));
+    expect(box()).toHaveTextContent('1atendimentoavulso');
+    subscription = paid();
+    rerender(tree());
+    expect(box()).toHaveTextContent('2atendimentoseste mês');
+    expect(screen.queryByRole('button', { name: 'Avulsos' })).not.toBeInTheDocument();
   });
 
   it('"Plano" e "Avulsos" trocam o total e as quantidades', () => {
@@ -163,6 +183,7 @@ describe('Disponível no mês, na Home', () => {
     subscription = paid(used);
     renderIn(<HomeAllowanceLine />);
     expect(box()).toHaveTextContent('0atendimentojá usado este mês');
+    expect(screen.queryByRole('button', { name: 'Avulsos' })).not.toBeInTheDocument();
   });
 
   it('SOS abre a confirmação, sem sair da Home; consulta abre Consultas; trocar o saldo não abre nada', () => {

@@ -105,7 +105,6 @@ export const HomeAllowanceSkeleton = () => {
       <div className="flex min-h-10 items-center gap-2 sm:min-h-11 sm:gap-3">
         <Skeleton className="h-9 w-9 rounded-xl sm:h-11 sm:w-11" />
         <Skeleton className="h-5 w-24" />
-        <Skeleton className="ml-auto h-8 w-28 rounded-[8px]" />
       </div>
       <Skeleton className="h-[50px] w-full rounded-xl sm:h-[58px]" />
     </div>

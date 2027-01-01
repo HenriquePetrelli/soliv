@@ -15,6 +15,7 @@ import { HomeAllowanceSkeleton } from '@/components/skeletons/PageSkeletons';
  * atendimentos e, embaixo, quantos são SOS e quantos são consulta. "Plano"
  * (cota do mês) e "Avulsos" (comprados, não vencem) trocam o que ele mostra.
  * Abre no plano; com a cota toda usada e avulso disponível, abre nos avulsos.
+ * Sem nenhum avulso, os dois botões somem: só há o saldo do plano.
  * - Completo: 1 SOS e 1 consulta. Essencial: só o SOS no plano.
  * - Flex: o atendimento do mês é um só, usado como SOS ou como consulta; as
  *   duas escolhas ficam ligadas por "ou", sem quantidade.
@@ -60,7 +61,8 @@ const BalanceCard = ({ allowance, onSelect }: BalanceCardProps) => {
   const extraTotal = extras.sos + extras.appointment;
   // null: a pessoa ainda não escolheu, vale o que dá para usar agora.
   const [picked, setPicked] = useState<Source | null>(null);
-  const source: Source = picked ?? (planTotal === 0 && extraTotal > 0 ? 'extra' : 'plan');
+  const hasExtras = extraTotal > 0;
+  const source: Source = !hasExtras ? 'plan' : picked ?? (planTotal === 0 ? 'extra' : 'plan');
   const fromPlan = source === 'plan';
   const value = fromPlan ? planTotal : extraTotal;
   const caption = fromPlan ? (planTotal > 0 ? 'este mês' : 'já usado este mês') : value === 1 ? 'avulso' : 'avulsos';
@@ -119,10 +121,12 @@ const BalanceCard = ({ allowance, onSelect }: BalanceCardProps) => {
             <span className="text-xs leading-4 text-muted-foreground">{caption}</span>
           </span>
         </p>
-        <div role="group" aria-label="Saldo de atendimentos" className="flex shrink-0 gap-1.5">
-          <SourceButton pressed={fromPlan} onClick={() => setPicked('plan')}>Plano</SourceButton>
-          <SourceButton pressed={!fromPlan} onClick={() => setPicked('extra')}>Avulsos</SourceButton>
-        </div>
+        {hasExtras && (
+          <div role="group" aria-label="Saldo de atendimentos" className="flex shrink-0 gap-1.5">
+            <SourceButton pressed={fromPlan} onClick={() => setPicked('plan')}>Plano</SourceButton>
+            <SourceButton pressed={!fromPlan} onClick={() => setPicked('extra')}>Avulsos</SourceButton>
+          </div>
+        )}
       </div>
       <div className={cn('relative grid rounded-xl border border-border', showAppointments && 'grid-cols-2')}>
         {choice('sos')}
