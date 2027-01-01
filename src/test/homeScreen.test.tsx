@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -119,51 +119,68 @@ const paid = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('Disponível no mês, na Home', () => {
-  it('plano com SOS e consulta: o que está disponível no mês, sem dados do plano', () => {
+  const card = (kind: 'SOS' | 'consultas') => within(screen.getByRole('group', { name: `Saldo de ${kind}` }));
+
+  it('abre na cota do plano, com "este mês", sem nome nem renovação do plano', () => {
     subscription = paid({ subscriptionEnd: '2026-12-30T12:00:00Z' });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.queryByText(/Plano|Renova/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Flex|Renova/)).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByTestId('home-allowance')).toHaveTextContent('1SOS');
-    expect(screen.getByRole('button', { name: '1 SOS, disponível este mês' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '1 consulta, disponível este mês' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 SOS, do plano, este mês' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 consulta, do plano, este mês' })).toBeInTheDocument();
+    expect(screen.getAllByText('este mês')).toHaveLength(2);
+    expect(card('SOS').getByRole('button', { name: 'Plano' })).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('cota usada e avulsos comprados', () => {
+  it('"Plano" e "Avulso" trocam o número só do próprio cartão', () => {
+    subscription = paid({ extraCredits: { sos: 1, appointment: 3 } });
+    renderIn(<HomeAllowanceLine />);
+    fireEvent.click(card('consultas').getByRole('button', { name: 'Avulsa' }));
+    expect(screen.getByRole('button', { name: '3 consultas, avulsas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1 SOS, do plano, este mês' })).toBeInTheDocument();
+    expect(screen.getAllByText('este mês')).toHaveLength(1);
+    fireEvent.click(card('SOS').getByRole('button', { name: 'Avulso' }));
+    expect(screen.getByRole('button', { name: '1 SOS, avulso' })).toBeInTheDocument();
+    fireEvent.click(card('consultas').getByRole('button', { name: 'Plano' }));
+    expect(screen.getByRole('button', { name: '1 consulta, do plano, este mês' })).toBeInTheDocument();
+  });
+
+  it('cota usada: abre no avulso que houver; sem avulso, mostra zero no plano', () => {
     subscription = paid({ planCanUseSos: false, planCanScheduleAppointment: false, extraCredits: { sos: 0, appointment: 3 } });
     renderIn(<HomeAllowanceLine />);
-    expect(screen.getByRole('button', { name: '0 SOS, cota do mês já usada' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '0 consulta, cota do mês já usada' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '3 avulsos, consultas compradas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '0 SOS, do plano, este mês' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '3 consultas, avulsas' })).toBeInTheDocument();
+    fireEvent.click(card('consultas').getByRole('button', { name: 'Plano' }));
+    expect(screen.getByRole('button', { name: '0 consulta, do plano, este mês' })).toBeInTheDocument();
   });
 
-  it('SOS abre a confirmação, sem sair da Home; consulta e avulsos abrem Consultas', () => {
+  it('SOS abre a confirmação, sem sair da Home; consulta abre Consultas; trocar o saldo não abre nada', () => {
     const onPrompt = vi.fn();
     const stop = onSosPrompt(onPrompt);
-    subscription = paid({ extraCredits: { sos: 0, appointment: 3 } });
-    for (const [name, path] of [[/SOS/, '/home'], [/consulta,/, '/appointments'], [/avulsos/, '/appointments']] as const) {
-      const { unmount } = render(
-        <MemoryRouter initialEntries={['/home']}>
-          <HomeAllowanceLine />
-          <Path />
-        </MemoryRouter>,
-      );
-      fireEvent.click(screen.getByRole('button', { name }));
-      expect(screen.getByTestId('path')).toHaveTextContent(path);
-      unmount();
-    }
+    subscription = paid({ extraCredits: { sos: 2, appointment: 3 } });
+    render(
+      <MemoryRouter initialEntries={['/home']}>
+        <HomeAllowanceLine />
+        <Path />
+      </MemoryRouter>,
+    );
+    fireEvent.click(card('SOS').getByRole('button', { name: 'Avulso' }));
+    fireEvent.click(card('consultas').getByRole('button', { name: 'Avulsa' }));
+    expect(onPrompt).not.toHaveBeenCalled();
+    expect(screen.getByTestId('path')).toHaveTextContent('/home');
+    fireEvent.click(screen.getByRole('button', { name: '2 SOS, avulsos' }));
     expect(onPrompt).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('path')).toHaveTextContent('/home');
+    fireEvent.click(screen.getByRole('button', { name: '3 consultas, avulsas' }));
+    expect(screen.getByTestId('path')).toHaveTextContent('/appointments');
     stop();
   });
 
-  it('só avulsos de SOS: abre a confirmação do SOS', () => {
-    const onPrompt = vi.fn();
-    const stop = onSosPrompt(onPrompt);
-    subscription = paid({ extraCredits: { sos: 2, appointment: 0 } });
+  it('plano Essencial com consulta avulsa: cartão de consulta só com "Avulsa"', () => {
+    subscription = paid({ subscriptionTier: 'Essencial', planLimits: { appointments: 0, sos_uses: 1 }, extraCredits: { sos: 0, appointment: 1 } });
     renderIn(<HomeAllowanceLine />);
-    fireEvent.click(screen.getByRole('button', { name: '2 avulsos, SOS comprados' }));
-    expect(onPrompt).toHaveBeenCalledTimes(1);
-    stop();
+    expect(screen.getByRole('button', { name: '1 consulta, avulsa' })).toBeInTheDocument();
+    expect(card('consultas').queryByRole('button', { name: 'Plano' })).not.toBeInTheDocument();
   });
 
   it('plano Essencial (sem consulta agendada) não mostra a consulta', () => {

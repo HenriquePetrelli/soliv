@@ -106,10 +106,16 @@ export const HomeAllowanceSkeleton = () => {
       {Array.from({ length: items }).map((_, i) => (
         <div
           key={i}
-          className="flex min-h-12 flex-col justify-center gap-2 rounded-2xl border border-border bg-card px-3 py-2.5 shadow-sm sm:flex-row sm:items-center sm:justify-start sm:gap-2.5 sm:px-3.5"
+          className="flex min-w-0 flex-col gap-2 rounded-2xl border border-border bg-card p-2.5 shadow-sm min-[375px]:p-3 sm:px-3.5"
         >
-          <Skeleton className="h-5 w-5 rounded-md" />
-          <Skeleton className="h-6 w-20" />
+          <div className="flex min-h-9 items-center gap-2 sm:min-h-7 sm:gap-2.5">
+            <Skeleton className="h-5 w-5 rounded-md" />
+            <Skeleton className="h-6 w-20" />
+          </div>
+          <div className="flex gap-1.5">
+            <Skeleton className="h-8 w-14 rounded-[8px]" />
+            <Skeleton className="h-8 w-16 rounded-[8px]" />
+          </div>
         </div>
       ))}
     </div>
