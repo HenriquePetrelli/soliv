@@ -12,8 +12,8 @@ import { MOOD_OPTIONS, getMoodOptionByValue, type MoodOption } from '@/component
  * Humor do dia na tela inicial:
  * - sem registro hoje: título, "Ocultar" e as cinco opções numa faixa só; um
  *   toque registra;
- * - já registrado: encolhe para uma linha, "Hoje você está: Bem", com
- *   "Alterar". Alterar reabre as opções e o botão volta a ser "Ocultar";
+ * - já registrado: encolhe para uma linha, "Hoje você está" e o humor numa
+ *   etiqueta colorida, com "Alterar". Alterar reabre as opções e o botão volta a ser "Ocultar";
  *   escolher uma opção, ou 5 segundos sem escolher, encolhe de novo.
  * Com 640px ou mais de cartão, ícone e nome lado a lado; mais estreito
  * (celular, ou com "Meus hábitos" aberto ao lado), o nome vai embaixo. Conta a
@@ -106,15 +106,16 @@ const MoodCheckIn = ({ currentValue, onMoodSelected }: MoodCheckInProps) => {
       <section
         aria-labelledby="humor-titulo"
         onKeyDown={() => editing && setKeyPresses((n) => n + 1)}
-        className={cn('flex flex-col justify-center rounded-2xl border border-border bg-card px-4 py-3 shadow-sm', HOME_STRIP_HEIGHT)}
+        className={cn('flex flex-col justify-center rounded-2xl border border-border bg-card px-4 py-2.5 shadow-sm', HOME_STRIP_HEIGHT)}
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="humor-titulo" aria-live="polite" className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground sm:text-base">
+          <h2 id="humor-titulo" aria-live="polite" className="flex min-h-8 min-w-0 items-center gap-2.5 text-sm font-semibold text-foreground sm:text-base">
             {selected && SelectedIcon ? (
               <>
-                <SelectedIcon className={cn('h-5 w-5 shrink-0', selected.colorClass)} />
-                <span>
-                  Hoje você está: <span className={selected.colorClass}>{selected.label}</span>
+                Hoje você está{' '}
+                <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full py-1.5 pl-2 pr-3 text-sm', selected.tagClass, selected.colorClass)}>
+                  <SelectedIcon className="h-[1.125rem] w-[1.125rem] shrink-0" />
+                  {selected.label}
                 </span>
               </>
             ) : (

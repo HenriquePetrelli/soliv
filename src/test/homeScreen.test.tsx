@@ -36,7 +36,7 @@ describe('Humor do dia na Home', () => {
 
   it('já registrado: uma linha com "Alterar", sem as opções', () => {
     renderIn(<Mood initial={4} />);
-    expect(screen.getByRole('heading', { name: 'Hoje você está: Bem' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hoje você está Bem' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Ocultar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mal' })).not.toBeInTheDocument();
@@ -50,7 +50,7 @@ describe('Humor do dia na Home', () => {
   it('um toque registra e encolhe, sem caixa de recomendação', async () => {
     renderIn(<Mood />);
     fireEvent.click(screen.getByRole('button', { name: 'Mal' }));
-    expect(await screen.findByRole('heading', { name: 'Hoje você está: Mal' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hoje você está Mal' })).toBeInTheDocument();
     expect(logMood).toHaveBeenCalledWith(2);
     expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Neutro' })).not.toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('Humor do dia na Home', () => {
     expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Neutro' })).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Bem' }));
-    expect(await screen.findByRole('heading', { name: 'Hoje você está: Bem' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hoje você está Bem' })).toBeInTheDocument();
     expect(logMood).toHaveBeenCalledWith(4);
     expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
   });
