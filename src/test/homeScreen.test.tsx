@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 
@@ -34,12 +34,12 @@ describe('Humor do dia na Home', () => {
     }
   });
 
-  it('já registrado: o título diz o humor e as opções seguem à vista', () => {
+  it('já registrado: uma linha com "Alterar", sem as opções', () => {
     renderIn(<Mood initial={4} />);
-    expect(screen.getByRole('heading', { name: 'Hoje você está: Bem' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Bem' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'Mal' })).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Hoje você está Bem' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ocultar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mal' })).not.toBeInTheDocument();
   });
 
   it('sem registro, mostra o botão "Ocultar"', () => {
@@ -47,21 +47,63 @@ describe('Humor do dia na Home', () => {
     expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
   });
 
-  it('um toque registra e marca a opção, sem caixa de recomendação', async () => {
+  it('um toque registra e encolhe, sem caixa de recomendação', async () => {
     renderIn(<Mood />);
     fireEvent.click(screen.getByRole('button', { name: 'Mal' }));
-    expect(await screen.findByRole('heading', { name: 'Hoje você está: Mal' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Hoje você está Mal' })).toBeInTheDocument();
     expect(logMood).toHaveBeenCalledWith(2);
+    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Neutro' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('a mesma opção não grava de novo; outra troca', async () => {
+  it('"Alterar" reabre as opções e vira "Ocultar"; escolher encolhe de novo', async () => {
     renderIn(<Mood initial={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+    expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Neutro' })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'Bem' }));
+    expect(await screen.findByRole('heading', { name: 'Hoje você está Bem' })).toBeInTheDocument();
+    expect(logMood).toHaveBeenCalledWith(4);
+    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
+  });
+
+  it('a mesma opção encolhe sem gravar de novo', () => {
+    renderIn(<Mood initial={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
     fireEvent.click(screen.getByRole('button', { name: 'Neutro' }));
     expect(logMood).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Bem' }));
-    await waitFor(() => expect(logMood).toHaveBeenCalledWith(4));
-    expect(await screen.findByRole('heading', { name: 'Hoje você está: Bem' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
+  });
+
+  describe('com o relógio parado', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    it('depois de "Alterar", 5 segundos sem escolher encolhem de novo', () => {
+      renderIn(<Mood initial={3} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+      act(() => void vi.advanceTimersByTime(4_900));
+      expect(screen.getByRole('button', { name: 'Ocultar' })).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(200));
+      expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
+    });
+
+    it('sem registro hoje, as opções não fecham sozinhas', () => {
+      renderIn(<Mood />);
+      act(() => void vi.advanceTimersByTime(20_000));
+      expect(screen.getByRole('button', { name: 'Neutro' })).toBeInTheDocument();
+    });
+
+    it('toque duplo em "Alterar" não oculta o humor', () => {
+      const onToggle = vi.fn();
+      window.addEventListener('moodToggleChanged', onToggle);
+      renderIn(<Mood initial={3} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Ocultar' }));
+      expect(onToggle).not.toHaveBeenCalled();
+      window.removeEventListener('moodToggleChanged', onToggle);
+    });
   });
 });
 
