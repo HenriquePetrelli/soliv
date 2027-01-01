@@ -135,7 +135,7 @@ export const HomeSkeleton = () => {
           >
             <Skeleton className="h-5 w-32" />
             {[0, 1].map((i) => (
-              <div key={i} className="hidden items-center gap-3 lg:flex lg:py-2">
+              <div key={i} className="hidden items-center gap-3 xl:flex xl:py-2">
                 <Skeleton className="h-10 w-10 shrink-0 rounded-lg" />
                 <div className="flex-1 space-y-2">
                   <Skeleton className="h-4 w-2/3" />
