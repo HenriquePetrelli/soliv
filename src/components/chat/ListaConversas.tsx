@@ -1,3 +1,4 @@
+import { ConversationRowsSkeleton } from '@/components/skeletons/PageSkeletons';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -100,7 +101,9 @@ export const ListaConversas: React.FC<ListaConversasProps> = ({ onSelectConversa
             <div className="min-w-0">
               <h3 className="text-base font-semibold text-foreground">Conversas</h3>
               <p className="text-sm text-muted-foreground font-normal">
-                {conversas.length > 0
+                {loading
+                  ? 'Buscando suas conversas'
+                  : conversas.length > 0
                   ? `${conversas.length} ${conversas.length === 1 ? 'conversa' : 'conversas'}`
                   : 'Nenhuma conversa ainda'}
               </p>
@@ -175,11 +178,7 @@ export const ListaConversas: React.FC<ListaConversasProps> = ({ onSelectConversa
 
       <CardContent className="pt-6">
         {loading ? (
-          <div className="space-y-2">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="h-16 rounded-lg bg-[hsl(var(--skeleton))] animate-pulse" />
-            ))}
-          </div>
+          <ConversationRowsSkeleton />
         ) : conversas.length === 0 ? (
           <div className="text-center py-10">
             <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">

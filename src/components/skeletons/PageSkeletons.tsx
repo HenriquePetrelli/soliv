@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import PageHeader from "@/components/PageHeader";
 import { homeLayoutHint } from "@/lib/homeLayoutHint";
@@ -325,23 +325,79 @@ export const HabitDetailSkeleton = () => (
     <div className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-5">
       <Skeleton className="h-36 w-36 rounded-full" />
       <Skeleton className="h-4 w-40" />
-      <div className="grid w-full grid-cols-3 gap-2">
+      <div className="grid w-full grid-cols-2 gap-2">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-11 rounded-xl" />
+          <Skeleton key={i} className="h-11 rounded-full" />
         ))}
       </div>
     </div>
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-      <Skeleton className="h-4 w-32" />
+    <div className="grid grid-cols-3 gap-3">
       {Array.from({ length: 3 }).map((_, i) => (
-        <div key={i} className="flex items-center justify-between">
-          <Skeleton className="h-3 w-1/3" />
-          <Skeleton className="h-3 w-12" />
+        <div key={i} className="space-y-2 rounded-2xl border border-border bg-card p-3">
+          <Skeleton className="h-3 w-4/5" />
+          <Skeleton className="h-5 w-10" />
+          <Skeleton className="h-3 w-full" />
         </div>
       ))}
     </div>
-    <Skeleton className="h-12 w-full rounded-xl" />
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+      <Skeleton className="h-4 w-32" />
+      <div className="grid grid-cols-7 gap-2">
+        {Array.from({ length: 7 }).map((_, i) => (
+          <div key={i} className="flex flex-col items-center gap-2">
+            <Skeleton className="h-28 w-full rounded-lg" />
+            <Skeleton className="h-3 w-6" />
+          </div>
+        ))}
+      </div>
+      <Skeleton className="h-3 w-1/2" />
+    </div>
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+      <Skeleton className="h-4 w-36" />
+      <Skeleton className="h-3 w-1/2" />
+    </div>
   </>
+);
+
+/** Meus hábitos: cartão do dia (anel + botões) e cartão do que está largando. */
+export const HabitsListSkeleton = () => (
+  <div className="space-y-6" aria-busy="true" aria-label="Carregando">
+    <div className="space-y-3">
+      <Skeleton className="h-5 w-16" />
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-[68px] w-[68px] shrink-0 rounded-full" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+        </div>
+        <div className="mt-3 flex gap-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-9 flex-1 rounded-full" />
+          ))}
+        </div>
+      </div>
+    </div>
+    <div className="space-y-3">
+      <Skeleton className="h-5 w-24" />
+      <div className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-11 w-11 shrink-0 rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-40" />
+          </div>
+          <Skeleton className="h-4 w-4 rounded" />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Skeleton className="h-14 rounded-lg" />
+          <Skeleton className="h-14 rounded-lg" />
+        </div>
+        <Skeleton className="h-3 w-full" />
+      </div>
+    </div>
+  </div>
 );
 
 /** Portal da empresa: empresa e vagas, convite, uso do mês e desligamento. */
@@ -367,20 +423,64 @@ export const SafetyPlanEditorSkeleton = () => (
       <Skeleton className="h-3 w-full" />
       <Skeleton className="h-3 w-2/3" />
     </div>
+    <SafetyPlanPartsSkeleton />
+  </>
+);
+
+/** Edição do plano: título e as partes (número, nome e seta), recolhidas. */
+export const SafetyPlanPartsSkeleton = () => (
+  <div className="space-y-5" aria-busy="true" aria-label="Carregando">
+    <div className="space-y-2">
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="h-11 w-full rounded-lg" />
+      <Skeleton className="h-3 w-2/3" />
+    </div>
     <div className="space-y-3">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <Skeleton key={i} className="h-14 w-full" />
+      {["w-32", "w-44", "w-52", "w-36", "w-40", "w-48"].map((width, i) => (
+        <div key={i} className="flex h-[58px] items-center gap-3 rounded-2xl border border-border/70 bg-card/80 px-3 shadow-sm sm:px-4">
+          <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+          <Skeleton className={`h-4 ${width}`} />
+          <Skeleton className="ml-auto h-4 w-4 rounded" />
+        </div>
       ))}
     </div>
-    <Skeleton className="h-20 w-full rounded-xl" />
-  </>
+  </div>
+);
+
+/** Planos de segurança: cada plano com nome, lápis e lixeira. */
+export const SafetyPlanListSkeleton = () => (
+  <div className="space-y-2" aria-busy="true" aria-label="Carregando">
+    {Array.from({ length: 3 }).map((_, i) => (
+      <div key={i} className="flex h-[54px] items-center gap-2 rounded-xl border bg-card px-4">
+        <Skeleton className="h-5 w-5 shrink-0 rounded" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="ml-auto h-4 w-4 rounded" />
+        <Skeleton className="ml-5 h-4 w-4 rounded" />
+      </div>
+    ))}
+  </div>
 );
 
 /** Plano de segurança aberto para leitura. */
 export const SafetyPlanViewSkeleton = () => (
-  <div className="space-y-4">
-    <Skeleton className="h-24 w-full rounded-2xl" />
-    <Skeleton className="h-40 w-full rounded-2xl" />
+  <div className="space-y-5" aria-busy="true" aria-label="Carregando">
+    <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <Skeleton className="h-3 w-44" />
+      <Skeleton className="h-5 w-3/4" />
+      <Skeleton className="h-5 w-1/2" />
+    </div>
+    {Array.from({ length: 3 }).map((_, i) => (
+      <div key={i} className="rounded-2xl border border-border bg-card p-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <div className="mt-3 space-y-3 pl-10">
+          <Skeleton className="h-3.5 w-full" />
+          <Skeleton className="h-3.5 w-2/3" />
+        </div>
+      </div>
+    ))}
   </div>
 );
 
@@ -502,14 +602,38 @@ export const JournalBodySkeleton = () => (
         </div>
       </CardContent>
     </Card>
-    {Array.from({ length: 3 }).map((_, i) => (
-      <div key={i} className="space-y-3">
-        <Skeleton className="h-4 w-1/3" />
-        <Skeleton className="h-20 w-full" />
-        <Skeleton className="h-4 w-1/4" />
-      </div>
-    ))}
+    <JournalEntriesSkeleton />
   </>
+);
+
+/** Anotações do diário: humor e ações, texto, data e hora. */
+export const JournalEntriesSkeleton = () => (
+  <div className="space-y-4" aria-busy="true" aria-label="Carregando">
+    {Array.from({ length: 3 }).map((_, i) => (
+      <Card key={i} className="mb-4">
+        <CardContent className="p-4">
+          <div className="mb-3 flex h-8 items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-6 w-6 rounded-full" />
+              <Skeleton className="h-3.5 w-16" />
+            </div>
+            <div className="flex gap-4 pr-2">
+              <Skeleton className="h-4 w-4 rounded" />
+              <Skeleton className="h-4 w-4 rounded" />
+            </div>
+          </div>
+          <div className="mb-4 space-y-3">
+            <Skeleton className="h-3.5 w-full" />
+            <Skeleton className="h-3.5 w-3/4" />
+          </div>
+          <div className="flex h-4 items-center justify-between">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-3 w-10" />
+          </div>
+        </CardContent>
+      </Card>
+    ))}
+  </div>
 );
 
 /** Suporte: formulário e o cartão "Informações importantes". */
@@ -554,32 +678,41 @@ export const SubscriptionPlansBodySkeleton = () => (
       <Skeleton className="h-6 w-44" />
       <Skeleton className="h-3 w-64" />
       <Skeleton className="h-3 w-48" />
+      <Skeleton className="mt-2 h-3 w-60" />
     </div>
     <Card className="border-border/60">
-      <CardContent className="flex flex-col items-center gap-3 p-5">
-        <Skeleton className="h-9 w-44 rounded-lg" />
-        <Skeleton className="h-3 w-32" />
-        <Skeleton className="h-9 w-full rounded-lg" />
+      <CardContent className="space-y-4 p-5">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+          <div className="space-y-2">
+            <Skeleton className="h-3 w-16" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+        </div>
+        <Skeleton className="h-11 w-full rounded-lg" />
       </CardContent>
     </Card>
     <div className="grid gap-4 md:grid-cols-3 md:gap-5">
-    {Array.from({ length: 3 }).map((_, i) => (
-      <Card key={i} className="border-border/60">
-        <CardContent className="flex flex-col items-center gap-3 p-5">
-          <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-7 w-36" />
-          <div className="w-full space-y-2 pt-1">
-            {Array.from({ length: 4 }).map((_, j) => (
-              <div key={j} className="flex items-center gap-2">
-                <Skeleton className="h-4 w-4 rounded-full shrink-0" />
-                <Skeleton className="h-3 w-3/5" />
-              </div>
-            ))}
-          </div>
-          <Skeleton className="h-10 w-full rounded-lg" />
-        </CardContent>
-      </Card>
-    ))}
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Card key={i} className="border-border/60">
+          <CardContent className="space-y-4 p-6">
+            <div className="space-y-2">
+              <Skeleton className="h-5 w-24" />
+              <Skeleton className="h-3 w-36" />
+            </div>
+            <Skeleton className="h-8 w-36" />
+            <Skeleton className="h-11 w-full rounded-lg" />
+            <div className="space-y-3 border-t border-border pt-4">
+              {Array.from({ length: 5 }).map((_, j) => (
+                <div key={j} className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
+                  <Skeleton className="h-3 w-4/5" />
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   </>
 );
@@ -678,64 +811,72 @@ export const AppointmentsSkeleton = () => (
       </CardContent>
     </Card>
     <SkeletonSectionCard rows={2} accent="primary" />
-    <SkeletonSectionCard rows={3} />
+    <SkeletonSectionCard rows={6} filters />
   </div>
 );
 
 /** Chat: cartão "Conversas" com a lista. */
 export const ChatListSkeleton = () => (
-  <div aria-busy="true" aria-label="Carregando">
-    <SkeletonSectionCard rows={4} accent="primary" />
-  </div>
+  <Card className="rounded-2xl" aria-busy="true" aria-label="Carregando">
+    <CardHeader className="border-b border-border">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-3 w-36" />
+        </div>
+      </div>
+    </CardHeader>
+    <CardContent className="pt-6">
+      <ConversationRowsSkeleton />
+    </CardContent>
+  </Card>
 );
 
-/** Meu progresso: sequência, atalhos, humor, metas e visão geral. */
-export const StatisticsSkeleton = () => (
-  <div className="space-y-6" aria-busy="true" aria-label="Carregando">
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+/** Linhas da lista de conversas: foto, nome, última mensagem e horário. */
+export const ConversationRowsSkeleton = () => (
+  <div className="-mx-2 divide-y divide-border" aria-busy="true" aria-label="Carregando">
     {Array.from({ length: 4 }).map((_, i) => (
-      <Card key={i} className="border-border/60">
-        <CardContent className="p-4 flex items-center gap-3">
-          <Skeleton className="h-9 w-9 rounded-lg shrink-0" />
-          <div className="space-y-2 flex-1">
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="h-3 w-48" />
+      <div key={i} className="flex items-center gap-3 px-2 py-3">
+        <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-14" />
           </div>
-          <Skeleton className="h-4 w-4 rounded shrink-0" />
-        </CardContent>
-      </Card>
-    ))}
-    </div>
-    <Card className="border-border/60">
-      <CardContent className="p-4 space-y-4">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-9 w-9 rounded-lg" />
-          <div className="space-y-2 flex-1">
-            <Skeleton className="h-4 w-36" />
-            <Skeleton className="h-3 w-24" />
-          </div>
+          <Skeleton className="h-3 w-3/4" />
         </div>
-        <Skeleton className="h-40 w-full rounded-xl" />
-      </CardContent>
-    </Card>
+      </div>
+    ))}
   </div>
 );
 
 /** Notificações: lista de avisos. */
 export const NotificationsBodySkeleton = () => (
-  <div className="space-y-3" aria-busy="true" aria-label="Carregando">
-    {Array.from({ length: 4 }).map((_, i) => (
-      <Card key={i} className="border-border/60">
-        <CardContent className="p-4 flex gap-4">
-          <Skeleton className="w-10 h-10 rounded-full shrink-0" />
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-1/4" />
-          </div>
-        </CardContent>
-      </Card>
-    ))}
+  <div aria-busy="true" aria-label="Carregando">
+    <div className="flex items-center justify-end gap-2 border-b border-border px-4 py-3">
+      <Skeleton className="h-9 w-32 rounded-lg" />
+      <Skeleton className="h-9 w-32 rounded-lg" />
+    </div>
+    <div className="space-y-3 px-4 py-6 md:px-0">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <Card key={i} className="rounded-2xl">
+          <CardContent className="flex gap-3 p-4">
+            <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+            <div className="min-w-0 flex-1">
+              <Skeleton className="h-5 w-1/2" />
+              <div className="mt-2 space-y-2.5">
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-1/3 md:hidden" />
+              </div>
+              <div className="mt-2 flex h-8 items-center">
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
   </div>
 );
 
@@ -988,7 +1129,7 @@ export const AdminDashboardBodySkeleton = () => (
 );
 
 /** Painel do admin enquanto o código da tela baixa: o layout inteiro, sem dados. */
-export const AdminDashboardSkeleton = () => (
+export const AdminDashboardSkeleton = ({ children = <AdminDashboardBodySkeleton /> }: { children?: ReactNode }) => (
   <div className="min-h-screen bg-background" aria-busy="true" aria-label="Carregando">
     <div className="hidden md:fixed md:inset-y-0 md:flex md:w-64 md:flex-col md:gap-3 md:border-r md:border-sidebar-border md:bg-sidebar md:p-5">
       <Skeleton className="mx-auto h-16 w-16 rounded-full" />
@@ -1003,7 +1144,7 @@ export const AdminDashboardSkeleton = () => (
         <Skeleton className="h-8 w-8 rounded-full" />
       </div>
       <div className="px-4 py-4 sm:px-6 md:page-gutter md:py-6">
-        <AdminDashboardBodySkeleton />
+        {children}
       </div>
     </div>
   </div>

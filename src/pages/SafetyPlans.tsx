@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { SafetyPlanListSkeleton } from '@/components/skeletons/PageSkeletons';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -65,11 +65,7 @@ const SafetyPlans = () => {
           </div>
 
           {loading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full" />
-              ))}
-            </div>
+            <SafetyPlanListSkeleton />
           ) : plans.length === 0 ? (
             <div className="rounded-xl border border-dashed p-6 text-center">
               <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-primary" aria-hidden="true" />

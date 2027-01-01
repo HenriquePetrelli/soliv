@@ -126,10 +126,13 @@ export const SkeletonSectionCard = ({
   rows = 3,
   accent = "muted",
   showAvatar = true,
+  filters = false,
 }: {
   rows?: number;
   accent?: "primary" | "secondary" | "muted";
   showAvatar?: boolean;
+  /** Campos de filtro entre o cabeçalho e a lista (históricos de consultas). */
+  filters?: boolean;
 }) => (
   <Card
     className={
@@ -142,6 +145,13 @@ export const SkeletonSectionCard = ({
   >
     <SkeletonCardHeader accent={accent} />
     <CardContent className="pt-6">
+      {filters && (
+        <div className="mb-4 flex flex-col gap-2 sm:flex-row" aria-hidden="true">
+          <Skeleton className="h-9 w-full rounded-lg sm:w-52" />
+          <Skeleton className="h-9 w-full rounded-lg sm:w-44" />
+          <Skeleton className="h-9 w-36 rounded-lg sm:ml-auto" />
+        </div>
+      )}
       <SkeletonList count={rows} showAvatar={showAvatar} />
     </CardContent>
   </Card>

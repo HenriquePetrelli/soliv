@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useCallback, useEffect, useState } from 'react';
 import { Timer } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -56,7 +57,9 @@ const RoutinesHealthCard = () => {
             </Button>
           </div>
         ) : rows === null ? (
-          <p className="text-muted-foreground">Conferindo...</p>
+          <div className="flex h-5 items-center" role="status" aria-label="Conferindo as rotinas">
+            <Skeleton className="h-3.5 w-72 max-w-full" />
+          </div>
         ) : problems.length === 0 ? (
           <p className="text-muted-foreground">Todas as {rows.length} rotinas estão ativas e sem falhas nas últimas 24 h.</p>
         ) : (

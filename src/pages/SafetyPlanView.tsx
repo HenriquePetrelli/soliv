@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { Heart, Pencil, Phone, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { SafetyPlanViewSkeleton } from '@/components/skeletons/PageSkeletons';
 import PageHeader from '@/components/PageHeader';
 import PatientBottomNav from '@/components/PatientBottomNav';
 import HomeCrisisAccess from '@/components/HomeCrisisAccess';
@@ -50,10 +50,7 @@ const SafetyPlanView = () => {
 
         <main className="w-full min-w-0 p-4 space-y-5 md:page-gutter">
           {loading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-24 w-full rounded-2xl" />
-              <Skeleton className="h-40 w-full rounded-2xl" />
-            </div>
+            <SafetyPlanViewSkeleton />
           ) : notFound ? (
             <div className="space-y-3">
               <p className="text-foreground">Este plano não existe mais. Ele pode ter sido excluído.</p>

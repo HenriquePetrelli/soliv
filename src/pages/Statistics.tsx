@@ -17,7 +17,6 @@ import {
   Zap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { usePatientStatistics } from "@/hooks/usePatientStatistics";
 import { useAchievements } from "@/hooks/useAchievements";
 import { usePatientEngagementMetrics } from "@/hooks/usePatientEngagementMetrics";
@@ -30,7 +29,7 @@ import InsightsCard from "@/components/progress/InsightsCard";
 import QuestionnairesCard from "@/components/progress/QuestionnairesCard";
 import FeedList from "@/components/progress/FeedList";
 import { ProgressSection, ProgressTile } from "@/components/progress/ProgressSection";
-import { SkeletonList } from "@/components/skeletons/Skeletons";
+import { OverviewSkeleton, ProgressTileSkeleton, RecentActivitiesSkeleton } from "@/components/skeletons/ProgressSkeletons";
 
 /**
  * Meu Progresso, de cima para baixo:
@@ -46,14 +45,20 @@ const Statistics = () => {
   const { journalEntriesCount, supportGroupParticipationCount, appointmentCompletionRate, loading: engagementLoading } =
     usePatientEngagementMetrics();
   const { items: feed, loading: feedLoading } = useActivityFeed();
-  const { habits } = useHabits();
-  const { history: screenings } = useScreenings();
+  const { habits, loading: habitsLoading } = useHabits();
+  const { history: screenings, loading: screeningsLoading } = useScreenings();
+
+  // Os números são buscados de novo depois da sequência: o esqueleto fica até
+  // essa segunda busca, senão eles apareceriam, sumiriam e voltariam.
+  const [refreshed, setRefreshed] = useState(false);
+  const statisticsLoading = loading || !refreshed;
 
   useEffect(() => {
     const init = async () => {
       // Atualiza a sequência antes de mostrar (senão aparece o valor da última visita).
       await updateStreak();
       await refreshStatistics();
+      setRefreshed(true);
       await checkAchievements();
     };
     init();
@@ -83,8 +88,8 @@ const Statistics = () => {
     <div className="space-y-6">
       {/* 1. Atalhos */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Resumo">
-        {loading ? (
-          <Skeleton className="h-[74px] w-full rounded-2xl" />
+        {statisticsLoading ? (
+          <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
         ) : (
           <ProgressTile
             icon={Flame}
@@ -92,19 +97,27 @@ const Statistics = () => {
             subtitle={streak > 0 ? "Continue firme na sua jornada" : "Use o app hoje para começar a sequência"}
           />
         )}
-        <ProgressTile
-          icon={Trophy}
-          title="Minhas conquistas"
-          subtitle={achievementsLoading ? "Veja suas conquistas" : `${achievedCount} de ${achievements.length} desbloqueadas`}
-          onClick={() => navigate("/achievements")}
-        />
+        {achievementsLoading ? (
+          <ProgressTileSkeleton title="w-36" subtitle="w-40" />
+        ) : (
+          <ProgressTile
+            icon={Trophy}
+            title="Minhas conquistas"
+            subtitle={`${achievedCount} de ${achievements.length} desbloqueadas`}
+            onClick={() => navigate("/achievements")}
+          />
+        )}
         <QuestionnairesCard />
-        <ProgressTile
-          icon={History}
-          title="Histórico completo"
-          subtitle="Atividades, hábitos e questionários"
-          onClick={() => navigate("/statistics/activity-history")}
-        />
+        {achievementsLoading ? (
+          <ProgressTileSkeleton title="w-36" subtitle="w-60" />
+        ) : (
+          <ProgressTile
+            icon={History}
+            title="Histórico completo"
+            subtitle="Atividades, hábitos e questionários"
+            onClick={() => navigate("/statistics/activity-history")}
+          />
+        )}
       </section>
 
       {/* 2. Como estou */}
@@ -115,14 +128,10 @@ const Statistics = () => {
       <WeeklyGoalsSection />
 
       {/* 4. Números e o que fiz por último */}
-      <ProgressSection icon={BarChart3} title="Visão geral" subtitle="Suas atividades no app">
-        {loading || engagementLoading ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-24 animate-pulse rounded-xl border bg-muted/40" />
-            ))}
-          </div>
-        ) : (
+      {statisticsLoading || engagementLoading || habitsLoading || screeningsLoading ? (
+        <OverviewSkeleton />
+      ) : (
+        <ProgressSection icon={BarChart3} title="Visão geral" subtitle="Suas atividades no app">
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {statCards.map((s) => (
               <li key={s.label} className="min-w-0 rounded-xl border border-border bg-card p-3">
@@ -135,30 +144,32 @@ const Statistics = () => {
               </li>
             ))}
           </ul>
-        )}
-      </ProgressSection>
+        </ProgressSection>
+      )}
 
-      <ProgressSection
-        icon={Clock}
-        title="Atividades recentes"
-        subtitle="O que você fez por último"
-        action={
-          feed.length > 0 ? (
-            <Button variant="ghost" size="sm" className="gap-1 text-primary" onClick={() => navigate("/statistics/activity-history")}>
-              Ver tudo
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </Button>
-          ) : undefined
-        }
-      >
-        {feedLoading ? (
-          <SkeletonList count={4} />
-        ) : feed.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma atividade ainda. Que tal uma respiração guiada?</p>
-        ) : (
-          <FeedList items={feed.slice(0, 5)} relative />
-        )}
-      </ProgressSection>
+      {feedLoading ? (
+        <RecentActivitiesSkeleton />
+      ) : (
+        <ProgressSection
+          icon={Clock}
+          title="Atividades recentes"
+          subtitle="O que você fez por último"
+          action={
+            feed.length > 0 ? (
+              <Button variant="ghost" size="sm" className="gap-1 text-primary" onClick={() => navigate("/statistics/activity-history")}>
+                Ver tudo
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            ) : undefined
+          }
+        >
+          {feed.length === 0 ? (
+            <p className="py-6 text-center text-sm text-muted-foreground">Nenhuma atividade ainda. Que tal uma respiração guiada?</p>
+          ) : (
+            <FeedList items={feed.slice(0, 5)} relative />
+          )}
+        </ProgressSection>
+      )}
     </div>
   );
 };

@@ -330,7 +330,7 @@ const ConsultationHistory = () => {
   };
 
   if (loading) {
-    return <SkeletonSectionCard rows={6} accent="muted" />;
+    return <SkeletonSectionCard rows={6} accent="muted" filters />;
   }
 
   return (

@@ -1,3 +1,4 @@
+import { SkeletonChatMessages } from '@/components/skeletons/Skeletons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, Check, CheckCheck, Clock, Loader2, MessageSquareText, Phone, RefreshCw, Send, ShieldCheck, UserRound } from 'lucide-react';
@@ -436,6 +437,7 @@ const SosTextChatRoom = ({
       )}
 
       <main className="flex-1 space-y-2 overflow-y-auto px-4 py-4" aria-live="polite" aria-label="Mensagens">
+        {loading && messages.length === 0 && <SkeletonChatMessages count={4} />}
         {!isPsychologist && messages.length === 0 && !loading && (
           <p className="mx-auto max-w-sm rounded-xl border bg-card p-3 text-center text-sm text-muted-foreground">
             {remoteName ? `${remoteName} está com você.` : 'Um psicólogo está com você.'} Escreva o que está acontecendo, no seu

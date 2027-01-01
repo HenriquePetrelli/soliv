@@ -10,7 +10,7 @@ import FeedList from "@/components/progress/FeedList";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/utils/dateFormatters";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SkeletonSectionCard } from "@/components/skeletons/Skeletons";
+import { ActivityHistorySkeleton } from "@/components/skeletons/ProgressSkeletons";
 import { SosHistoryPanel } from "@/components/sos/SosHistoryPanel";
 import { useAuth } from "@/contexts/AuthContext";
 import PatientBottomNav from "@/components/PatientBottomNav";
@@ -144,7 +144,7 @@ const ActivityHistory = () => {
 
         <main className="w-full space-y-4 p-4 md:page-gutter">
           {loading ? (
-            <SkeletonSectionCard rows={6} accent="primary" />
+            <ActivityHistorySkeleton />
           ) : availableMonths.length === 0 ? (
             <p className="py-8 text-center text-muted-foreground">Nenhuma atividade registrada nos últimos 3 meses.</p>
           ) : (

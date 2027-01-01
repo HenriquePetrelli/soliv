@@ -2,6 +2,7 @@ import { ProgressSection } from './ProgressSection';
 import { lazy, Suspense } from 'react';
 import { Smile, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { usePatientMoodHistory } from '@/hooks/usePatientMoodHistory';
+import { MoodChartSkeleton, MoodTrendSkeleton } from '@/components/skeletons/ProgressSkeletons';
 import { MOOD_OPTIONS } from '@/components/moodOptions';
 
 const MoodAreaChart = lazy(() => import('./MoodAreaChart'));
@@ -15,12 +16,12 @@ const TREND_COPY = {
 export const MoodTrendChart = () => {
   const { entries, loading, average, trend } = usePatientMoodHistory(30);
 
+  if (loading) return <MoodTrendSkeleton />;
+
   return (
     <ProgressSection icon={Smile} title="Evolução do humor" subtitle="Últimos 30 dias">
       <div>
-        {loading ? (
-          <div className="h-40 bg-muted animate-pulse rounded-lg" />
-        ) : entries.length === 0 ? (
+        {entries.length === 0 ? (
           <div className="text-center py-6 space-y-2">
             <Smile className="w-8 h-8 mx-auto text-muted-foreground/50" />
             <p className="text-sm font-medium text-foreground">Ainda sem histórico de humor</p>
@@ -31,7 +32,7 @@ export const MoodTrendChart = () => {
         ) : (
           <div className="space-y-3">
             {/* O gráfico (biblioteca de ~550 KB) carrega à parte: o resto da tela aparece antes. */}
-            <Suspense fallback={<div className="h-[180px] bg-muted animate-pulse rounded-lg" />}>
+            <Suspense fallback={<MoodChartSkeleton />}>
               <MoodAreaChart entries={entries} />
             </Suspense>
 

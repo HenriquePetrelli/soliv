@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -199,13 +200,16 @@ export const AppointmentForm: React.FC<AppointmentFormProps> = ({
                 <CardTitle className="flex items-center gap-2">
                   <Clock className="w-5 h-5" />
                   Horário disponível
-                  {slotsLoading && (
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary ml-2"></div>
-                  )}
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {!slotsLoading && allTimeSlots.length === 0 ? (
+                {slotsLoading ? (
+                  <div className="grid grid-cols-3 gap-2" role="status" aria-label="Buscando horários">
+                    {Array.from({ length: 9 }).map((_, i) => (
+                      <Skeleton key={i} className="h-9 rounded-lg" />
+                    ))}
+                  </div>
+                ) : allTimeSlots.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     O psicólogo não atende neste dia. Escolha outra data no calendário.
                   </p>
@@ -222,7 +226,7 @@ export const AppointmentForm: React.FC<AppointmentFormProps> = ({
                             variant={selectedTime === time ? 'default' : 'outline'}
                             size="sm"
                             onClick={() => setSelectedTime(time)}
-                            disabled={!isAvailable || slotsLoading}
+                            disabled={!isAvailable}
                             className={`text-sm relative ${
                               isOccupied
                                 ? 'bg-destructive/10 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive cursor-not-allowed'

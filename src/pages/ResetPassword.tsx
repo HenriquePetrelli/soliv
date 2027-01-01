@@ -1,7 +1,8 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
 import { LOGIN_PATH } from '@/lib/authPaths';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -128,10 +129,15 @@ const ResetPassword = () => {
             </div>
 
             {state === 'checking' && (
-              <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Verificando o link…
-              </p>
+              <div className="space-y-4" role="status" aria-label="Verificando o link">
+                {[0, 1].map((i) => (
+                  <div key={i} className="space-y-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-11 w-full rounded-lg" />
+                  </div>
+                ))}
+                <Skeleton className="h-11 w-full rounded-lg" />
+              </div>
             )}
 
             {state === 'invalid' && (

@@ -230,7 +230,22 @@ export const OrganizationsPanel = () => {
       </div>
 
       {loading ? (
-        <Skeleton className="h-32 w-full" />
+        <div className="grid gap-3 md:grid-cols-2" role="status" aria-label="Carregando">
+          {[0, 1].map((i) => (
+            <Card key={i}>
+              <CardContent className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="h-3 w-52 max-w-full" />
+                  </div>
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                </div>
+                <Skeleton className="h-9 w-full" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : organizations.length === 0 ? (
         <Card>
           <CardContent className="p-6 text-center text-sm text-muted-foreground">Nenhuma empresa cadastrada.</CardContent>

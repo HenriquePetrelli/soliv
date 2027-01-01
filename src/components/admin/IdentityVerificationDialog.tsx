@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -144,7 +145,7 @@ export const IdentityVerificationDialog = ({ open, onOpenChange, patient, onRevi
             <p className="text-sm font-medium">Documento enviado</p>
             <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-lg border bg-muted/30">
               {imageLoading ? (
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <Skeleton className="h-[220px] w-full rounded-none" aria-label="Carregando o documento" />
               ) : imageUrl ? (
                 <a href={imageUrl} target="_blank" rel="noopener noreferrer" title="Abrir em tamanho real">
                   <img src={imageUrl} alt={`Documento de ${patient.full_name}`} className="max-h-[360px] w-auto object-contain" />

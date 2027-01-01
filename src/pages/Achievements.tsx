@@ -5,7 +5,7 @@ import { useAchievements } from '@/hooks/useAchievements';
 import AchievementMedal from '@/components/achievements/AchievementMedal';
 import { ACHIEVEMENT_GROUPS, achievementTheme } from '@/components/achievements/achievementIcons';
 import type { AchievementProgress } from '@/lib/achievementRules';
-import { SkeletonCardGrid } from '@/components/skeletons/Skeletons';
+import { AchievementsSkeleton } from '@/components/skeletons/ProgressSkeletons';
 import { Progress } from '@/components/ui/progress';
 import PageHeader from '@/components/PageHeader';
 import PatientBottomNav from '@/components/PatientBottomNav';
@@ -93,7 +93,7 @@ const Achievements = () => {
 
         <main className="w-full space-y-6 p-4 md:page-gutter">
           {loading ? (
-            <SkeletonCardGrid count={6} />
+            <AchievementsSkeleton />
           ) : totalCount === 0 ? (
             <div className="flex flex-col items-center justify-center space-y-3 py-12 text-center">
               <Trophy className="h-12 w-12 text-muted-foreground" aria-hidden="true" />

@@ -7,7 +7,7 @@ import JournalEntryModal from '@/components/journal/JournalEntryModal';
 import MoodFilter from '@/components/journal/MoodFilter';
 import PatientBottomNav from '@/components/PatientBottomNav';
 import PageHeader from '@/components/PageHeader';
-import { Skeleton } from '@/components/ui/skeleton';
+import { JournalEntriesSkeleton } from '@/components/skeletons/PageSkeletons';
 import SubscriptionUpgradeModal from '@/components/SubscriptionUpgradeModal';
 import { usePlanLimits } from '@/hooks/usePlanLimits';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -133,15 +133,7 @@ const PrivateJournal = () => {
             </div>
           )}
           {loading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="space-y-3">
-                  <Skeleton className="h-4 w-1/3" />
-                  <Skeleton className="h-20 w-full" />
-                  <Skeleton className="h-4 w-1/4" />
-                </div>
-              ))}
-            </div>
+            <JournalEntriesSkeleton />
           ) : entries.length === 0 ? (
             <div className="text-center py-12">
               <BookOpen className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />

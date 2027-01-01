@@ -62,7 +62,7 @@ const ChatImage = ({ value, alt, className }: { value: string; alt: string; clas
       </span>
     );
   }
-  if (!url) return <span className="block h-40 w-48 animate-pulse rounded-lg bg-muted" aria-label="Carregando imagem" />;
+  if (!url) return <span className="block h-40 w-48 animate-pulse rounded-lg bg-[hsl(var(--skeleton))]" aria-label="Carregando imagem" />;
 
   return (
     <a href={url} target="_blank" rel="noopener noreferrer">

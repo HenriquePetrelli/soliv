@@ -1,3 +1,4 @@
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { usePsychologistPresence } from '@/hooks/usePsychologistPresence';
 import { cn } from '@/lib/utils';
@@ -30,7 +31,7 @@ export const OnlineStatusToggle = ({ compact = true, className }: OnlineStatusTo
           aria-hidden
         />
         <span className="text-xs font-medium text-white/90">
-          {loading ? '...' : isOnline ? 'Online' : 'Offline'}
+          {loading ? <Skeleton className="h-3 w-10 bg-current opacity-30" aria-label="Carregando" /> : isOnline ? 'Online' : 'Offline'}
         </span>
         <Switch
           checked={isOnline}
@@ -48,12 +49,12 @@ export const OnlineStatusToggle = ({ compact = true, className }: OnlineStatusTo
       <div className="flex-1 min-w-0">
         <p className="font-medium text-foreground">Status de Disponibilidade</p>
         <p className="text-sm text-muted-foreground">
-          {isOnline ? 'Visível para pacientes' : 'Não visível para pacientes'}
+          {loading ? <Skeleton className="inline-block h-3 w-40" /> : isOnline ? 'Visível para pacientes' : 'Não visível para pacientes'}
         </p>
       </div>
       <Switch checked={isOnline} onCheckedChange={toggle} disabled={loading} />
       <span className={cn('w-20 text-sm font-medium', isOnline ? 'text-primary' : 'text-muted-foreground')}>
-        {loading ? '...' : isOnline ? 'Online' : 'Offline'}
+        {loading ? <Skeleton className="h-3 w-10 bg-current opacity-30" aria-label="Carregando" /> : isOnline ? 'Online' : 'Offline'}
       </span>
     </div>
   );
