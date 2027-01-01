@@ -31,8 +31,6 @@ const MAX_ON_HOME = 4;
 /** Tela larga (1280px ou mais): só aí sobra espaço para a coluna lateral de
  * hábitos ao lado da nav lateral. Acompanha mudanças de tamanho da janela. */
 const WIDE = '(min-width: 1280px)';
-/** Computador (1024px ou mais): a lista já vem aberta. */
-const DESKTOP = '(min-width: 1024px)';
 const useMinWidth = (media: string) => {
   const [matches, setMatches] = useState(
     () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(media).matches,
@@ -52,9 +50,9 @@ interface HomeHabitsCardProps {
   /**
    * Na tela larga, vira um painel na coluna da direita da Home, com todos os
    * hábitos. Começa aberto; fechado, vira uma faixa estreita com um botão que
-   * abre o painel. Abaixo disso (e sem a prop) é o bloco que abre e fecha,
-   * aberto de início só no computador (1024px ou mais): mostra 4 e
-   * "Exibir todos" abre o resto ali mesmo.
+   * abre o painel. Abaixo disso (e sem a prop) é o bloco que abre e fecha, no
+   * meio da Home. Começa fechado; aberto, mostra 4 e "Exibir todos" abre o
+   * resto ali mesmo.
    */
   panelOnDesktop?: boolean;
   /** Avisa quando a primeira busca terminou (com ou sem hábitos). */
@@ -73,12 +71,17 @@ const HomeHabitsCard = ({ panelOnDesktop = false, onLoaded }: HomeHabitsCardProp
   }, [loading, habits.length, onLoaded]);
   const now = useNow(60_000);
   const wide = useMinWidth(WIDE);
-  const desktop = useMinWidth(DESKTOP);
   const asPanel = panelOnDesktop && wide;
-  // No computador a lista já vem aberta; no celular, fechada. Depois que a
-  // pessoa abre ou fecha, vale a escolha dela (até sair da tela).
+  // Na lateral começa aberto; no meio da Home, fechado. Depois que a pessoa
+  // abre ou fecha, vale a escolha dela (até sair da tela).
   const [openChoice, setOpenChoice] = useState<boolean | null>(null);
-  const panelOpen = openChoice ?? desktop;
+  const panelOpen = openChoice ?? asPanel;
+  // Mudou de posição (janela redimensionada, tablet girado): volta ao início dela.
+  const [lastAsPanel, setLastAsPanel] = useState(asPanel);
+  if (lastAsPanel !== asPanel) {
+    setLastAsPanel(asPanel);
+    setOpenChoice(null);
+  }
   // Fora da coluna lateral: lista curta até tocar em "Exibir todos".
   const [showAll, setShowAll] = useState(false);
 
