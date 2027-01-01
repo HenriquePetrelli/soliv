@@ -1,7 +1,8 @@
 import { ArrowUpRight, LayoutDashboard } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import MoodCheckIn from "@/components/home/MoodCheckIn";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { MOOD_HEIGHT_VAR } from "@/components/home/homeStrip";
 import { useLegalGateStatus } from "@/lib/legalGateStatus";
 import { useIdentityVerification } from "@/contexts/IdentityVerificationContext";
 import HomeResources from '@/components/home/HomeResources';
@@ -66,6 +67,22 @@ const HomeContent = () => {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- roda só quando os valores listados mudam (as funções são recriadas a cada render)
   }, [user?.id]);
+
+  // "Meus hábitos" fechado acompanha a altura do cartão de humor ao lado, que
+  // muda ao abrir e fechar as opções (ver MATCH_MOOD_HEIGHT).
+  const gridRef = useRef<HTMLDivElement>(null);
+  const moodRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const grid = gridRef.current;
+    const mood = moodRef.current;
+    if (!grid || !mood || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => grid.style.setProperty(MOOD_HEIGHT_VAR, `${mood.offsetHeight}px`));
+    observer.observe(mood);
+    return () => {
+      observer.disconnect();
+      grid.style.removeProperty(MOOD_HEIGHT_VAR);
+    };
+  }, [isLoading, moodEnabled]);
 
   const checkTodayMood = async () => {
     try {
@@ -195,11 +212,16 @@ const HomeContent = () => {
           outro bloco, mantém uma margem a mais.
           Sem hábitos, a área deles fica vazia e a grade volta a ter uma coluna. */}
       <div
+        ref={gridRef}
         className={`grid grid-cols-1 gap-x-6 gap-y-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:[&:has(>[data-slot=habitos]:empty)]:grid-cols-1 ${
           moodEnabled ? 'xl:grid-rows-[auto_1fr]' : ''
         }`}
       >
-        {moodEnabled && <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />}
+        {moodEnabled && (
+          <div ref={moodRef} className="min-w-0 self-start">
+            <MoodCheckIn currentValue={todayMoodValue} onMoodSelected={handleMoodSelected} />
+          </div>
+        )}
 
         <div
           data-slot="habitos"

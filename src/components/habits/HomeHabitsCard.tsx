@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, ChevronsLeft, ChevronsRight, Plus, Sprout } from 'lucide-react';
 import ExpandableCard from '@/components/ExpandableCard';
 import { Button } from '@/components/ui/button';
-import { HOME_STRIP_HEIGHT } from '@/components/home/homeStrip';
+import { MATCH_MOOD_HEIGHT } from '@/components/home/homeStrip';
 import ProgressRing from '@/components/habits/ProgressRing';
 import { HABIT_ICONS, habitIconColor, progressColor, quitTone } from '@/components/habits/habitVisuals';
 import { dailySummary } from '@/components/habits/dailyHabit';
@@ -176,12 +176,12 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
     // a lista abre de altura 0 até a dela (grid-rows 0fr → 1fr). O painel tem
     // largura fixa de 340px por dentro, então o texto não se rearruma durante
     // a animação; a caixa só recorta.
-    // Fechado, tem a mesma altura do cartão de humor ao lado; por isso o painel
-    // usa p-4 na vertical (mais que isso passaria dessa altura).
+    // Fechado, tem a mesma altura do cartão de humor ao lado (MATCH_MOOD_HEIGHT);
+    // por isso o painel escondido encolhe as margens para caber em 56px.
     const ease = 'duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none';
     return (
       <div
-        className={`grid ${HOME_STRIP_HEIGHT} overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[width] ${ease} ${
+        className={`grid ${MATCH_MOOD_HEIGHT} overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-[width] ${ease} ${
           panelOpen ? 'w-[340px]' : 'w-[88px]'
         }`}
       >
@@ -194,7 +194,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           title="Abrir Meus hábitos"
           tabIndex={panelOpen ? -1 : 0}
           aria-hidden={panelOpen}
-          className={`group flex w-[88px] items-center justify-center gap-1 self-stretch px-2 py-2 text-[hsl(var(--icon-neutral))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
+          className={`group flex w-[88px] items-center justify-center gap-1 self-stretch px-2 py-1 text-[hsl(var(--icon-neutral))] transition-[opacity,visibility,background-color] [grid-area:1/1] hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${ease} ${
             panelOpen ? 'invisible opacity-0' : 'visible opacity-100 delay-100'
           }`}
         >
@@ -203,7 +203,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
             className="h-5 w-5 shrink-0 opacity-80 transition-[opacity,transform] group-hover:-translate-x-0.5 group-hover:opacity-100"
             aria-hidden="true"
           />
-          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--icon-neutral-tile))]">
+          <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--resource-tile))] text-[hsl(var(--resource-icon))]">
             <Sprout className="h-5 w-5" aria-hidden="true" />
             <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold leading-none text-primary-foreground ring-2 ring-card">
               {habits.length}
@@ -215,11 +215,11 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           id="habitos-painel"
           aria-labelledby="habitos-titulo"
           aria-hidden={!panelOpen}
-          className={`flex w-[340px] flex-col p-4 transition-[opacity,visibility] [grid-area:1/1] lg:px-5 ${ease} ${
-            panelOpen ? 'visible opacity-100 delay-100' : 'invisible opacity-0'
+          className={`flex w-[340px] flex-col px-4 transition-[opacity,visibility,padding] [grid-area:1/1] lg:px-5 ${ease} ${
+            panelOpen ? 'visible py-4 opacity-100 [transition-delay:100ms,100ms,0ms]' : 'invisible py-[11px] opacity-0'
           }`}
         >
-          <div className="mb-2 flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <h2 id="habitos-titulo" className="text-base font-semibold text-foreground">
               Meus hábitos <span className="ml-1 text-xs font-normal text-muted-foreground">Hoje</span>
             </h2>
@@ -239,7 +239,7 @@ const HomeHabitsCard = ({ panelOnDesktop = false }: HomeHabitsCardProps = {}) =>
           </div>
           <div className={`grid transition-[grid-template-rows] ${ease} ${panelOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
             <div className="min-h-0 overflow-hidden">
-              {list}
+              <div className="pt-2">{list}</div>
               <div className="pt-2">{seeAll}</div>
             </div>
           </div>
