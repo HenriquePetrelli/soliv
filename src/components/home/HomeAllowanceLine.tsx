@@ -1,45 +1,60 @@
-import { Link } from 'react-router-dom';
-import { CalendarCheck, Sparkles, Ticket, type LucideIcon } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, CalendarCheck, Sparkles, Ticket, type LucideIcon } from 'lucide-react';
 import SosIcon from '@/components/icons/SosIcon';
 import { useOptionalSubscription } from '@/contexts/SubscriptionContext';
 import { homeAllowance } from '@/lib/homeAllowance';
 import { hasPaidPlan } from '@/lib/plans';
+import { openSosPrompt } from '@/lib/sosPrompt';
 import { cn } from '@/lib/utils';
 
 /*
  * O que ainda dá para usar no mês, no topo da home: SOS, consulta agendada
- * (Flex e Completo) e os avulsos comprados. Cada item tem número em destaque
- * e uma legenda, que quebra a linha quando falta largura (nunca é cortada); o
- * que já foi usado fica apagado. Nome e renovação do plano ficam em Planos,
- * não aqui. No plano grátis, um convite discreto para os planos.
+ * (Flex e Completo) e os avulsos comprados. Cada item é um cartão baixo,
+ * tocável por inteiro, com uma flecha: o SOS abre a confirmação do SOS (nunca
+ * pede direto) e os outros abrem Consultas. O que já foi usado fica apagado,
+ * mas continua tocável: as duas telas oferecem o avulso quando a cota acabou.
+ * Nome e renovação do plano ficam em Planos, não aqui. No plano grátis, um
+ * convite discreto para os planos.
  */
 
 interface StatProps {
   label: string;
   value: number;
-  caption: string;
+  /** Detalhe lido pelo leitor de tela e mostrado ao parar o mouse. */
+  hint: string;
   icon: LucideIcon | typeof SosIcon;
-  tile: string;
+  onSelect: () => void;
+  sos?: boolean;
   used?: boolean;
   testId?: string;
 }
 
-const Stat = ({ label, value, caption, icon: Icon, tile, used, testId }: StatProps) => (
-  <div data-testid={testId} className={cn('flex min-w-0 items-start gap-3 px-3 py-3 sm:items-center sm:px-4', used && 'opacity-60')}>
-    <span className={cn('hidden h-9 w-9 shrink-0 place-items-center rounded-lg sm:grid', tile)}>
-      <Icon className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+const Stat = ({ label, value, hint, icon: Icon, onSelect, sos, used, testId }: StatProps) => (
+  <button
+    type="button"
+    data-testid={testId}
+    onClick={onSelect}
+    title={hint}
+    aria-label={`${value} ${label}, ${hint}`}
+    className="group relative flex min-h-12 min-w-0 flex-col justify-center gap-2 rounded-2xl border border-border bg-card px-2.5 py-2.5 text-left min-[360px]:px-3 shadow-sm transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] sm:flex-row sm:items-center sm:justify-start sm:gap-2.5 sm:px-3.5"
+  >
+    <Icon className={cn('h-5 w-5 shrink-0', !sos && 'text-primary', used && 'opacity-50')} aria-hidden="true" />
+    <span className={cn('flex min-w-0 flex-1 items-baseline gap-1 whitespace-nowrap min-[360px]:gap-1.5', used ? 'text-muted-foreground' : 'text-foreground')}>
+      <span className="text-2xl font-semibold leading-none tabular-nums">{value}</span>
+      <span className="text-sm font-medium sm:text-base">{label}</span>
     </span>
-    <p className="min-w-0">
-      <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-        <span className="text-xl font-semibold leading-none tabular-nums text-foreground">{value}</span>
-        <span className="text-sm font-medium text-foreground">{label}</span>
-      </span>
-      <span className="mt-1 block text-balance text-xs text-muted-foreground">{caption}</span>
-    </p>
-  </div>
+    <ArrowUpRight
+      className={cn(
+        'absolute right-2.5 top-2.5 h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none sm:static',
+        sos ? 'text-[hsl(var(--sos-secondary-active))] dark:text-[hsl(var(--sos-secondary))]' : 'text-primary',
+      )}
+      aria-hidden="true"
+    />
+  </button>
 );
 
 const HomeAllowanceLine = () => {
+  const navigate = useNavigate();
   const subscription = useOptionalSubscription();
   if (!subscription || subscription.loading) return null;
 
@@ -76,20 +91,23 @@ const HomeAllowanceLine = () => {
 
   const { sos, appointments, extras } = allowance;
   const extraTotal = extras.sos + extras.appointment;
-  const extraCaption =
+  const extraHint =
     extras.sos > 0 && extras.appointment > 0
       ? `${extras.sos} SOS e ${extras.appointment} ${extras.appointment === 1 ? 'consulta' : 'consultas'}`
       : extras.sos > 0
         ? extras.sos === 1 ? 'SOS comprado' : 'SOS comprados'
         : extras.appointment === 1 ? 'consulta comprada' : 'consultas compradas';
 
+  const openAppointments = () => navigate('/appointments');
+
   const stats: StatProps[] = [
     {
       label: 'SOS',
       value: sos,
-      caption: sos > 0 ? 'disponível este mês' : 'cota do mês já usada',
+      hint: sos > 0 ? 'disponível este mês' : 'cota do mês já usada',
       icon: SosIcon,
-      tile: 'bg-sos-soft',
+      onSelect: openSosPrompt,
+      sos: true,
       used: sos === 0,
       testId: 'home-allowance',
     },
@@ -98,9 +116,9 @@ const HomeAllowanceLine = () => {
     stats.push({
       label: 'consulta',
       value: appointments,
-      caption: appointments > 0 ? 'disponível este mês' : 'cota do mês já usada',
+      hint: appointments > 0 ? 'disponível este mês' : 'cota do mês já usada',
       icon: CalendarCheck,
-      tile: 'bg-primary/10 text-primary',
+      onSelect: openAppointments,
       used: appointments === 0,
     });
   }
@@ -108,9 +126,10 @@ const HomeAllowanceLine = () => {
     stats.push({
       label: extraTotal === 1 ? 'avulso' : 'avulsos',
       value: extraTotal,
-      caption: extraCaption,
+      hint: extraHint,
       icon: Ticket,
-      tile: 'bg-primary/10 text-primary',
+      // Só avulsos de SOS: nada a agendar.
+      onSelect: extras.appointment > 0 ? openAppointments : openSosPrompt,
       testId: 'home-allowance-extras',
     });
   }
@@ -118,7 +137,7 @@ const HomeAllowanceLine = () => {
   return (
     <section
       aria-label="Disponível para usar"
-      className="grid divide-x divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+      className="grid gap-2 sm:gap-3"
       style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}
     >
       {stats.map((stat) => (

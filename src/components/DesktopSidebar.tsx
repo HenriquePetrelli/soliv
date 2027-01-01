@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SosIcon from '@/components/icons/SosIcon';
-import Wordmark from '@/components/Wordmark';
+import LogoMark from '@/components/LogoMark';
 import { useAuth } from '@/contexts/AuthContext';
 import { preloadRoute } from '@/lib/routePreload';
 
@@ -38,9 +38,9 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ onSOSClick }) =>
 
   return (
     <aside className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 md:bg-sidebar md:text-sidebar-foreground md:border-r md:border-sidebar-border">
-      {/* Nome "veliv" (a logo fica no cabeçalho, ao centro) */}
-      <div className="flex items-center justify-center p-6 border-b border-secondary-foreground/15">
-        <Wordmark className="h-9 text-primary" />
+      {/* Logo, como no psicólogo e no admin (o nome "veliv" fica no cabeçalho, ao centro) */}
+      <div className="flex items-center justify-center p-4 border-b border-secondary-foreground/15">
+        <LogoMark alt="Veliv" className="h-16" />
       </div>
 
       {/* Navigation */}
