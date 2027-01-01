@@ -1,7 +1,7 @@
 import { Ban, CigaretteOff, Coffee, Droplets, Footprints, Moon, Pill, Smartphone, Smile, UtensilsCrossed, WineOff, type LucideIcon } from 'lucide-react';
 import { isLimitHabit, type HabitKind } from '@/lib/habits';
 
-/** Ícone de cada hábito. A cor não é do hábito: vem da situação (habitTone). */
+/** Ícone de cada hábito. A cor não é do hábito: vem do progresso (habitIconColor, quitTone). */
 export const HABIT_ICONS: Record<HabitKind, LucideIcon> = {
   water: Droplets,
   sleep: Moon,
@@ -18,10 +18,10 @@ export const HABIT_ICONS: Record<HabitKind, LucideIcon> = {
 
 /** Cores do ícone e do quadrado atrás dele. */
 export const NEUTRAL_TONE = { color: 'hsl(var(--icon-neutral))', soft: 'hsl(var(--icon-neutral-tile))' };
-export const SUCCESS_TONE = { color: 'hsl(var(--primary))', soft: 'hsl(var(--primary) / 0.1)' };
+const PROGRESS_TONE = { color: 'hsl(var(--primary))', soft: 'hsl(var(--primary) / 0.1)' };
 
-/** Ícone neutro; na cor principal quando o hábito teve sucesso. */
-export const habitTone = (success: boolean) => (success ? SUCCESS_TONE : NEUTRAL_TONE);
+/** Hábito que a pessoa está largando: neutro no primeiro dia; depois, na cor da barra do próximo marco. */
+export const quitTone = (days: number) => (days > 0 ? PROGRESS_TONE : NEUTRAL_TONE);
 
 /**
  * Meta do dia cumprida. Hábito de limite (cafeína, tela) não conta: ficar
@@ -47,3 +47,7 @@ export const progressColor = (kind: HabitKind, total: number, goal: number, dayE
   }
   return total >= goal ? 'hsl(var(--progress-success))' : 'hsl(var(--primary))';
 };
+
+/** Ícone do hábito do dia: neutro com a barra vazia; com progresso, na mesma cor da barra. */
+export const habitIconColor = (kind: HabitKind, total: number, goal: number) =>
+  total > 0 ? progressColor(kind, total, goal) : NEUTRAL_TONE.color;

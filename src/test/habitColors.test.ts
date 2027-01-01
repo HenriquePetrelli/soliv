@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { NEUTRAL_TONE, SUCCESS_TONE, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
+import { NEUTRAL_TONE, habitIconColor, progressColor, quitTone } from '@/components/habits/habitVisuals';
 
 const primary = 'hsl(var(--primary))';
 const success = 'hsl(var(--progress-success))';
@@ -22,9 +22,17 @@ describe('cores dos hábitos', () => {
     expect(progressColor('caffeine', 400, 400, true)).toBe(success);
   });
 
-  it('ícone neutro, na cor principal só com sucesso', () => {
-    expect(habitTone(isGoalReached('water', 500, 2000))).toBe(NEUTRAL_TONE);
-    expect(habitTone(isGoalReached('water', 2000, 2000))).toBe(SUCCESS_TONE);
-    expect(habitTone(isGoalReached('caffeine', 0, 400))).toBe(NEUTRAL_TONE);
+  it('ícone neutro com a barra vazia e na cor da barra quando há progresso', () => {
+    expect(habitIconColor('water', 0, 2000)).toBe(NEUTRAL_TONE.color);
+    expect(habitIconColor('caffeine', 0, 400)).toBe(NEUTRAL_TONE.color);
+    expect(habitIconColor('water', 500, 2000)).toBe(primary);
+    expect(habitIconColor('water', 2000, 2000)).toBe(success);
+    expect(habitIconColor('caffeine', 340, 400)).toBe(warning);
+    expect(habitIconColor('caffeine', 401, 400)).toBe(danger);
+  });
+
+  it('largando: ícone na cor principal a partir de 1 dia', () => {
+    expect(quitTone(0)).toBe(NEUTRAL_TONE);
+    expect(quitTone(1).color).toBe(primary);
   });
 });

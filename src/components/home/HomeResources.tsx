@@ -5,30 +5,29 @@ interface Resource {
   icon: LucideIcon;
   title: string;
   to: string;
-  tone: string;
 }
 
 /*
  * Atalhos de "Seus recursos", em dois grupos: o que ajuda na hora e o que se
- * faz aos poucos. A cor de cada um (--res-* em index.css) fica só no ícone.
+ * faz aos poucos. A cor (--resource-* em index.css) é uma só e fica no ícone.
  */
 const GROUPS: { id: string; title: string; items: Resource[] }[] = [
   {
     id: 'agora',
     title: 'Para agora',
     items: [
-      { icon: Activity, title: 'Respiração Guiada', to: '/breathing', tone: 'breath' },
-      { icon: Headphones, title: 'Sons Terapêuticos', to: '/sounds', tone: 'sounds' },
-      { icon: ShieldCheck, title: 'Plano de Segurança', to: '/safety-plan', tone: 'safety' },
+      { icon: Activity, title: 'Respiração Guiada', to: '/breathing' },
+      { icon: Headphones, title: 'Sons Terapêuticos', to: '/sounds' },
+      { icon: ShieldCheck, title: 'Plano de Segurança', to: '/safety-plan' },
     ],
   },
   {
     id: 'dia-a-dia',
     title: 'Para o dia a dia',
     items: [
-      { icon: BookOpen, title: 'Meu Diário', to: '/journal', tone: 'journal' },
-      { icon: Sprout, title: 'Melhorar hábitos', to: '/habitos', tone: 'habits' },
-      { icon: Users2, title: 'Grupos de Apoio', to: '/support-groups', tone: 'groups' },
+      { icon: BookOpen, title: 'Meu Diário', to: '/journal' },
+      { icon: Sprout, title: 'Melhorar hábitos', to: '/habitos' },
+      { icon: Users2, title: 'Grupos de Apoio', to: '/support-groups' },
     ],
   },
 ];
@@ -44,7 +43,7 @@ const HomeResources = () => {
             {group.title}
           </h3>
           <ul aria-labelledby={`recursos-${group.id}`} className="grid auto-rows-fr grid-cols-3 gap-2 lg:gap-2.5">
-            {group.items.map(({ icon: Icon, title, to, tone }) => (
+            {group.items.map(({ icon: Icon, title, to }) => (
               <li key={to} className="min-w-0">
                 <button
                   type="button"
@@ -52,8 +51,7 @@ const HomeResources = () => {
                   className="flex h-full w-full flex-col items-center gap-2 rounded-2xl border border-border bg-card px-1 pb-2 pt-3 text-center transition-[transform,box-shadow] duration-200 hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-muted/40 lg:pt-3.5"
                 >
                   <span
-                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] lg:h-[46px] lg:w-[46px]"
-                    style={{ backgroundColor: `hsl(var(--res-${tone}-tile))`, color: `hsl(var(--res-${tone}-icon))` }}
+                    className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-[hsl(var(--resource-tile))] text-[hsl(var(--resource-icon))] lg:h-[46px] lg:w-[46px]"
                   >
                     <Icon className="h-6 w-6" strokeWidth={2.1} aria-hidden="true" />
                   </span>

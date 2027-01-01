@@ -1,7 +1,7 @@
 import { Check, Flame, MoonStar, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ProgressRing from '@/components/habits/ProgressRing';
-import { HABIT_ICONS, habitTone, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
+import { HABIT_ICONS, habitIconColor, isGoalReached, progressColor } from '@/components/habits/habitVisuals';
 import { cn } from '@/lib/utils';
 import {
   HABIT_CATALOG,
@@ -52,7 +52,7 @@ const DailyHabitCard = ({ habit, events, onLog, onOpen, onToggleOffline, compact
           size={compact ? 56 : 68}
           label={`${habitTitle(habit)}: ${Math.round((total / goal) * 100)}% ${limit ? 'do limite' : 'da meta'}`}
         >
-          <Icon className={compact ? 'h-5 w-5' : 'h-6 w-6'} style={{ color: habitTone(done).color }} aria-hidden="true" />
+          <Icon className={compact ? 'h-5 w-5' : 'h-6 w-6'} style={{ color: habitIconColor(habit.kind, total, goal) }} aria-hidden="true" />
         </ProgressRing>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground">{habitTitle(habit)}</p>
