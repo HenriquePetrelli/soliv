@@ -1,6 +1,6 @@
 # Fase 7 — Wordmark, splash e assets
 
-> **Atualização (2026-12-31):** a logo passou a ser o dente-de-leão "Ao vento". O que está abaixo sobre a logo antiga é histórico; o atual está em `guia-de-marca.md`, seção 3.
+> **Atualização (2027-01-02):** a logo passou a ser o dente-de-leão "Esfera ao vento" e a pasta `docs/visual/assets/`, com os ícones da logo antiga, foi removida (os ícones ficam em `android/` e `ios/`). O que está abaixo sobre a logo antiga é histórico; o atual está em `guia-de-marca.md`, seção 3.
 
 Feito em 2026-09-19. Reformulada pela Fase 1 (logo mantido, sem ícone novo) — a fase virou reaproveitar o logo atual nos formatos que faltam, e resolver o wordmark.
 
