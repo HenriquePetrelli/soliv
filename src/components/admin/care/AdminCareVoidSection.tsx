@@ -81,7 +81,7 @@ const AdminCareVoidSection = ({ kind, id }: { kind: CareKind; id: string }) => {
   if (status.voided_at) {
     return (
       <div className="space-y-1 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm" data-testid="care-voided">
-        <p className="font-medium text-destructive">Anulado pela auditoria em {formatDateTime(status.voided_at)}</p>
+        <p className="font-medium text-destructive">Anulado em {formatDateTime(status.voided_at)}</p>
         {status.voided_by_email && <p className="text-muted-foreground">Por {status.voided_by_email}</p>}
         {status.void_reason && <p className="whitespace-pre-wrap text-foreground">{status.void_reason}</p>}
       </div>

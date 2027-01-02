@@ -2,7 +2,7 @@ import { endOfDay, format, startOfDay } from 'date-fns';
 import type { DateRange } from 'react-day-picker';
 import type { Appointment } from '@/hooks/useAppointments';
 import { canRateAppointment, RATING_WINDOW_DAYS } from '@/lib/appointmentRating';
-import { canReportConsultationProblem } from '@/lib/consultationProblem';
+import { canReportConsultationProblem, canReportSosProblem } from '@/lib/consultationProblem';
 import { END_REASONS, describeEndReason } from '@/lib/emergencyEndReasons';
 import { formatDuration, waitSeconds, type SosHistoryRow } from '@/lib/sosHistory';
 
@@ -120,7 +120,7 @@ export const sosToCare = (
       !!psychologist &&
       !NOT_RATEABLE.includes(row.end_reason ?? '') &&
       now - new Date(row.created_at).getTime() <= RATING_WINDOW_DAYS * 24 * 60 * 60 * 1000,
-    canReportProblem: false,
+    canReportProblem: canReportSosProblem(row, now),
   };
 };
 

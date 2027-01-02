@@ -40,7 +40,7 @@ O psicólogo vê o pendente, a prévia do mês em andamento, o pago e os comprov
 3. **Pagar**: o admin faz o PIX e, no painel, toca em "Confirmar". Informa o **E2E** (32 caracteres, obrigatório) e, se quiser, o comprovante (imagem ou PDF até 5 MB).
 4. **Confirmar** (`confirm-payment` → `confirm_psychologist_payout`, numa operação só no banco): só confirma se o valor pendente ainda for o que o admin viu. Marca cada item como pago (`paid_at`, `payment_log_id`), atualiza os totais e grava o registro com o E2E, tudo junto. Assim, dois cliques ou duas abas não pagam duas vezes, atendimentos novos no meio do caminho não entram sem ser vistos, e o repasse nunca fica pago sem o E2E registrado. E2E já usado é recusado (índice único).
 5. **Psicólogo** vê em "Repasses recebidos" o E2E para conferir no extrato e o comprovante (link temporário).
-6. **Consulta interrompida** (ficha 04): enquanto o item não foi pago, marcar "Consulta interrompida" tira a consulta do repasse (mesmo depois da sincronização semanal) e o pendente é recalculado. Depois de paga, só pelo suporte. Antes, bastava a consulta ter sido sincronizada para o app recusar.
+6. **Consulta interrompida** (ficha 04) e **SOS interrompido** (ficha 02, mesma regra): enquanto o item não foi pago, marcar "Consulta interrompida" tira a consulta do repasse (mesmo depois da sincronização semanal) e o pendente é recalculado. Depois de paga, só pelo suporte. Antes, bastava a consulta ter sido sincronizada para o app recusar.
 
 ## Regras
 

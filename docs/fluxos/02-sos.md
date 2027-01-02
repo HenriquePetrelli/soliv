@@ -64,6 +64,8 @@ Mesma fila, mesmo aceite, mesmo endereço da sala; a tela é uma conversa em tel
 ### 5. Depois
 - Acompanhamento: 24 h depois, o paciente recebe uma mensagem de cuidado (`queue_sos_followups`).
 - O psicólogo recebe R$ 40 por SOS concluído no repasse mensal, se a chamada teve pelo menos 5 minutos com os dois conectados (ficha 09). **Por mensagem**: pelo menos 5 min entre a primeira resposta do psicólogo e o fim, com pelo menos 3 respostas dele e uma mensagem do paciente.
+- **Relatar problema** (paciente): em Meu progresso → Histórico de consultas → SOS → Detalhes, até 48 h depois do início, só em SOS atendido e já encerrado. O psicólogo é avisado; o relato sozinho não devolve nada.
+- **SOS interrompido** (psicólogo): no histórico dele, com o mesmo prazo. O SOS ganha o selo "Anulado" (`voided_at`, status igual), volta para o paciente, que é avisado, e sai do repasse. É recusado se já foi pago. O que já tinha voltado sozinho ao encerrar não volta de novo (`sos_already_returned`). Os dois usam `report_sos_problem`; os relatos ficam em `appointment_problem_reports`.
 
 ## Regras
 

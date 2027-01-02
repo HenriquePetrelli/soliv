@@ -27,7 +27,7 @@ Também tem atalho para os questionários (ficha 13).
 | `/statistics` | Meu progresso |
 | `/achievements` | Conquistas: nível, "Quase lá", medalhas por grupo |
 | `/statistics/activity-history` | Histórico completo de atividades, hábitos e questionários (sem SOS) |
-| `/statistics/consultations` | Histórico de consultas. "Consultas agendadas" e "SOS" têm a mesma lista, filtros (psicólogo e período), detalhes, avaliação e arquivos PDF/CSV (`CareHistory.tsx`). "Relatar problema" só nas agendadas (ficha 04) |
+| `/statistics/consultations` | Histórico de consultas. "Consultas agendadas" e "SOS" têm a mesma lista, filtros (psicólogo e período), detalhes, avaliação e arquivos PDF/CSV (`CareHistory.tsx`). "Relatar problema" nos dois, até 48 h depois (fichas 02 e 04) |
 
 ## Como funciona
 
