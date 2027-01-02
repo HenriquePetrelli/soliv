@@ -790,9 +790,9 @@ export const ProfileSkeleton = () => (
   </div>
 );
 
-/** Consultas: cartão "Agendar Nova Consulta" + próximas + histórico. */
+/** Consultas: cartão "Agendar Nova Consulta" + próximas + botão do histórico. */
 export const AppointmentsSkeleton = () => (
-  <div className="space-y-4" aria-busy="true" aria-label="Carregando">
+  <div className="space-y-6" aria-busy="true" aria-label="Carregando">
     <Card className="border-border/60">
       <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex flex-1 items-center gap-3">
@@ -806,7 +806,7 @@ export const AppointmentsSkeleton = () => (
       </CardContent>
     </Card>
     <SkeletonSectionCard rows={2} accent="primary" />
-    <SkeletonSectionCard rows={6} filters />
+    <Skeleton className="h-11 w-full rounded-lg" />
   </div>
 );
 

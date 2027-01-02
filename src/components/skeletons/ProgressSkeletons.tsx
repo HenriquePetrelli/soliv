@@ -172,8 +172,11 @@ export const RecentActivitiesSkeleton = () => (
 export const StatisticsSkeleton = () => (
   <div className="space-y-6" aria-busy="true" aria-label="Carregando">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
+      <div className="sm:col-span-2">
+        <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
+      </div>
       <ProgressTileSkeleton title="w-36" subtitle="w-40" />
+      <ProgressTileSkeleton title="w-44" subtitle="w-52" />
       <ProgressTileSkeleton title="w-44" subtitle="w-52" />
       <ProgressTileSkeleton title="w-36" subtitle="w-60" />
     </div>

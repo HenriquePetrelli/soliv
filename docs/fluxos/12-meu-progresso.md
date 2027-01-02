@@ -14,6 +14,7 @@
 - metas da semana e desafios de 7 dias;
 - visão geral de atividades;
 - conquistas;
+- histórico de consultas;
 - histórico completo.
 
 Também tem atalho para os questionários (ficha 13).
@@ -26,6 +27,7 @@ Também tem atalho para os questionários (ficha 13).
 | `/statistics` | Meu progresso |
 | `/achievements` | Conquistas: nível, "Quase lá", medalhas por grupo |
 | `/statistics/activity-history` | Histórico completo de atividades, hábitos e questionários |
+| `/statistics/consultations` | Histórico de consultas: filtros, detalhes, "Avaliar", "Relatar problema" e exportar (ficha 04) |
 
 ## Como funciona
 
@@ -60,7 +62,7 @@ Ao abrir o app, `update_patient_streak` atualiza a sequência no **horário de B
 
 ## Onde está no código
 
-- **Telas**: `src/pages/Statistics.tsx`, `Achievements.tsx`, `ActivityHistory.tsx`, `HomeContent.tsx`.
+- **Telas**: `src/pages/Statistics.tsx`, `Achievements.tsx`, `ActivityHistory.tsx`, `ConsultationHistory.tsx`, `HomeContent.tsx`.
 - **Componentes**: `src/components/progress/` (`MoodTrendChart`, `MoodAreaChart`, `InsightsCard`, `QuestionnairesCard`, `FeedList`, `ProgressSection`), `src/components/goals/`, `src/components/achievements/`, `src/components/MoodAccordion.tsx`.
 - **Hooks**: `useMoodLog`, `usePatientMoodHistory`, `usePatientStatistics`, `usePatientEngagementMetrics`, `useWeeklyGoals`, `useAchievements`, `useActivityFeed`, `useQuarterlyActivities`.
 - **Regras puras**: `src/lib/achievementRules.ts`, `challenges.ts`, `activityFeed.ts`, `insights.ts`.

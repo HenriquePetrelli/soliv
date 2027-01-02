@@ -4,6 +4,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  CalendarCheck,
   ChevronRight,
   ClipboardList,
   Clock,
@@ -33,7 +34,7 @@ import { OverviewSkeleton, ProgressTileSkeleton, RecentActivitiesSkeleton } from
 
 /**
  * Meu Progresso, de cima para baixo:
- * 1. atalhos (sequência, conquistas, questionários, histórico), todos iguais;
+ * 1. atalhos (sequência na largura toda; conquistas, questionários e históricos);
  * 2. como estou (humor e padrões);
  * 3. o que estou praticando (metas da semana);
  * 4. números (visão geral) e o que fiz por último.
@@ -88,15 +89,17 @@ const Statistics = () => {
     <div className="space-y-6">
       {/* 1. Atalhos */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Resumo">
-        {statisticsLoading ? (
-          <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
-        ) : (
-          <ProgressTile
-            icon={Flame}
-            title={`${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}`}
-            subtitle={streak > 0 ? "Continue firme na sua jornada" : "Use o app hoje para começar a sequência"}
-          />
-        )}
+        <div className="sm:col-span-2">
+          {statisticsLoading ? (
+            <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
+          ) : (
+            <ProgressTile
+              icon={Flame}
+              title={`${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}`}
+              subtitle={streak > 0 ? "Continue firme na sua jornada" : "Use o app hoje para começar a sequência"}
+            />
+          )}
+        </div>
         {achievementsLoading ? (
           <ProgressTileSkeleton title="w-36" subtitle="w-40" />
         ) : (
@@ -108,6 +111,16 @@ const Statistics = () => {
           />
         )}
         <QuestionnairesCard />
+        {achievementsLoading ? (
+          <ProgressTileSkeleton title="w-44" subtitle="w-52" />
+        ) : (
+          <ProgressTile
+            icon={CalendarCheck}
+            title="Histórico de consultas"
+            subtitle="Consultas realizadas e canceladas"
+            onClick={() => navigate("/statistics/consultations")}
+          />
+        )}
         {achievementsLoading ? (
           <ProgressTileSkeleton title="w-36" subtitle="w-60" />
         ) : (

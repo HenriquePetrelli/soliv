@@ -2,17 +2,17 @@ import { tierHasAppointments } from "@/lib/plans";
 import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Plus, Calendar, IdCard } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Plus, Calendar, ChevronRight, History, IdCard } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import ExtraPurchaseDialog from '@/components/ExtraPurchaseDialog';
 import { AppointmentScheduler } from '@/components/appointments/AppointmentScheduler';
 import { UpcomingAppointments } from '@/components/appointments/UpcomingAppointments';
-import { AppointmentHistory } from '@/components/appointments/AppointmentHistory';
 import { useSubscription } from '@/contexts/SubscriptionContext';
 import { useIdentityVerification } from '@/contexts/IdentityVerificationContext';
 
 
 const Appointments = () => {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { subscriptionTier, canScheduleAppointment, planCanScheduleAppointment, planAppointmentReason, extraCredits, checkSubscription } = useSubscription();
   const [showScheduler, setShowScheduler] = useState(false);
@@ -125,9 +125,16 @@ const Appointments = () => {
         {/* Upcoming Appointments */}
         <UpcomingAppointments />
 
-        {/* Consultation History */}
-        <AppointmentHistory />
-
+        {/* O histórico fica em Meu progresso */}
+        <Button
+          variant="outline"
+          className="h-11 w-full gap-2"
+          onClick={() => navigate('/statistics/consultations', { state: { from: '/appointments' } })}
+        >
+          <History className="h-4 w-4" aria-hidden="true" />
+          Ver histórico de consultas
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
 
       <ExtraPurchaseDialog
         kind="appointment"

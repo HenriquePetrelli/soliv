@@ -14,7 +14,6 @@ const toastMock = vi.fn();
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: toastMock }) }));
 vi.mock('@/components/appointments/AppointmentScheduler', () => ({ AppointmentScheduler: () => <div>agenda aberta</div> }));
 vi.mock('@/components/appointments/UpcomingAppointments', () => ({ UpcomingAppointments: () => null }));
-vi.mock('@/components/appointments/AppointmentHistory', () => ({ AppointmentHistory: () => null }));
 
 const subscription = {
   subscribed: false,
