@@ -91,7 +91,7 @@ Toda devolução da consulta do mês (cancelar, recusar, expirar, não realizada
 
 ## Onde está no código
 
-- **Telas e componentes**: `src/pages/Appointments.tsx`, `src/components/appointments/` (`AppointmentForm`, `PsychologistSelection`, `AppointmentHistory`, `CancelAppointmentDialog`, `ConsultationVideoCall`, `ReportConsultationProblemDialog`), `src/components/psychologist/ConsultationHistory.tsx`.
+- **Telas e componentes**: `src/pages/Appointments.tsx`, `src/components/appointments/` (`AppointmentForm`, `PsychologistSelection`, `../care/CareHistory`, `CancelAppointmentDialog`, `ConsultationVideoCall`, `ReportConsultationProblemDialog`), `src/components/psychologist/ConsultationHistory.tsx`.
 - **Hooks**: `useAppointmentUpdates` (atualiza as listas), `useAppointments`, `useAvailableTimeSlots`, `usePsychologistSchedule`, `useAppointmentVideoCall`, `usePendingCallFeedback`.
 - **Regras puras**: `src/lib/appointmentCancellation.ts`, `appointmentRating.ts`, `consultationWindow.ts`, `consultationProblem.ts`, `bookingRules.ts`.
 - **Edge functions**: `appointments` (criar e listar), `psychologist-schedule` (aceitar, recusar, propor, concluir), `auto-decline-appointments`, `send-appointment-notification`, `notification-push`.
