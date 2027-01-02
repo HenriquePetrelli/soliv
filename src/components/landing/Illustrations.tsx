@@ -495,9 +495,9 @@ export const PsychologistScreen = () => (
       <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
         <p className="text-sm font-semibold text-foreground">Novo pedido</p>
         <p className="mt-0.5 text-xs text-muted-foreground">Quinta, 17 · 19:00 · 50 min</p>
-        <div className="mt-3 flex gap-2 text-xs font-semibold">
+        <div className="mt-3 flex gap-2 whitespace-nowrap text-xs font-semibold">
           <span className="flex-1 rounded-full bg-primary py-2 text-center text-primary-foreground">Aceitar</span>
-          <span className="flex-1 rounded-full border border-border py-2 text-center text-foreground">Outro horário</span>
+          <span className="flex-[1.3] rounded-full border border-border py-2 text-center text-foreground">Propor outro</span>
         </div>
       </div>
       <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
