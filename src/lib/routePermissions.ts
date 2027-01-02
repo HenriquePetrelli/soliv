@@ -37,6 +37,7 @@ export const ROUTE_PERMISSIONS = {
     '/notifications',
     '/statistics',
     '/statistics/activity-history',
+    '/statistics/consultations', // histórico de consultas
     '/achievements',
     '/subscription-plans',
     '/subscription-success',

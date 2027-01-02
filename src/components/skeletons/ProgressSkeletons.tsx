@@ -28,11 +28,23 @@ const IconAndText = ({ title = "w-36", subtitle = "w-48", extra }: { title?: str
   </>
 );
 
-/** Atalho do topo (ProgressTile). `chevron` só nos que abrem outra tela. */
-export const ProgressTileSkeleton = ({ chevron = true, title, subtitle }: { chevron?: boolean; title?: string; subtitle?: string }) => (
+/** Dias seguidos (StreakCard): número grande, texto e ícone. */
+export const StreakCardSkeleton = () => (
+  <div className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <Skeleton className="h-12 w-12 shrink-0 rounded-lg" />
+    <div className="min-w-0 flex-1">
+      <TextLine line="h-5" bar="h-4" width="w-28" />
+      <TextLine line="h-5" bar="h-3" width="w-40" />
+    </div>
+    <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+  </div>
+);
+
+/** Atalho do topo (ProgressTile). */
+export const ProgressTileSkeleton = ({ title, subtitle }: { title?: string; subtitle?: string }) => (
   <div className="flex h-full w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
     <IconAndText title={title} subtitle={subtitle} />
-    {chevron && <Skeleton className="h-4 w-4 shrink-0 rounded" />}
+    <Skeleton className="h-4 w-4 shrink-0 rounded" />
   </div>
 );
 
@@ -172,8 +184,11 @@ export const RecentActivitiesSkeleton = () => (
 export const StatisticsSkeleton = () => (
   <div className="space-y-6" aria-busy="true" aria-label="Carregando">
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
+      <div className="sm:col-span-2">
+        <StreakCardSkeleton />
+      </div>
       <ProgressTileSkeleton title="w-36" subtitle="w-40" />
+      <ProgressTileSkeleton title="w-44" subtitle="w-52" />
       <ProgressTileSkeleton title="w-44" subtitle="w-52" />
       <ProgressTileSkeleton title="w-36" subtitle="w-60" />
     </div>

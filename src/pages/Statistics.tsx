@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
   BarChart3,
   BookOpen,
+  CalendarCheck,
   ChevronRight,
   ClipboardList,
   Clock,
-  Flame,
   History,
   Music,
   Sprout,
@@ -27,13 +27,14 @@ import WeeklyGoalsSection from "@/components/goals/WeeklyGoalsSection";
 import { MoodTrendChart } from "@/components/progress/MoodTrendChart";
 import InsightsCard from "@/components/progress/InsightsCard";
 import QuestionnairesCard from "@/components/progress/QuestionnairesCard";
+import StreakCard from "@/components/progress/StreakCard";
 import FeedList from "@/components/progress/FeedList";
 import { ProgressSection, ProgressTile } from "@/components/progress/ProgressSection";
-import { OverviewSkeleton, ProgressTileSkeleton, RecentActivitiesSkeleton } from "@/components/skeletons/ProgressSkeletons";
+import { OverviewSkeleton, ProgressTileSkeleton, RecentActivitiesSkeleton, StreakCardSkeleton } from "@/components/skeletons/ProgressSkeletons";
 
 /**
  * Meu Progresso, de cima para baixo:
- * 1. atalhos (sequência, conquistas, questionários, histórico), todos iguais;
+ * 1. atalhos (sequência na largura toda; conquistas, questionários e históricos);
  * 2. como estou (humor e padrões);
  * 3. o que estou praticando (metas da semana);
  * 4. números (visão geral) e o que fiz por último.
@@ -44,7 +45,9 @@ const Statistics = () => {
   const { achievements, loading: achievementsLoading, checkAchievements } = useAchievements();
   const { journalEntriesCount, supportGroupParticipationCount, appointmentCompletionRate, loading: engagementLoading } =
     usePatientEngagementMetrics();
-  const { items: feed, loading: feedLoading } = useActivityFeed();
+  const { items: allFeed, loading: feedLoading } = useActivityFeed();
+  // SOS e consultas ficam só no Histórico de consultas.
+  const feed = useMemo(() => allFeed.filter((item) => item.icon !== "sos" && item.icon !== "appointment"), [allFeed]);
   const { habits, loading: habitsLoading } = useHabits();
   const { history: screenings, loading: screeningsLoading } = useScreenings();
 
@@ -66,7 +69,6 @@ const Statistics = () => {
   }, []);
 
   const achievedCount = achievements.filter((a) => a.achieved).length;
-  const streak = statistics?.streak_days || 0;
 
   const statCards = [
     {
@@ -88,15 +90,13 @@ const Statistics = () => {
     <div className="space-y-6">
       {/* 1. Atalhos */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Resumo">
-        {statisticsLoading ? (
-          <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
-        ) : (
-          <ProgressTile
-            icon={Flame}
-            title={`${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}`}
-            subtitle={streak > 0 ? "Continue firme na sua jornada" : "Use o app hoje para começar a sequência"}
-          />
-        )}
+        <div className="sm:col-span-2">
+          {statisticsLoading ? (
+            <StreakCardSkeleton />
+          ) : (
+            <StreakCard days={statistics?.streak_days ?? 0} lastActiveDate={statistics?.last_active_date} />
+          )}
+        </div>
         {achievementsLoading ? (
           <ProgressTileSkeleton title="w-36" subtitle="w-40" />
         ) : (
@@ -108,6 +108,16 @@ const Statistics = () => {
           />
         )}
         <QuestionnairesCard />
+        {achievementsLoading ? (
+          <ProgressTileSkeleton title="w-44" subtitle="w-52" />
+        ) : (
+          <ProgressTile
+            icon={CalendarCheck}
+            title="Histórico de consultas"
+            subtitle="Consultas agendadas e SOS"
+            onClick={() => navigate("/statistics/consultations")}
+          />
+        )}
         {achievementsLoading ? (
           <ProgressTileSkeleton title="w-36" subtitle="w-60" />
         ) : (

@@ -87,6 +87,7 @@ const Notifications = lazy(() => import("./pages/Notifications"));
 const Statistics = lazy(() => import("./pages/Statistics"));
 const Achievements = lazy(() => import("./pages/Achievements"));
 const ActivityHistory = lazy(() => import("./pages/ActivityHistory"));
+const ConsultationHistory = lazy(() => import("./pages/ConsultationHistory"));
 const SubscriptionPlans = lazy(() => import("./pages/SubscriptionPlans"));
 const SubscriptionSuccess = lazy(() => import("./pages/SubscriptionSuccess"));
 const ExtraPurchaseSuccess = lazy(() => import("./pages/ExtraPurchaseSuccess"));
@@ -380,6 +381,11 @@ const App = () => {
                   <Route path="/statistics/activity-history" element={
                     <RouteGuard allowedUserTypes={['patient']}>
                       <ActivityHistory />
+                    </RouteGuard>
+                  } />
+                  <Route path="/statistics/consultations" element={
+                    <RouteGuard allowedUserTypes={['patient']}>
+                      <ConsultationHistory />
                     </RouteGuard>
                   } />
                   <Route path="/subscription-plans" element={

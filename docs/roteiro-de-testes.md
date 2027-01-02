@@ -162,8 +162,8 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s03-15` Psicólogo → Encerrar ⇒ paciente avalia (nota + comentário)
 - [ ] `s03-17` Psicólogo sozinho → sair da sala ⇒ "Você saiu da sala"; consulta segue "Em andamento"
 - [ ] `s03-18` Ninguém conecta → 30 min após o fim ⇒ "Não realizada", consulta do mês volta
-- [ ] `s03-19` Paciente A → Consultas → Histórico → Avaliar ⇒ nota entra na média do psicólogo
-- [ ] `s03-20` Paciente A → Consultas → Histórico → Relatar problema ⇒ psicólogo é avisado
+- [ ] `s03-19` Paciente A → Meu progresso → Histórico de consultas → Avaliar ⇒ nota entra na média do psicólogo
+- [ ] `s03-20` Paciente A → Meu progresso → Histórico de consultas → Relatar problema ⇒ psicólogo é avisado
 - [ ] `s03-21` Psicólogo → Consultas → Histórico → Consulta interrompida ⇒ consulta do mês volta ao paciente
 - [ ] `s03-22` Psicólogo → Consultas → Histórico → Salvar resumo da sessão ⇒ salva sem mudar o status
 - [ ] `s03-24` Psicólogo → Consultas → consulta → Histórico do paciente ⇒ consultas anteriores e resumos

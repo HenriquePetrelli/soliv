@@ -3,6 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import SplashScreen from "@/components/SplashScreen";
 import PatientBottomNav from "@/components/PatientBottomNav";
 import PsychologistBottomNav from "@/components/psychologist/layout/PsychologistBottomNav";
+import { SkeletonSectionCard } from "@/components/skeletons/Skeletons";
 import { INSTRUMENTS } from "@/lib/screenings";
 import { HABIT_CATALOG, type HabitKind } from "@/lib/habits";
 import { soundsData } from "@/data/soundsData";
@@ -108,6 +109,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/appointments\/?$/, render: () => <AppointmentsSkeleton /> },
   { match: /^\/chat\/?$/, render: () => <ChatListSkeleton /> },
   { match: /^\/statistics\/activity-history/, render: () => screen("Histórico completo", <ActivityHistorySkeleton />) },
+  { match: /^\/statistics\/consultations/, render: () => screen("Histórico de consultas", <><div className="grid grid-cols-2 gap-2"><Skeleton className="h-11 rounded-full" /><Skeleton className="h-11 rounded-full" /></div><SkeletonSectionCard rows={6} accent="muted" filters /></>) },
   { match: /^\/statistics\/?$/, render: () => <StatisticsSkeleton /> },
   { match: /^\/notifications\/?$/, render: () => <NotificationsBodySkeleton /> },
 
