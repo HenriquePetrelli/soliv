@@ -11,10 +11,15 @@ const TREND_COPY = {
   up: { Icon: TrendingUp, text: 'Seu humor melhorou neste período.', color: 'text-success' },
   down: { Icon: TrendingDown, text: 'Seu humor caiu neste período. Conversar com um psicólogo pode ajudar.', color: 'text-destructive' },
   stable: { Icon: Minus, text: 'Seu humor se manteve estável neste período.', color: 'text-muted-foreground' },
+  low: { Icon: Minus, text: 'Seu humor se manteve baixo neste período. Conversar com um psicólogo pode ajudar.', color: 'text-destructive' },
 } as const;
+
+/** Estável com média abaixo disso (mais perto de "Mal" que de "Neutro") é humor baixo, não só estável. */
+const LOW_MOOD_AVERAGE = 2.5;
 
 export const MoodTrendChart = () => {
   const { entries, loading, average, trend } = usePatientMoodHistory(30);
+  const feedback = trend === 'stable' && average !== null && average < LOW_MOOD_AVERAGE ? 'low' : trend;
 
   if (loading) return <MoodTrendSkeleton />;
 
@@ -45,20 +50,20 @@ export const MoodTrendChart = () => {
               ))}
             </div>
 
-            {(average !== null || trend) && (
+            {(average !== null || feedback) && (
               <div className="flex flex-col gap-1.5 text-sm pt-2 border-t sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                 {average !== null && (
                   <span className="shrink-0 text-muted-foreground">
                     Humor médio: <span className="font-semibold text-foreground">{average.toFixed(1).replace('.', ',')} de 5</span>
                   </span>
                 )}
-                {trend && (
-                  <span className={`flex items-start gap-1.5 font-medium ${TREND_COPY[trend].color}`}>
+                {feedback && (
+                  <span className={`flex items-start gap-1.5 font-medium ${TREND_COPY[feedback].color}`}>
                     {(() => {
-                      const { Icon } = TREND_COPY[trend];
+                      const { Icon } = TREND_COPY[feedback];
                       return <Icon className="mt-0.5 h-4 w-4 shrink-0" />;
                     })()}
-                    {TREND_COPY[trend].text}
+                    {TREND_COPY[feedback].text}
                   </span>
                 )}
               </div>

@@ -52,4 +52,19 @@ describe('MoodTrendChart', () => {
     expect(screen.getByText('Seu humor melhorou neste período.')).toBeTruthy();
     expect(screen.queryByText('Nenhum registro de humor nos últimos 30 dias')).toBeNull();
   });
+
+  it.each([
+    [2, 'Seu humor se manteve baixo neste período. Conversar com um psicólogo pode ajudar.'],
+    [2.4, 'Seu humor se manteve baixo neste período. Conversar com um psicólogo pode ajudar.'],
+    [2.5, 'Seu humor se manteve estável neste período.'],
+    [4, 'Seu humor se manteve estável neste período.'],
+  ])('humor constante com média %s', (average, text) => {
+    currentEntries = [{ date: '2026-09-01', value: 2 }];
+    currentAverage = average;
+    currentTrend = 'stable';
+
+    render(<MoodTrendChart />);
+
+    expect(screen.getByText(text)).toBeTruthy();
+  });
 });
