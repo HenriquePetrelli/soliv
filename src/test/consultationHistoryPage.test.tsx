@@ -7,13 +7,13 @@ vi.mock('@/components/ExtraPurchaseDialog', () => ({ default: () => null }));
 vi.mock('@/components/PatientBottomNav', () => ({ default: () => null }));
 vi.mock('@/components/appointments/AppointmentScheduler', () => ({ AppointmentScheduler: () => null }));
 vi.mock('@/components/appointments/UpcomingAppointments', () => ({ UpcomingAppointments: () => null }));
-vi.mock('@/components/appointments/AppointmentHistory', () => ({ AppointmentHistory: () => <div>lista do histórico</div> }));
+vi.mock('@/components/care/CareHistory', () => ({
+  CareHistory: ({ kind }: { kind: string }) => <div>{kind === 'sos' ? 'lista do SOS' : 'lista do histórico'}</div>,
+}));
 vi.mock('@/contexts/SubscriptionContext', () => ({
   useSubscription: () => ({ subscriptionTier: null, extraCredits: { sos: 0, appointment: 0 }, checkSubscription: vi.fn() }),
 }));
 
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'pac-1' } }) }));
-vi.mock('@/components/sos/SosHistoryPanel', () => ({ SosHistoryPanel: ({ patientId }: { patientId: string }) => <div>sos de {patientId}</div> }));
 vi.mock('@/hooks/useActivityFeed', () => ({
   useActivityFeed: () => ({
     loading: false,
@@ -53,7 +53,7 @@ describe('histórico de consultas em Meu progresso', () => {
     renderAt('/statistics/consultations');
     expect(screen.getByText('lista do histórico')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'SOS' }));
-    expect(screen.getByText('sos de pac-1')).toBeInTheDocument();
+    expect(screen.getByText('lista do SOS')).toBeInTheDocument();
     expect(screen.queryByText('lista do histórico')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Consultas agendadas' }));
     expect(screen.getByText('lista do histórico')).toBeInTheDocument();

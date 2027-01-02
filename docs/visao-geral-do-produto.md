@@ -488,3 +488,4 @@ Navegação do paciente: menus lateral e inferior persistem entre Home, Chat, Co
 - 2027-01-02 — **Histórico de consultas em Meu progresso.** Saiu da tela Consultas, que fica com agendar, próximas consultas e o botão "Ver histórico de consultas". Tela própria em `/statistics/consultations`, com atalho em Meu progresso.
 - 2027-01-02 — **Dias seguidos com data de início.** O cartão de Meu progresso passa a mostrar o número grande e desde quando a sequência existe, sem meta nem limite de dias (`StreakCard.tsx`).
 - 2027-01-02 — **SOS no Histórico de consultas.** A tela ganha o filtro "Consultas agendadas" ou "SOS"; o Histórico completo deixa de mostrar o SOS.
+- 2027-01-02 — **Consultas agendadas e SOS iguais no histórico.** Mesma lista, filtros, detalhes e arquivos PDF/CSV. O filtro por mês virou filtro por período (primeiro e último dia).

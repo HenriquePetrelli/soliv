@@ -10,6 +10,10 @@ import { cn } from '@/lib/utils';
 export const VOIDED_APPOINTMENT_NOTE =
   'A auditoria da Veliv viu que esta consulta não aconteceu como deveria. Ela não contou e voltou para você agendar de novo, se quiser com outro psicólogo.';
 
+/** Explicação para o paciente no detalhe de um SOS anulado. */
+export const VOIDED_SOS_NOTE =
+  'A auditoria da Veliv viu que este atendimento não aconteceu como deveria. Ele não contou e o SOS voltou para você.';
+
 /** Explicação para o psicólogo no detalhe de um atendimento anulado. */
 export const VOIDED_PSYCHOLOGIST_NOTE =
   'A auditoria da Veliv anulou este atendimento: ele não entra no repasse (se já foi pago, o valor é descontado do próximo). Dúvidas, fale com o suporte.';

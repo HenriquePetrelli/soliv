@@ -2,14 +2,11 @@ import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import PageHeader from "@/components/PageHeader";
 import PatientBottomNav from "@/components/PatientBottomNav";
-import { AppointmentHistory } from "@/components/appointments/AppointmentHistory";
-import { SosHistoryPanel } from "@/components/sos/SosHistoryPanel";
-import { useAuth } from "@/contexts/AuthContext";
+import { CareHistory } from "@/components/care/CareHistory";
+import type { CareKind } from "@/lib/careHistory";
 import { cn } from "@/lib/utils";
 
-type Kind = "appointment" | "sos";
-
-const KINDS: { key: Kind; label: string }[] = [
+const KINDS: { key: CareKind; label: string }[] = [
   { key: "appointment", label: "Consultas agendadas" },
   { key: "sos", label: "SOS" },
 ];
@@ -17,8 +14,7 @@ const KINDS: { key: Kind; label: string }[] = [
 /** Histórico de atendimentos do paciente (agendados ou SOS), dentro de Meu progresso. */
 const ConsultationHistory = () => {
   const location = useLocation();
-  const { user } = useAuth();
-  const [kind, setKind] = useState<Kind>("appointment");
+  const [kind, setKind] = useState<CareKind>("appointment");
   // Quem chegou pelo botão de Consultas volta para Consultas.
   const fromAppointments = (location.state as { from?: string } | null)?.from === "/appointments";
 
@@ -48,11 +44,7 @@ const ConsultationHistory = () => {
               </button>
             ))}
           </div>
-          {kind === "sos" ? (
-            <SosHistoryPanel patientId={user?.id ?? null} title="Minhas solicitações SOS" />
-          ) : (
-            <AppointmentHistory />
-          )}
+          <CareHistory kind={kind} />
         </main>
       </div>
       <PatientBottomNav />
