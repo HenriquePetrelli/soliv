@@ -26,14 +26,14 @@ beforeEach(() => {
 describe('MoodTrendChart', () => {
   it('mostra o estado vazio quando não há histórico', () => {
     render(<MoodTrendChart />);
-    expect(screen.getByText('Ainda sem histórico de humor')).toBeTruthy();
+    expect(screen.getByText('Nenhum registro de humor nos últimos 30 dias')).toBeTruthy();
   });
 
   it('mostra skeleton enquanto carrega', () => {
     currentLoading = true;
     const { container } = render(<MoodTrendChart />);
     expect(container.querySelector('.animate-pulse')).toBeTruthy();
-    expect(screen.queryByText('Ainda sem histórico de humor')).toBeNull();
+    expect(screen.queryByText('Nenhum registro de humor nos últimos 30 dias')).toBeNull();
   });
 
   it('mostra a média e a tendência quando há histórico suficiente', () => {
@@ -48,8 +48,8 @@ describe('MoodTrendChart', () => {
 
     render(<MoodTrendChart />);
 
-    expect(screen.getByText('3.5/5')).toBeTruthy();
-    expect(screen.getByText('Seu humor está melhorando')).toBeTruthy();
-    expect(screen.queryByText('Ainda sem histórico de humor')).toBeNull();
+    expect(screen.getByText('3,5 de 5')).toBeTruthy();
+    expect(screen.getByText('Seu humor melhorou neste período.')).toBeTruthy();
+    expect(screen.queryByText('Nenhum registro de humor nos últimos 30 dias')).toBeNull();
   });
 });
