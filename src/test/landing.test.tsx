@@ -18,7 +18,7 @@ describe('Página de apresentação', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ajuda emocional na hora em que você precisa');
     const header = screen.getByRole('banner');
     expect(within(header).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', LOGIN_PATH);
-    expect(within(header).getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/signup-type');
+    expect(screen.getByRole('link', { name: 'Começar grátis' })).toHaveAttribute('href', '/patient-signup');
   });
 
   it('dá destaque ao SOS, com seção própria e atalho no topo', () => {
@@ -31,19 +31,34 @@ describe('Página de apresentação', () => {
     expect(screen.getByRole('link', { name: /Como funciona o SOS/ })).toHaveAttribute('href', '#sos');
   });
 
-  it('separa as vantagens do paciente e do psicólogo, cada uma com o seu cadastro', () => {
+  it('a escolha no começo troca a página inteira', () => {
     const { container } = render(
       <MemoryRouter>
         <Landing />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('link', { name: /Sou paciente.*Ver vantagens/ })).toHaveAttribute('href', '#pacientes');
-    expect(screen.getByRole('link', { name: /Sou psicólogo.*Ver vantagens/ })).toHaveAttribute('href', '#psicologos');
-    const patients = within(container.querySelector<HTMLElement>('section#pacientes')!);
-    const psychologists = within(container.querySelector<HTMLElement>('section#psicologos')!);
-    expect(patients.getByRole('link', { name: 'Criar conta de paciente' })).toHaveAttribute('href', '/patient-signup');
-    expect(psychologists.getByRole('link', { name: 'Criar conta de psicólogo' })).toHaveAttribute('href', '/psychologist-signup');
-    expect(psychologists.getByText(/repasse é mensal/)).toBeInTheDocument();
+    const toggle = within(screen.getByRole('group', { name: 'Escolha o seu perfil' }));
+    expect(toggle.getByRole('button', { name: 'Sou paciente' })).toHaveAttribute('aria-pressed', 'true');
+    expect(container.querySelector('section#pacientes')).not.toBeNull();
+    expect(container.querySelector('section#psicologos')).toBeNull();
+
+    fireEvent.click(toggle.getByRole('button', { name: 'Sou psicólogo' }));
+    expect(toggle.getByRole('button', { name: 'Sou psicólogo' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Atenda online');
+    expect(container.querySelector('section#psicologos')).not.toBeNull();
+    ['pacientes', 'sos', 'respire', 'planos'].forEach((id) => expect(container.querySelector(`section#${id}`)).toBeNull());
+    expect(container.querySelector('a[href="/patient-signup"]')).toBeNull();
+    expect(screen.getByText('Como e quando eu recebo?')).toBeInTheDocument();
+    expect(screen.queryByText('Posso usar de graça?')).toBeNull();
+  });
+
+  it.each(['/?para=psicologo', '/#psicologos'])('abre direto na página do psicólogo em %s', (url) => {
+    const { container } = render(
+      <MemoryRouter initialEntries={[url]}>
+        <Landing />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector('section#psicologos')).not.toBeNull();
   });
 
   it('deixa experimentar a respiração sem conta', () => {

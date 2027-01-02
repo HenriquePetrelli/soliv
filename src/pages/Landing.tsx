@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   BadgeCheck,
@@ -25,7 +25,6 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import LogoMark from '@/components/LogoMark';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Wordmark from '@/components/Wordmark';
 import SosIcon from '@/components/icons/SosIcon';
 import Reveal from '@/components/landing/Reveal';
@@ -39,22 +38,89 @@ import { cn } from '@/lib/utils';
  * Página de apresentação (antes do login), no navegador do computador e do
  * celular. No app instalado (Android/iOS) a rota "/" abre direto o login.
  *
- * Dois públicos, cada um com o seu caminho, como nas grandes plataformas de
- * terapia: topo (a promessa) → "Sou paciente" / "Sou psicólogo" → vantagens
- * do paciente e como começar → SOS (o diferencial) → respiração para
- * experimentar → planos → vantagens do psicólogo e como começar → dúvidas de
- * cada um → chamada final para os dois. No celular, a barra fixa embaixo
- * troca de botão conforme a parte da página. Nada de número inventado, nem
+ * Uma página para cada público. A escolha "Sou paciente" / "Sou psicólogo"
+ * fica no começo e troca tudo: topo, menu, seções, dúvidas e cadastro.
+ * Paciente: vantagens → SOS → respiração para experimentar → planos → dúvidas.
+ * Psicólogo: vantagens → como funciona o atendimento → como começar → dúvidas.
+ * A escolha fica no endereço (/?para=psicologo), para compartilhar o link
+ * certo e voltar do cadastro na mesma página. Nada de número inventado, nem
  * depoimento: é saúde mental.
  */
 
-const NAV = [
-  { href: '#pacientes', label: 'Para pacientes' },
-  { href: '#sos', label: 'SOS emocional' },
-  { href: '#planos', label: 'Planos' },
-  { href: '#psicologos', label: 'Para psicólogos' },
-  { href: '#perguntas', label: 'Dúvidas' },
+type Audience = 'paciente' | 'psicologo';
+
+interface NavItem {
+  href: string;
+  label: string;
+}
+
+const NAV: Record<Audience, NavItem[]> = {
+  paciente: [
+    { href: '#pacientes', label: 'Vantagens' },
+    { href: '#sos', label: 'SOS' },
+    { href: '#planos', label: 'Planos' },
+    { href: '#perguntas', label: 'Dúvidas' },
+  ],
+  psicologo: [
+    { href: '#psicologos', label: 'Vantagens' },
+    { href: '#atendimento', label: 'Atendimento' },
+    { href: '#como-comecar', label: 'Cadastro' },
+    { href: '#perguntas', label: 'Dúvidas' },
+  ],
+};
+
+const SIGNUP: Record<Audience, string> = {
+  paciente: '/patient-signup',
+  psicologo: '/psychologist-signup',
+};
+
+/** A escolha vem do endereço; links antigos com #psicologos também valem. */
+const useAudience = () => {
+  const [params, setParams] = useSearchParams();
+  const { hash } = useLocation();
+  const para = params.get('para');
+  const audience: Audience =
+    para === 'psicologo' || (para === null && hash === '#psicologos') ? 'psicologo' : 'paciente';
+  const choose = useCallback(
+    (next: Audience) => setParams({ para: next }, { replace: true, preventScrollReset: true }),
+    [setParams],
+  );
+  return { audience, choose };
+};
+
+const AUDIENCES: { value: Audience; label: string; Icon: LucideIcon }[] = [
+  { value: 'paciente', label: 'Sou paciente', Icon: HeartHandshake },
+  { value: 'psicologo', label: 'Sou psicólogo', Icon: Stethoscope },
 ];
+
+interface AudienceProps {
+  audience: Audience;
+  onChoose: (next: Audience) => void;
+}
+
+const AudienceToggle = ({ audience, onChoose, className }: AudienceProps & { className?: string }) => (
+  <div
+    role="group"
+    aria-label="Escolha o seu perfil"
+    className={cn('grid w-full max-w-sm grid-cols-2 gap-1 rounded-full border border-border bg-card p-1 shadow-md', className)}
+  >
+    {AUDIENCES.map(({ value, label, Icon }) => (
+      <button
+        key={value}
+        type="button"
+        aria-pressed={audience === value}
+        onClick={() => onChoose(value)}
+        className={cn(
+          'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          audience === value ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+        {label}
+      </button>
+    ))}
+  </div>
+);
 
 const SECTION_Y = 'scroll-mt-20 py-16 sm:py-24';
 
@@ -73,9 +139,10 @@ const SectionTitle = ({ eyebrow, title, text }: { eyebrow: string; title: string
 /* ------------------------------------------------------------------ */
 
 /** Marca no menu a seção que está no meio da tela. */
-const useActiveSection = (ids: string[]) => {
+const useActiveSection = (items: NavItem[]) => {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
+    setActive(null);
     if (typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(
       (entries) => {
@@ -86,21 +153,20 @@ const useActiveSection = (ids: string[]) => {
       // Uma faixa fina no meio da tela: só uma seção cruza por vez.
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
+    items.forEach(({ href }) => {
+      const el = document.getElementById(href.slice(1));
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, [ids]);
+  }, [items]);
   return active;
 };
 
-const NAV_IDS = NAV.map((n) => n.href.slice(1));
-
-const Header = () => {
+const Header = ({ audience, onChoose }: AudienceProps) => {
+  const nav = NAV[audience];
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const active = useActiveSection(NAV_IDS);
+  const active = useActiveSection(nav);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -118,54 +184,29 @@ const Header = () => {
           : 'border-b border-transparent bg-transparent',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a
-          href="#inicio"
-          className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Veliv, voltar ao início"
-        >
-          <LogoMark className="h-10" />
-          <Wordmark className="h-[24px] text-primary" />
-        </a>
-
-        <nav aria-label="Seções" className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => {
-            const current = active === item.href.slice(1);
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                aria-current={current ? 'location' : undefined}
-                className={cn(
-                  'rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  current ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </nav>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <Button asChild variant="ghost" className="h-10 px-4">
-            <Link to={LOGIN_PATH}>Entrar</Link>
-          </Button>
-          <Button asChild className="hidden h-10 rounded-full px-5 sm:inline-flex">
-            <Link to="/signup-type">Criar conta</Link>
-          </Button>
+      {/* Três colunas: as de fora têm a mesma largura, então a logo fica no centro exato. */}
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-3 px-4 sm:px-6">
+        <div className="flex items-center justify-self-start">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-10 w-10 lg:hidden" aria-label="Abrir menu">
+              <Button variant="ghost" size="icon" className="-ml-2 h-11 w-11 lg:hidden" aria-label="Abrir menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[85vw] max-w-xs">
+            <SheetContent side="left" className="w-[85vw] max-w-sm">
               <SheetHeader>
                 <SheetTitle className="text-left">Menu</SheetTitle>
               </SheetHeader>
-              <nav aria-label="Seções" className="mt-6 flex flex-col">
-                {NAV.map((item) => (
+              <AudienceToggle
+                audience={audience}
+                onChoose={(next) => {
+                  onChoose(next);
+                  setMenuOpen(false);
+                }}
+                className="mt-6 shadow-none"
+              />
+              <nav aria-label="Seções" className="mt-4 flex flex-col">
+                {nav.map((item) => (
                   <a
                     key={item.href}
                     href={item.href}
@@ -178,7 +219,7 @@ const Header = () => {
               </nav>
               <div className="mt-6 flex flex-col gap-2">
                 <Button asChild className="h-12 rounded-full">
-                  <Link to="/signup-type">Criar conta grátis</Link>
+                  <Link to={SIGNUP[audience]}>Criar conta grátis</Link>
                 </Button>
                 <Button asChild variant="outline" className="h-12 rounded-full">
                   <Link to={LOGIN_PATH}>Entrar</Link>
@@ -186,13 +227,70 @@ const Header = () => {
               </div>
             </SheetContent>
           </Sheet>
+
+          <nav aria-label="Seções" className="-ml-3 hidden items-center lg:flex">
+            {nav.map((item) => {
+              const current = active === item.href.slice(1);
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  aria-current={current ? 'location' : undefined}
+                  className={cn(
+                    'rounded-full px-3 py-1.5 text-sm transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    current ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
         </div>
+
+        <a
+          href="#inicio"
+          className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Veliv, voltar ao início"
+        >
+          <LogoMark className="h-10" />
+          <Wordmark className="h-[24px] text-primary" />
+        </a>
+
+        <Button asChild variant="outline" className="h-10 justify-self-end rounded-full px-3.5 sm:px-5">
+          <Link to={LOGIN_PATH}>Entrar</Link>
+        </Button>
       </div>
     </header>
   );
 };
 
-const Hero = () => (
+const HERO = {
+  paciente: {
+    title: 'Ajuda emocional',
+    highlight: 'na hora em que você precisa',
+    text: 'Num momento difícil, um psicólogo atende você por vídeo ou mensagem. No dia a dia, pausas para cuidar de você.',
+    cta: 'Começar grátis',
+    note: 'Grátis para começar, sem cartão.',
+    more: { href: '#sos', label: 'Como funciona o SOS' },
+    Screen: SosScreen,
+    chip: { title: 'Dra. Marina aceitou', text: 'entrando na chamada…' },
+  },
+  psicologo: {
+    title: 'Atenda online,',
+    highlight: 'no horário que você escolher',
+    text: 'Você cuida das pessoas. O Veliv cuida da agenda, da sala de vídeo e do pagamento.',
+    cta: 'Quero atender',
+    note: 'Cadastro sem custo. É preciso ter CRP ativo.',
+    more: { href: '#atendimento', label: 'Como funciona o atendimento' },
+    Screen: PsychologistScreen,
+    chip: { title: 'Consulta confirmada', text: 'quinta, 17, às 19:00' },
+  },
+} satisfies Record<Audience, unknown>;
+
+const Hero = ({ audience, onChoose }: AudienceProps) => {
+  const { title, highlight, text, cta, note, more, Screen, chip } = HERO[audience];
+  return (
   <section id="inicio" className="relative -mt-16 overflow-hidden pt-16">
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
       <div className="absolute -top-40 left-1/2 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-primary/[0.12] blur-3xl" />
@@ -200,24 +298,31 @@ const Hero = () => (
       <div className="landing-dots absolute inset-0" />
     </div>
 
-    <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pb-24 lg:pt-16">
+    <div className="flex justify-center px-4 pt-5 sm:pt-8">
+      <AudienceToggle audience={audience} onChoose={onChoose} />
+    </div>
+
+    {/* A troca de público remonta só daqui para baixo: o foco continua no botão. */}
+    <div
+      key={audience}
+      className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-9 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pb-20 lg:pt-10"
+    >
       <div className="text-center lg:text-left">
         <Reveal>
           <h1 className="text-[2.6rem] font-semibold leading-[1.12] tracking-tight text-foreground text-balance sm:text-6xl sm:leading-[1.1] lg:text-[3.6rem] lg:leading-[1.1]">
-            Ajuda emocional <span className="landing-gradient-text">na hora em que você precisa</span>
+            {title} <span className="landing-gradient-text lg:block">{highlight}</span>
           </h1>
         </Reveal>
         <Reveal delay={80}>
           <p className="mx-auto mt-6 max-w-lg text-lg text-muted-foreground text-pretty sm:text-xl lg:mx-0">
-            Num momento difícil, um psicólogo atende você por vídeo ou mensagem. No dia a dia, pausas para cuidar
-            de você.
+            {text}
           </p>
         </Reveal>
         <Reveal delay={160}>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
             <Button asChild size="lg" className="h-[3.25rem] w-full rounded-full px-8 text-base shadow-primary sm:w-auto">
-              <Link to="/patient-signup">
-                Começar grátis
+              <Link to={SIGNUP[audience]}>
+                {cta}
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
@@ -227,13 +332,13 @@ const Hero = () => (
               variant="ghost"
               className="h-[3.25rem] w-full rounded-full px-6 text-base text-primary hover:text-primary sm:w-auto"
             >
-              <a href="#sos">
-                <SosIcon className="mr-1 h-5 w-5" />
-                Como funciona o SOS
+              <a href={more.href}>
+                {audience === 'paciente' && <SosIcon className="mr-1 h-5 w-5" />}
+                {more.label}
               </a>
             </Button>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">Grátis para começar, sem cartão.</p>
+          <p className="mt-4 text-sm text-muted-foreground">{note}</p>
         </Reveal>
       </div>
 
@@ -242,74 +347,27 @@ const Hero = () => (
         <div className="relative mx-auto w-fit max-lg:max-h-[420px] max-lg:overflow-hidden max-lg:[mask-image:linear-gradient(to_bottom,#000_70%,transparent)]">
           <div className="landing-float">
             <PhoneFrame>
-              <SosScreen />
+              <Screen />
             </PhoneFrame>
           </div>
         </div>
         <div
           aria-hidden="true"
-          className="absolute left-1/2 top-[56%] hidden -translate-x-[calc(100%+4.5rem)] items-center gap-2.5 rounded-2xl border border-border bg-card/95 px-3.5 py-3 shadow-xl backdrop-blur lg:flex"
+          className="absolute left-1/2 top-[56%] hidden -translate-x-[calc(100%+4.5rem)] items-center gap-2.5 rounded-2xl border border-border bg-card/95 px-3.5 py-3 shadow-xl backdrop-blur xl:flex"
         >
           <span className="grid h-9 w-9 place-items-center rounded-full bg-success/15">
             <Check className="h-5 w-5 text-success" />
           </span>
           <span>
-            <span className="block text-sm font-semibold text-foreground">Dra. Marina aceitou</span>
-            <span className="block text-xs text-muted-foreground">entrando na chamada…</span>
+            <span className="block text-sm font-semibold text-foreground">{chip.title}</span>
+            <span className="block text-xs text-muted-foreground">{chip.text}</span>
           </span>
         </div>
       </Reveal>
     </div>
   </section>
 );
-
-/* ------------------------------------------------------------------ */
-/* Os dois caminhos                                                    */
-/* ------------------------------------------------------------------ */
-
-const AUDIENCES: { href: string; Icon: LucideIcon; title: string; text: string; link: string }[] = [
-  {
-    href: '#pacientes',
-    Icon: HeartHandshake,
-    title: 'Sou paciente',
-    text: 'Quero ajuda num momento difícil e cuidado no dia a dia.',
-    link: 'Ver vantagens para pacientes',
-  },
-  {
-    href: '#psicologos',
-    Icon: Stethoscope,
-    title: 'Sou psicólogo',
-    text: 'Quero atender online, nos horários que eu escolher.',
-    link: 'Ver vantagens para psicólogos',
-  },
-];
-
-const Audiences = () => (
-  <section aria-label="Escolha o seu caminho" className="px-4 pb-4 sm:px-6">
-    <ul className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
-      {AUDIENCES.map(({ href, Icon, title, text, link }, i) => (
-        <Reveal as="li" key={href} delay={i * 60}>
-          <a
-            href={href}
-            className="group flex h-full items-start gap-4 rounded-3xl border border-border bg-card p-5 shadow-md transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-6"
-          >
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
-              <Icon className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-xl font-semibold text-foreground">{title}</span>
-              <span className="mt-1 block text-base text-muted-foreground">{text}</span>
-              <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                {link}
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </span>
-          </a>
-        </Reveal>
-      ))}
-    </ul>
-  </section>
-);
+};
 
 /* ------------------------------------------------------------------ */
 /* Peças iguais nos dois lados: vantagens e "como começar"             */
@@ -350,7 +408,7 @@ const StepsCard = ({
   cta: string;
   note: string;
 }) => (
-  <Reveal className="mt-6 rounded-[2rem] border border-primary/15 bg-calm p-6 sm:p-10">
+  <Reveal className="rounded-[2rem] border border-primary/15 bg-calm p-6 sm:p-10">
     <h3 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h3>
     <ol className="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
       {steps.map((step, i) => (
@@ -431,7 +489,7 @@ const ForPatients = () => (
         title="Apoio de verdade, no momento difícil e no dia a dia"
         text="Psicólogos e ferramentas de autocuidado no mesmo lugar."
       />
-      <BenefitGrid items={PATIENT_BENEFITS} className="mt-12 lg:grid-cols-3" />
+      <BenefitGrid items={PATIENT_BENEFITS} className="mb-6 mt-12 lg:grid-cols-3" />
       <StepsCard
         title="Como começar"
         steps={PATIENT_STEPS}
@@ -599,7 +657,7 @@ const Plans = () => (
 );
 
 /* ------------------------------------------------------------------ */
-/* Para psicólogos, dúvidas, chamada final                             */
+/* Para psicólogos                                                     */
 /* ------------------------------------------------------------------ */
 
 const PSYCHOLOGIST_BENEFITS: Benefit[] = [
@@ -642,21 +700,79 @@ const PSYCHOLOGIST_STEPS = [
 ];
 
 const ForPsychologists = () => (
-  <section id="psicologos" className={cn(SECTION_Y, 'border-y border-border/70 bg-accent/40')}>
+  <section id="psicologos" className={SECTION_Y}>
     <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <SectionTitle
         eyebrow="Para psicólogos"
-        title="Atenda online, com autonomia"
-        text="Você cuida das pessoas. O Veliv cuida da agenda, da sala de vídeo e do pagamento."
+        title="Atenda com autonomia"
+        text="Sua agenda, seus pacientes e seus pagamentos no mesmo lugar."
       />
-      <div className="mt-12 grid items-center gap-8 lg:grid-cols-[1fr_300px] lg:gap-10">
-        <BenefitGrid items={PSYCHOLOGIST_BENEFITS} />
-        <Reveal delay={100} className="hidden lg:block">
-          <PhoneFrame>
-            <PsychologistScreen />
-          </PhoneFrame>
-        </Reveal>
-      </div>
+      <BenefitGrid items={PSYCHOLOGIST_BENEFITS} className="mt-12 lg:grid-cols-3" />
+    </div>
+  </section>
+);
+
+const CARE_TYPES: { Icon: Benefit['Icon']; title: string; length: string; points: string[] }[] = [
+  {
+    Icon: Video,
+    title: 'Consulta agendada',
+    length: '50 minutos, por vídeo',
+    points: [
+      'O paciente pede um horário livre da sua agenda.',
+      'Você tem até 24 horas para aceitar, recusar ou propor outro.',
+      'A sala de vídeo abre 10 minutos antes.',
+    ],
+  },
+  {
+    Icon: SosIcon,
+    title: 'SOS',
+    length: 'Até 25 minutos, por vídeo ou mensagem',
+    points: [
+      'Você fica online quando tiver um tempo livre.',
+      'Os chamados chegam na hora e você escolhe qual aceitar.',
+      'Quando quiser parar, é só ficar offline.',
+    ],
+  },
+];
+
+const CareTypes = () => (
+  <section id="atendimento" className={cn(SECTION_Y, 'border-y border-border/70 bg-accent/40')}>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <SectionTitle
+        eyebrow="Atendimento"
+        title="Dois jeitos de atender"
+        text="Faça só consultas, só SOS ou os dois. Você decide."
+      />
+      <ul className="mt-12 grid gap-4 md:grid-cols-2">
+        {CARE_TYPES.map(({ Icon, title, length, points }, i) => (
+          <Reveal as="li" key={title} delay={i * 60} className="rounded-[2rem] border border-border bg-card p-6 shadow-xs sm:p-8">
+            <div className="flex items-center gap-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent text-primary">
+                <Icon className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 className="text-xl font-semibold text-foreground">{title}</h3>
+                <p className="text-sm text-muted-foreground">{length}</p>
+              </div>
+            </div>
+            <ul className="mt-6 space-y-3">
+              {points.map((point) => (
+                <li key={point} className="flex gap-3 text-base text-foreground">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
+
+const PsychologistSignup = () => (
+  <section id="como-comecar" className="scroll-mt-20 pt-16 sm:pt-24">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6">
       <StepsCard
         title="Como começar a atender"
         steps={PSYCHOLOGIST_STEPS}
@@ -667,6 +783,10 @@ const ForPsychologists = () => (
     </div>
   </section>
 );
+
+/* ------------------------------------------------------------------ */
+/* Dúvidas e chamada final                                             */
+/* ------------------------------------------------------------------ */
 
 interface Question {
   q: string;
@@ -736,30 +856,23 @@ const FaqList = ({ items }: { items: Question[] }) => (
   </Accordion>
 );
 
-const FAQ_TAB =
-  'h-10 rounded-full px-5 text-sm font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground';
-
-const Faq = () => (
+const Faq = ({ audience }: { audience: Audience }) => (
   <section id="perguntas" className={SECTION_Y}>
     <div className="mx-auto max-w-3xl px-4 sm:px-6">
       <SectionTitle eyebrow="Dúvidas" title="Perguntas frequentes" />
-      <Reveal className="mt-8">
-        <Tabs defaultValue="paciente">
-          <div className="flex justify-center">
-            <TabsList className="h-auto rounded-full p-1" aria-label="Dúvidas de quem">
-              <TabsTrigger value="paciente" className={FAQ_TAB}>Pacientes</TabsTrigger>
-              <TabsTrigger value="psicologo" className={FAQ_TAB}>Psicólogos</TabsTrigger>
-            </TabsList>
-          </div>
-          <TabsContent value="paciente" className="mt-6"><FaqList items={PATIENT_FAQ} /></TabsContent>
-          <TabsContent value="psicologo" className="mt-6"><FaqList items={PSYCHOLOGIST_FAQ} /></TabsContent>
-        </Tabs>
+      <Reveal className="mt-10">
+        <FaqList items={audience === 'psicologo' ? PSYCHOLOGIST_FAQ : PATIENT_FAQ} />
       </Reveal>
     </div>
   </section>
 );
 
-const FinalCta = () => (
+const FINAL = {
+  paciente: { title: 'Dê o primeiro passo hoje. No seu tempo.', cta: 'Criar conta grátis', other: 'Sou psicólogo' },
+  psicologo: { title: 'Abra sua agenda no Veliv', cta: 'Criar conta de psicólogo', other: 'Sou paciente' },
+} satisfies Record<Audience, unknown>;
+
+const FinalCta = ({ audience, onChoose }: AudienceProps) => (
   <section id="comecar" className="scroll-mt-20 pb-10 sm:pb-14">
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
       <Reveal className="relative overflow-hidden rounded-[2.5rem] bg-gradient-professional px-6 py-14 text-center text-primary-foreground shadow-primary sm:py-16">
@@ -769,23 +882,22 @@ const FinalCta = () => (
         </div>
         <div className="relative">
           <h2 className="mx-auto max-w-xl text-3xl font-semibold tracking-tight text-primary-foreground text-balance sm:text-[2.75rem] sm:leading-[1.1]">
-            Dê o primeiro passo hoje. No seu tempo.
+            {FINAL[audience].title}
           </h2>
-          <p className="mt-4 text-base text-primary-foreground/85">Escolha como quer entrar no Veliv.</p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary" className="h-[3.25rem] w-full rounded-full px-8 text-base shadow-lg sm:w-auto">
-              <Link to="/patient-signup">
-                Sou paciente
+              <Link to={SIGNUP[audience]}>
+                {FINAL[audience].cta}
                 <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
             <Button
-              asChild
               size="lg"
               variant="ghost"
+              onClick={() => onChoose(audience === 'paciente' ? 'psicologo' : 'paciente')}
               className="h-[3.25rem] w-full rounded-full px-8 text-base border border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:w-auto"
             >
-              <Link to="/psychologist-signup">Sou psicólogo</Link>
+              {FINAL[audience].other}
             </Button>
           </div>
         </div>
@@ -836,11 +948,12 @@ const Footer = () => (
 
 /**
  * Celular: depois que o topo sai da tela, uma barra fixa embaixo mantém o
- * cadastro à mão (na parte dos psicólogos, o cadastro deles). Some de novo na chamada final, que já tem o botão.
+ * cadastro do público escolhido à mão. Some de novo na chamada final, que já
+ * tem o botão.
  */
-const MobileCta = () => {
+const MobileCta = ({ audience }: { audience: Audience }) => {
+  const psychologist = audience === 'psicologo';
   const [show, setShow] = useState(false);
-  const [psychologist, setPsychologist] = useState(false);
   useEffect(() => {
     let frame = 0;
     const check = () => {
@@ -850,9 +963,6 @@ const MobileCta = () => {
       const pastHero = hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 600;
       const atEnd = end ? end.getBoundingClientRect().top < window.innerHeight : false;
       setShow(pastHero && !atEnd);
-      const area = document.getElementById('psicologos')?.getBoundingClientRect();
-      const middle = window.innerHeight / 2;
-      setPsychologist(!!area && area.top < middle && area.bottom > middle);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(check);
@@ -865,7 +975,7 @@ const MobileCta = () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [audience]);
 
   return (
     <div
@@ -887,7 +997,7 @@ const MobileCta = () => {
           )}
         </p>
         <Button asChild className="h-11 shrink-0 rounded-full px-5 shadow-primary">
-          <Link to={psychologist ? '/psychologist-signup' : '/signup-type'} tabIndex={show ? 0 : -1}>
+          <Link to={SIGNUP[audience]} tabIndex={show ? 0 : -1}>
             {psychologist ? 'Quero atender' : 'Criar conta'} <ArrowRight className="ml-1 h-4 w-4" aria-hidden="true" />
           </Link>
         </Button>
@@ -897,6 +1007,16 @@ const MobileCta = () => {
 };
 
 const Landing = () => {
+  const { audience, choose } = useAudience();
+
+  // Quem troca de público lá embaixo (menu ou chamada final) volta ao começo
+  // da outra página, em vez de cair no meio dela.
+  const onChoose = (next: Audience) => {
+    if (next === audience) return;
+    choose(next);
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   // A página chega por carregamento tardio: se o endereço já vem com #seção,
   // o navegador não acha o alvo a tempo. Rola até ele depois de montar.
   useEffect(() => {
@@ -914,21 +1034,29 @@ const Landing = () => {
       >
         Pular para o conteúdo
       </a>
-      <Header />
+      <Header audience={audience} onChoose={onChoose} />
       <main id="conteudo">
-        <Hero />
-        <Audiences />
-        <ForPatients />
-        <SosSection />
-        <BreatheNow />
-        <Plans />
-        <ForPsychologists />
-        <Faq />
-        <FinalCta />
+        <Hero audience={audience} onChoose={onChoose} />
+        {audience === 'psicologo' ? (
+          <>
+            <ForPsychologists />
+            <CareTypes />
+            <PsychologistSignup />
+          </>
+        ) : (
+          <>
+            <ForPatients />
+            <SosSection />
+            <BreatheNow />
+            <Plans />
+          </>
+        )}
+        <Faq key={audience} audience={audience} />
+        <FinalCta audience={audience} onChoose={onChoose} />
         <CrisisNotice />
       </main>
       <Footer />
-      <MobileCta />
+      <MobileCta audience={audience} />
     </div>
   );
 };

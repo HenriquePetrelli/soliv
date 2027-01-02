@@ -27,7 +27,7 @@ Veliv é uma plataforma de saúde mental que conecta pacientes a psicólogos por
 | Psicólogo | Cadastro público (`/psychologist-signup`), sujeito a aprovação | `/psychologist-dashboard` |
 | Admin | Conta criada administrativamente | `/admin-dashboard` |
 
-Entrada pública: no navegador (computador e celular), `/` é a página de apresentação (`src/pages/Landing.tsx`), dividida por público: escolha entre "Sou paciente" e "Sou psicólogo", vantagens do paciente e como começar, SOS, respiração para experimentar, planos, vantagens do psicólogo e como começar, dúvidas separadas por público e CVV 188/SAMU 192, e o login fica em `/entrar`. No app instalado (Android/iOS), `/` abre direto o login (`src/pages/RootEntry.tsx`), como nos apps das grandes empresas. Botões "Entrar"/"Fazer login" e o link de confirmação do e-mail usam `LOGIN_PATH` (`/entrar`); "Voltar ao início" e as saídas da conta continuam indo para `/`.
+Entrada pública: no navegador (computador e celular), `/` é a página de apresentação (`src/pages/Landing.tsx`), com a escolha "Sou paciente" / "Sou psicólogo" no começo, que troca a página inteira (o endereço `/?para=psicologo` abre direto a do psicólogo). Paciente: vantagens, SOS, respiração para experimentar, planos e dúvidas. Psicólogo: vantagens, tipos de atendimento, como começar e dúvidas. As duas mantêm CVV 188/SAMU 192, e o login fica em `/entrar`. No app instalado (Android/iOS), `/` abre direto o login (`src/pages/RootEntry.tsx`), como nos apps das grandes empresas. Botões "Entrar"/"Fazer login" e o link de confirmação do e-mail usam `LOGIN_PATH` (`/entrar`); "Voltar ao início" e as saídas da conta continuam indo para `/`.
 
 Regras:
 - Psicólogo só atende após aprovação do admin; CRP é único por profissional.
