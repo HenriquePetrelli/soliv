@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Activity,
@@ -45,7 +45,9 @@ const Statistics = () => {
   const { achievements, loading: achievementsLoading, checkAchievements } = useAchievements();
   const { journalEntriesCount, supportGroupParticipationCount, appointmentCompletionRate, loading: engagementLoading } =
     usePatientEngagementMetrics();
-  const { items: feed, loading: feedLoading } = useActivityFeed();
+  const { items: allFeed, loading: feedLoading } = useActivityFeed();
+  // SOS e consultas ficam só no Histórico de consultas.
+  const feed = useMemo(() => allFeed.filter((item) => item.icon !== "sos" && item.icon !== "appointment"), [allFeed]);
   const { habits, loading: habitsLoading } = useHabits();
   const { history: screenings, loading: screeningsLoading } = useScreenings();
 

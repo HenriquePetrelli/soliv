@@ -52,6 +52,7 @@ Ao abrir o app, `update_patient_streak` atualiza a sequência no **horário de B
 
 ### Visão geral e histórico
 - Os números vêm das tabelas de cada funcionalidade, sem tabela própria: consultas (com % de comparecimento), SOS, minutos de respiração e sons, anotações do diário e participação em grupos.
+- "Atividades recentes" não mostra SOS nem consultas (ficam no Histórico de consultas).
 - O histórico junta tudo em ordem de data. Guarda 3 meses (rotina semanal `cleanup-quarterly-activities-weekly`).
 
 ## Regras
