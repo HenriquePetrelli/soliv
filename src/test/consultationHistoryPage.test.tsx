@@ -12,6 +12,19 @@ vi.mock('@/contexts/SubscriptionContext', () => ({
   useSubscription: () => ({ subscriptionTier: null, extraCredits: { sos: 0, appointment: 0 }, checkSubscription: vi.fn() }),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'pac-1' } }) }));
+vi.mock('@/components/sos/SosHistoryPanel', () => ({ SosHistoryPanel: ({ patientId }: { patientId: string }) => <div>sos de {patientId}</div> }));
+vi.mock('@/hooks/useActivityFeed', () => ({
+  useActivityFeed: () => ({
+    loading: false,
+    items: [
+      { id: '1', name: 'SOS de Emergência', date: '2027-01-02T12:00:00Z', category: 'activity', icon: 'sos' },
+      { id: '2', name: 'Respiração Guiada', date: '2027-01-02T12:00:00Z', category: 'activity', icon: 'breathing' },
+    ],
+  }),
+}));
+
+import ActivityHistory from '@/pages/ActivityHistory';
 import Appointments from '@/pages/Appointments';
 import ConsultationHistory from '@/pages/ConsultationHistory';
 
@@ -34,6 +47,22 @@ describe('histórico de consultas em Meu progresso', () => {
     expect(screen.getByText('lista do histórico')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
     expect(screen.getByRole('button', { name: 'Ver histórico de consultas' })).toBeInTheDocument();
+  });
+
+  it('filtra por consulta agendada ou SOS', () => {
+    renderAt('/statistics/consultations');
+    expect(screen.getByText('lista do histórico')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'SOS' }));
+    expect(screen.getByText('sos de pac-1')).toBeInTheDocument();
+    expect(screen.queryByText('lista do histórico')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Consultas agendadas' }));
+    expect(screen.getByText('lista do histórico')).toBeInTheDocument();
+  });
+
+  it('o Histórico completo não mostra o SOS', () => {
+    render(<MemoryRouter><ActivityHistory /></MemoryRouter>);
+    expect(screen.getByText('Respiração Guiada')).toBeInTheDocument();
+    expect(screen.queryByText(/SOS/)).not.toBeInTheDocument();
   });
 
   it('aberto por Meu progresso, volta para Meu progresso', () => {

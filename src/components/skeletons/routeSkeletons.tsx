@@ -109,7 +109,7 @@ const skeletonRoutes: { match: RegExp; render: (pathname: string) => ReactNode }
   { match: /^\/appointments\/?$/, render: () => <AppointmentsSkeleton /> },
   { match: /^\/chat\/?$/, render: () => <ChatListSkeleton /> },
   { match: /^\/statistics\/activity-history/, render: () => screen("Histórico completo", <ActivityHistorySkeleton />) },
-  { match: /^\/statistics\/consultations/, render: () => screen("Histórico de consultas", <SkeletonSectionCard rows={6} accent="muted" filters />) },
+  { match: /^\/statistics\/consultations/, render: () => screen("Histórico de consultas", <><div className="grid grid-cols-2 gap-2"><Skeleton className="h-11 rounded-full" /><Skeleton className="h-11 rounded-full" /></div><SkeletonSectionCard rows={6} accent="muted" filters /></>) },
   { match: /^\/statistics\/?$/, render: () => <StatisticsSkeleton /> },
   { match: /^\/notifications\/?$/, render: () => <NotificationsBodySkeleton /> },
 

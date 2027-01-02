@@ -26,8 +26,8 @@ Também tem atalho para os questionários (ficha 13).
 | `/home` | Registro do humor do dia ("Registre seu humor") e metas da semana |
 | `/statistics` | Meu progresso |
 | `/achievements` | Conquistas: nível, "Quase lá", medalhas por grupo |
-| `/statistics/activity-history` | Histórico completo de atividades, hábitos e questionários |
-| `/statistics/consultations` | Histórico de consultas: filtros, detalhes, "Avaliar", "Relatar problema" e exportar (ficha 04) |
+| `/statistics/activity-history` | Histórico completo de atividades, hábitos e questionários (sem SOS) |
+| `/statistics/consultations` | Histórico de consultas, com filtro "Consultas agendadas" ou "SOS": filtros, detalhes, "Avaliar", "Relatar problema" e exportar (ficha 04) |
 
 ## Como funciona
 
@@ -35,7 +35,7 @@ Também tem atalho para os questionários (ficha 13).
 Na Home, o paciente escolhe de 1 a 5. A função `log_mood` grava, numa operação só, a linha do dia em `patient_mood_logs` (gráfico) e o agregado em `patients` (média e "já respondeu hoje"). Mudar o humor no mesmo dia troca o valor (não conta outro dia). Conta para a meta da semana "humor" e entra no histórico só no primeiro registro do dia.
 
 ### Dias seguidos
-Ao abrir o app, `update_patient_streak` atualiza a sequência no **horário de Brasília**. Só o próprio paciente atualiza a dele.
+Ao abrir o app, `update_patient_streak` atualiza a sequência no **horário de Brasília**. Só o próprio paciente atualiza a dele. O cartão mostra o número e desde quando a sequência existe ("Desde 28 de agosto"), sem meta nem limite de dias.
 
 ### Metas da semana
 1. A semana vai de **domingo a sábado**, no dia do aparelho (o desafio de 7 dias pede para começar no domingo).

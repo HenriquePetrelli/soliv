@@ -11,14 +11,13 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/utils/dateFormatters";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ActivityHistorySkeleton } from "@/components/skeletons/ProgressSkeletons";
-import { SosHistoryPanel } from "@/components/sos/SosHistoryPanel";
-import { useAuth } from "@/contexts/AuthContext";
 import PatientBottomNav from "@/components/PatientBottomNav";
 
 const ActivityHistory = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { items: quarterlyActivities, loading } = useActivityFeed();
+  const { items: feed, loading } = useActivityFeed();
+  // O SOS fica no Histórico de consultas, com o filtro próprio.
+  const quarterlyActivities = useMemo(() => feed.filter((item) => item.icon !== 'sos'), [feed]);
   const [category, setCategory] = useState<'all' | FeedCategory>('all');
   const [selectedMonth, setSelectedMonth] = useState<string>("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -245,8 +244,6 @@ const ActivityHistory = () => {
               </section>
             </>
           )}
-
-          <SosHistoryPanel patientId={user?.id ?? null} title="Minhas solicitações SOS" />
         </main>
       </div>
       <PatientBottomNav />

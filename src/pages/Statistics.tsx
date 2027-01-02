@@ -8,7 +8,6 @@ import {
   ChevronRight,
   ClipboardList,
   Clock,
-  Flame,
   History,
   Music,
   Sprout,
@@ -28,9 +27,10 @@ import WeeklyGoalsSection from "@/components/goals/WeeklyGoalsSection";
 import { MoodTrendChart } from "@/components/progress/MoodTrendChart";
 import InsightsCard from "@/components/progress/InsightsCard";
 import QuestionnairesCard from "@/components/progress/QuestionnairesCard";
+import StreakCard from "@/components/progress/StreakCard";
 import FeedList from "@/components/progress/FeedList";
 import { ProgressSection, ProgressTile } from "@/components/progress/ProgressSection";
-import { OverviewSkeleton, ProgressTileSkeleton, RecentActivitiesSkeleton } from "@/components/skeletons/ProgressSkeletons";
+import { OverviewSkeleton, ProgressTileSkeleton, RecentActivitiesSkeleton, StreakCardSkeleton } from "@/components/skeletons/ProgressSkeletons";
 
 /**
  * Meu Progresso, de cima para baixo:
@@ -67,7 +67,6 @@ const Statistics = () => {
   }, []);
 
   const achievedCount = achievements.filter((a) => a.achieved).length;
-  const streak = statistics?.streak_days || 0;
 
   const statCards = [
     {
@@ -91,13 +90,9 @@ const Statistics = () => {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Resumo">
         <div className="sm:col-span-2">
           {statisticsLoading ? (
-            <ProgressTileSkeleton chevron={false} title="w-28" subtitle="w-52" />
+            <StreakCardSkeleton />
           ) : (
-            <ProgressTile
-              icon={Flame}
-              title={`${streak} ${streak === 1 ? "dia seguido" : "dias seguidos"}`}
-              subtitle={streak > 0 ? "Continue firme na sua jornada" : "Use o app hoje para começar a sequência"}
-            />
+            <StreakCard days={statistics?.streak_days ?? 0} lastActiveDate={statistics?.last_active_date} />
           )}
         </div>
         {achievementsLoading ? (
@@ -117,7 +112,7 @@ const Statistics = () => {
           <ProgressTile
             icon={CalendarCheck}
             title="Histórico de consultas"
-            subtitle="Consultas realizadas e canceladas"
+            subtitle="Consultas agendadas e SOS"
             onClick={() => navigate("/statistics/consultations")}
           />
         )}
