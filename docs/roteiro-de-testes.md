@@ -165,6 +165,8 @@ O mesmo roteiro está no checklist interativo (mesmos itens e códigos `sNN-MM`)
 - [ ] `s03-19` Paciente A → Meu progresso → Histórico de consultas → Avaliar ⇒ nota entra na média do psicólogo
 - [ ] `s03-20` Paciente A → Meu progresso → Histórico de consultas → Relatar problema ⇒ psicólogo é avisado
 - [ ] `s03-21` Psicólogo → Consultas → Histórico → Consulta interrompida ⇒ consulta do mês volta ao paciente
+- [ ] `s02-62` Paciente A → Meu progresso → Histórico de consultas → SOS → Detalhes → Relatar problema ⇒ psicólogo é avisado; nada volta ainda
+- [ ] `s02-63` Psicólogo → Consultas → Histórico → SOS → SOS interrompido ⇒ selo "Anulado", o SOS volta ao paciente (avisado) e sai do repasse; não dá para confirmar de novo
 - [ ] `s03-22` Psicólogo → Consultas → Histórico → Salvar resumo da sessão ⇒ salva sem mudar o status
 - [ ] `s03-24` Psicólogo → Consultas → consulta → Histórico do paciente ⇒ consultas anteriores e resumos
 - [ ] `s03-25` Paciente → encerrar consulta e fechar o app antes de avaliar → reabrir ⇒ convite para avaliar (pode pular)

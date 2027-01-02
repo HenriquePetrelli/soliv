@@ -14,34 +14,64 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { getFriendlyErrorMessage } from '@/utils/errorMessage';
+import type { CareKind } from '@/lib/careHistory';
 
 interface ReportConsultationProblemDialogProps {
-  appointmentId: string | null;
+  /** Consulta ou SOS do relato; nulo com a janela fechada. */
+  careId: string | null;
+  kind: CareKind;
   role: 'patient' | 'psychologist';
   onOpenChange: (open: boolean) => void;
-  /** Chamado depois de registrar; `refunded` quando a consulta foi cancelada e devolvida. */
+  /** Chamado depois de registrar; `refunded` quando a consulta ou o SOS voltou para o paciente. */
   onReported?: (refunded: boolean) => void;
 }
 
 const COPY = {
-  patient: {
-    title: 'Relatar problema na consulta',
-    description:
-      'Caiu a conexão, não deu para ouvir, o psicólogo não apareceu? Conte o que houve: o psicólogo é avisado e, se a consulta não aconteceu de verdade, ele confirma e a consulta do mês volta para você.',
-    placeholder: 'Ex.: a chamada caiu depois de 10 minutos e não consegui voltar.',
-    submit: 'Enviar relato',
+  appointment: {
+    patient: {
+      title: 'Relatar problema na consulta',
+      description:
+        'Caiu a conexão, não deu para ouvir, o psicólogo não apareceu? Conte o que houve: o psicólogo é avisado e, se a consulta não aconteceu de verdade, ele confirma e a consulta do mês volta para você.',
+      placeholder: 'Ex.: a chamada caiu depois de 10 minutos e não consegui voltar.',
+      submit: 'Enviar relato',
+      done: 'Relato enviado',
+      doneDescription: 'Avisamos o psicólogo. Se ele confirmar que a consulta não aconteceu, a consulta do mês volta para você.',
+    },
+    psychologist: {
+      title: 'Consulta interrompida por problema técnico',
+      description:
+        'Use quando a consulta não pôde acontecer ou foi interrompida por falha de conexão. Ela fica como cancelada, não entra no repasse, e a consulta do mês volta para o paciente, que é avisado para remarcar.',
+      placeholder: 'Ex.: a conexão do paciente caiu aos 15 minutos e não voltou.',
+      submit: 'Confirmar interrupção',
+      done: 'Consulta marcada como interrompida',
+      doneDescription: 'O paciente foi avisado e a consulta do mês voltou para ele.',
+    },
   },
-  psychologist: {
-    title: 'Consulta interrompida por problema técnico',
-    description:
-      'Use quando a consulta não pôde acontecer ou foi interrompida por falha de conexão. Ela fica como cancelada, não entra no repasse, e a consulta do mês volta para o paciente, que é avisado para remarcar.',
-    placeholder: 'Ex.: a conexão do paciente caiu aos 15 minutos e não voltou.',
-    submit: 'Confirmar interrupção',
+  sos: {
+    patient: {
+      title: 'Relatar problema no SOS',
+      description:
+        'Caiu a conexão, não deu para ouvir, o atendimento parou no meio? Conte o que houve: o psicólogo é avisado e, se o atendimento não aconteceu de verdade, ele confirma e o SOS volta para você.',
+      placeholder: 'Ex.: a chamada caiu depois de 5 minutos e não consegui voltar.',
+      submit: 'Enviar relato',
+      done: 'Relato enviado',
+      doneDescription: 'Avisamos o psicólogo. Se ele confirmar que o atendimento não aconteceu, o SOS volta para você.',
+    },
+    psychologist: {
+      title: 'SOS interrompido por problema técnico',
+      description:
+        'Use quando o SOS não pôde acontecer ou foi interrompido por falha de conexão. Ele fica como anulado, não entra no repasse, e o SOS volta para o paciente, que é avisado.',
+      placeholder: 'Ex.: a conexão do paciente caiu aos 5 minutos e não voltou.',
+      submit: 'Confirmar interrupção',
+      done: 'SOS marcado como interrompido',
+      doneDescription: 'O paciente foi avisado e o SOS voltou para ele.',
+    },
   },
 } as const;
 
 const ReportConsultationProblemDialog = ({
-  appointmentId,
+  careId,
+  kind,
   role,
   onOpenChange,
   onReported,
@@ -49,23 +79,24 @@ const ReportConsultationProblemDialog = ({
   const [details, setDetails] = useState('');
   const [sending, setSending] = useState(false);
   const { toast } = useToast();
-  const copy = COPY[role];
+  const copy = COPY[kind][role];
 
   const handleSubmit = async () => {
-    if (!appointmentId) return;
+    if (!careId) return;
     setSending(true);
     try {
-      const { data, error } = await supabase.rpc('report_consultation_problem', {
-        p_appointment_id: appointmentId,
-        p_details: details.trim() || undefined,
-      });
+      const p_details = details.trim() || undefined;
+      const { data, error } =
+        kind === 'sos'
+          ? await supabase.rpc('report_sos_problem', { p_request_id: careId, p_details })
+          : await supabase.rpc('report_consultation_problem', { p_appointment_id: careId, p_details });
       if (error) throw error;
-      const refunded = Boolean((data as { refunded?: boolean } | null)?.refunded);
+      const result = data as { refunded?: boolean; already_returned?: boolean } | null;
+      const refunded = Boolean(result?.refunded);
       toast({
-        title: refunded ? 'Consulta marcada como interrompida' : 'Relato enviado',
-        description: refunded
-          ? 'O paciente foi avisado e a consulta do mês voltou para ele.'
-          : 'Avisamos o psicólogo. Se ele confirmar que a consulta não aconteceu, a consulta do mês volta para você.',
+        title: copy.done,
+        // Queda que o sistema já percebeu: o SOS voltou sozinho ao encerrar.
+        description: result?.already_returned ? 'Avisamos o psicólogo. O SOS já tinha voltado para você.' : copy.doneDescription,
       });
       setDetails('');
       onReported?.(refunded);
@@ -82,7 +113,7 @@ const ReportConsultationProblemDialog = ({
   };
 
   return (
-    <Dialog open={Boolean(appointmentId)} onOpenChange={onOpenChange}>
+    <Dialog open={Boolean(careId)} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-center gap-2 sm:justify-start">

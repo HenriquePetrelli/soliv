@@ -27,7 +27,7 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { History, Search, Download, Eye, FileText, User, CalendarDays, AlertTriangle } from 'lucide-react';
-import { canReportConsultationProblem } from '@/lib/consultationProblem';
+import { canReportConsultationProblem, canReportSosProblem } from '@/lib/consultationProblem';
 import ReportConsultationProblemDialog from '@/components/appointments/ReportConsultationProblemDialog';
 import CallTranscriptSection from '@/components/calls/CallTranscriptSection';
 import { usePsychologistSchedule } from '@/hooks/usePsychologistSchedule';
@@ -39,6 +39,7 @@ import SosIcon from '@/components/icons/SosIcon';
 import { loadPrivateNote, savePrivateNote, PRIVATE_NOTE_MAX } from '@/lib/privateNotes';
 import PostCrisisPlanSummary from '@/components/psychologist/PostCrisisPlanSummary';
 import { useToast } from '@/hooks/use-toast';
+import type { CareKind } from '@/lib/careHistory';
 
 type ConsultationKind = 'scheduled' | 'emergency';
 
@@ -48,8 +49,10 @@ interface ConsultationRow {
   /** ISO date used for ordering and display. */
   occurred_at: string;
   status: string;
-  /** Anulado pela auditoria: não entra no repasse. */
+  /** Anulado (auditoria ou SOS interrompido): não entra no repasse. */
   voided_at?: string | null;
+  /** Ainda dá para marcar como interrompido (até 48h, não anulado). */
+  can_interrupt?: boolean;
   patient_name: string;
   notes?: string | null;
   session_summary?: string | null;
@@ -74,7 +77,7 @@ const ConsultationHistory = () => {
   const [privateNote, setPrivateNote] = useState('');
   const [privateNoteLoaded, setPrivateNoteLoaded] = useState(false);
   const [savingSummary, setSavingSummary] = useState(false);
-  const [interruptTarget, setInterruptTarget] = useState<string | null>(null);
+  const [interruptTarget, setInterruptTarget] = useState<{ id: string; kind: CareKind } | null>(null);
   const { toast } = useToast();
 
   // Anotação privada da consulta aberta (só o psicólogo lê).
@@ -116,6 +119,7 @@ const ConsultationHistory = () => {
         occurred_at: apt.scheduled_at,
         status: apt.status,
         voided_at: apt.voided_at ?? null,
+        can_interrupt: !apt.voided_at && canReportConsultationProblem(apt),
         patient_name: apt.patient?.full_name || 'Paciente',
         notes: apt.notes,
         session_summary: apt.session_summary,
@@ -165,6 +169,7 @@ const ConsultationHistory = () => {
         occurred_at: r.started_at || r.created_at,
         status: r.status,
         voided_at: r.voided_at ?? null,
+        can_interrupt: canReportSosProblem({ ...r, accepted_by: user.id }),
         patient_name: details.full_name || details.name || 'Paciente',
         symptoms: feedback?.symptoms ?? [],
         clinical_notes: feedback?.clinical_notes ?? null,
@@ -299,6 +304,29 @@ const ConsultationHistory = () => {
       setSavingSummary(false);
     }
   };
+
+  /** "Interrompida": devolve ao paciente a consulta ou o SOS que não aconteceu de verdade. */
+  const interruptBlock = selected?.can_interrupt && (
+    <div className="rounded-lg border p-3 space-y-2">
+      <p className="text-sm text-muted-foreground">
+        {selected.kind === 'emergency'
+          ? 'O SOS não pôde acontecer ou foi interrompido por falha de conexão? Marque como interrompido: o SOS volta para o paciente, que é avisado.'
+          : 'A consulta não pôde acontecer ou foi interrompida por falha de conexão? Marque como interrompida: a consulta do mês volta para o paciente, que é avisado para remarcar.'}
+      </p>
+      <Button
+        variant="outline"
+        size="sm"
+        className="gap-1.5"
+        onClick={() => {
+          setInterruptTarget({ id: selected.id, kind: selected.kind === 'emergency' ? 'sos' : 'appointment' });
+          setSelected(null);
+        }}
+      >
+        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+        {selected.kind === 'emergency' ? 'SOS interrompido' : 'Consulta interrompida'}
+      </Button>
+    </div>
+  );
 
   const handleExportCSV = () => {
     const csvContent = [
@@ -592,6 +620,8 @@ const ConsultationHistory = () => {
                       {selected.clinical_notes || 'Nenhuma anotação registrada.'}
                     </p>
                   </div>
+
+                  {interruptBlock}
                 </>
               ) : (
                 <>
@@ -632,26 +662,7 @@ const ConsultationHistory = () => {
                     </p>
                   </div>
 
-                  {!selected.voided_at && canReportConsultationProblem({ status: selected.status, scheduled_at: selected.occurred_at }) && (
-                    <div className="rounded-lg border p-3 space-y-2">
-                      <p className="text-sm text-muted-foreground">
-                        A consulta não pôde acontecer ou foi interrompida por falha de conexão? Marque como
-                        interrompida: a consulta do mês volta para o paciente, que é avisado para remarcar.
-                      </p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5"
-                        onClick={() => {
-                          setInterruptTarget(selected.id);
-                          setSelected(null);
-                        }}
-                      >
-                        <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-                        Consulta interrompida
-                      </Button>
-                    </div>
-                  )}
+                  {interruptBlock}
 
                   <div className="flex justify-end gap-2">
                     <Button onClick={handleSaveSummary} disabled={savingSummary}>
@@ -671,12 +682,18 @@ const ConsultationHistory = () => {
       </Dialog>
 
       <ReportConsultationProblemDialog
-        appointmentId={interruptTarget}
+        careId={interruptTarget?.id ?? null}
+        kind={interruptTarget?.kind ?? 'appointment'}
         role="psychologist"
         onOpenChange={(open) => !open && setInterruptTarget(null)}
         onReported={(refunded) => {
           if (!refunded || !interruptTarget) return;
-          setRows((prev) => prev.map((row) => (row.id === interruptTarget ? { ...row, status: 'cancelled' } : row)));
+          // A consulta fica cancelada; o SOS mantém o status e ganha o selo "Anulado".
+          const change =
+            interruptTarget.kind === 'sos' ? { voided_at: new Date().toISOString() } : { status: 'cancelled' };
+          setRows((prev) =>
+            prev.map((row) => (row.id === interruptTarget.id ? { ...row, ...change, can_interrupt: false } : row)),
+          );
         }}
       />
     </div>

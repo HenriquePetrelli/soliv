@@ -156,27 +156,30 @@ export type Database = {
       }
       appointment_problem_reports: {
         Row: {
-          appointment_id: string
+          appointment_id: string | null
           created_at: string
           details: string | null
+          emergency_request_id: string | null
           id: string
           refunded: boolean
           reported_by: string
           reporter_type: string
         }
         Insert: {
-          appointment_id: string
+          appointment_id?: string | null
           created_at?: string
           details?: string | null
+          emergency_request_id?: string | null
           id?: string
           refunded?: boolean
           reported_by: string
           reporter_type: string
         }
         Update: {
-          appointment_id?: string
+          appointment_id?: string | null
           created_at?: string
           details?: string | null
+          emergency_request_id?: string | null
           id?: string
           refunded?: boolean
           reported_by?: string
@@ -188,6 +191,13 @@ export type Database = {
             columns: ["appointment_id"]
             isOneToOne: false
             referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "appointment_problem_reports_emergency_request_id_fkey"
+            columns: ["emergency_request_id"]
+            isOneToOne: false
+            referencedRelation: "emergency_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -3961,6 +3971,10 @@ export type Database = {
       report_group_testimonial: {
         Args: { p_details?: string; p_reason: string; p_testimonial_id: string }
         Returns: undefined
+      }
+      report_sos_problem: {
+        Args: { p_details?: string; p_request_id: string }
+        Returns: Json
       }
       request_client_ip: { Args: never; Returns: unknown }
       reset_weekly_goals: { Args: never; Returns: undefined }

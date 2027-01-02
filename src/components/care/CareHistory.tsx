@@ -39,6 +39,8 @@ const TEXTS = {
     detailsTitle: 'Detalhes da consulta',
     detailsSubtitle: 'Informações completas sobre a consulta',
     voidedNote: VOIDED_APPOINTMENT_NOTE,
+    problemHint:
+      'A chamada caiu ou a consulta não aconteceu direito? Conte para o psicólogo: se a consulta não aconteceu, a consulta do mês volta para você.',
   },
   sos: {
     title: 'Atendimentos SOS',
@@ -49,6 +51,8 @@ const TEXTS = {
     detailsTitle: 'Detalhes do SOS',
     detailsSubtitle: 'Informações completas sobre o atendimento',
     voidedNote: VOIDED_SOS_NOTE,
+    problemHint:
+      'A chamada caiu ou o atendimento não aconteceu direito? Conte para o psicólogo: se o atendimento não aconteceu, o SOS volta para você.',
   },
 } satisfies Record<CareKind, Record<string, string>>;
 
@@ -413,10 +417,7 @@ export const CareHistory = ({ kind }: { kind: CareKind }) => {
 
               {selected.canReportProblem && (
                 <div className="space-y-2 rounded-lg border p-3">
-                  <p className="text-sm text-muted-foreground">
-                    A chamada caiu ou a consulta não aconteceu direito? Conte para o psicólogo: se a consulta não
-                    aconteceu, a consulta do mês volta para você.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{texts.problemHint}</p>
                   <Button
                     variant="outline"
                     size="sm"
@@ -437,7 +438,8 @@ export const CareHistory = ({ kind }: { kind: CareKind }) => {
       </Dialog>
 
       <ReportConsultationProblemDialog
-        appointmentId={problemTarget}
+        careId={problemTarget}
+        kind={kind}
         role="patient"
         onOpenChange={(open) => !open && setProblemTarget(null)}
       />

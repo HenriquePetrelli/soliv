@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { fakeDb, fakeSupabase } from './fakeSupabase';
 
 vi.mock('@/integrations/supabase/client', () => ({ supabase: fakeSupabase }));
@@ -80,5 +80,21 @@ describe('tela do histórico', () => {
   it('SOS sem psicólogo diz que não houve atendimento', async () => {
     render(<CareHistory kind="sos" />);
     expect((await screen.findAllByText('Sem atendimento')).length).toBeGreaterThan(0);
+  });
+
+  it('SOS recente: relata o problema pelos detalhes', async () => {
+    const now = new Date().toISOString();
+    const report = vi.fn((_params: unknown) => ({ data: { ok: true, refunded: false }, error: null }));
+    fakeDb.rpcHandlers.report_sos_problem = (_db, params) => report(params);
+    fakeDb.tables.emergency_requests = [
+      { ...sos('s9', { accepted_by: 'psi-1', created_at: now, started_at: now }), patient_id: 'pac-1' },
+    ];
+    render(<CareHistory kind="sos" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Detalhes' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Relatar problema' }));
+    expect(await screen.findByText('Relatar problema no SOS')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/O que aconteceu/), { target: { value: 'caiu' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar relato' }));
+    await waitFor(() => expect(report).toHaveBeenCalledWith({ p_request_id: 's9', p_details: 'caiu' }));
   });
 });
