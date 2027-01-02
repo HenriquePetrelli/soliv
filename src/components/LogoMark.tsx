@@ -10,7 +10,7 @@ interface LogoMarkProps {
 }
 
 /**
- * Símbolo do Veliv (dente-de-leão ao vento), já na versão certa para o tema
+ * Símbolo do Veliv (dente-de-leão "Esfera ao vento"), já na versão certa para o tema
  * claro ou escuro. Os arquivos são gerados por scripts/gerar-logo.py.
  */
 const LogoMark = ({ className = 'h-10', alt = '', onLight = false }: LogoMarkProps) => {
@@ -21,8 +21,8 @@ const LogoMark = ({ className = 'h-10', alt = '', onLight = false }: LogoMarkPro
         src="/veliv-logo.svg"
         alt={alt}
         className={cn(base, !onLight && 'dark:hidden')}
-        width={100}
-        height={97}
+        width={92}
+        height={100}
         draggable={false}
       />
       {!onLight && (
@@ -30,8 +30,8 @@ const LogoMark = ({ className = 'h-10', alt = '', onLight = false }: LogoMarkPro
           src="/veliv-logo-dark.svg"
           alt={alt}
           className={cn(base, 'hidden dark:block')}
-          width={100}
-          height={97}
+          width={92}
+          height={100}
           loading="lazy"
           draggable={false}
         />

@@ -1,4 +1,4 @@
-"""Desenha a logo do Veliv (dente-de-leão "Ao vento") em SVG. Só usa a
+"""Desenha a logo do Veliv (dente-de-leão "Esfera ao vento") em SVG. Só usa a
 biblioteca padrão do Python.
 
 Uso (na raiz do projeto):
@@ -24,24 +24,20 @@ ROOT = Path(__file__).resolve().parent.parent
 
 COLORS = {
     'light': dict(back='#B4CBFF', mid='#7E9FFF', front='#4749F9', deep='#2225C3'),
-    'dark': dict(back='#46559E', mid='#7C95EE', front='#B9CCFF', deep='#8FA9FF'),
+    'dark': dict(back='#50659F', mid='#7F9CF0', front='#B9CCFF', deep='#8FA9FF'),
     # Sobre o azul da marca (ícones do app).
-    'white': dict(back='#8C9BFF', mid='#C4D0FF', front='#FFFFFF', deep='#FFFFFF'),
+    'white': dict(back='#A3B4FF', mid='#C3D2FF', front='#FFFFFF', deep='#FFFFFF'),
     'mask': dict(back='#FFFFFF', mid='#FFFFFF', front='#FFFFFF', deep='#FFFFFF'),
     # Na animação as cores vêm do CSS (tema claro/escuro).
     'css': dict(back='back', mid='mid', front='front', deep='deep'),
 }
 BRAND = '#4749F9'
 
-# sementes na flor, fios por semente, espessura, fios e espessura das sementes soltas
-DETAIL = {
-    'hi': dict(n=120, m=17, w=.30, seed_m=26, seed_w=.42),
-    'mid': dict(n=64, m=11, w=.52, seed_m=16, seed_w=.62),
-    'load': dict(n=44, m=9, w=.70, seed_m=11, seed_w=.80),
-    'anim': dict(n=52, m=12, w=.48, seed_m=17, seed_w=.52),
-    'lo': dict(n=26, m=7, w=1.15, seed_m=9, seed_w=1.25),
-    'bold': dict(n=20, m=6, w=1.9, seed_m=6, seed_w=2.1),
-}
+# O desenho é um só em todos os tamanhos (pedido de Henrique). Onde a logo fica
+# minúscula (aba do navegador, barra de avisos) só o traço engrossa.
+HEAD = (36, 40, 32)   # centro e raio da flor
+HEAD_W, SEED_W, STEM_W = 1.19, 1.48, 2.88
+BOLD = 1.5
 
 
 def norm(v):
@@ -53,8 +49,8 @@ def cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def num(v):
-    s = f'{v:.1f}'.rstrip('0').rstrip('.')
+def num(v, digits=1):
+    s = f'{v:.{digits}f}'.rstrip('0').rstrip('.')
     return '0' if s in ('-0', '') else s
 
 
@@ -62,123 +58,89 @@ def pt(x, y):
     return f'{num(x)} {num(y)}'
 
 
+def polar(x, y, r, degrees):
+    a = math.radians(degrees)
+    return x + r * math.cos(a), y + r * math.sin(a)
+
+
+def tuft(u, x, y, m, length, phi, rnd):
+    """Estrela de fios em volta da direção u (em 3D), a partir de (x, y)."""
+    t = norm(cross(u, [0, 1, .13] if abs(u[1]) < .9 else [1, 0, .1]))
+    b = cross(u, t)
+    o = rnd.random() * 6.28
+    d = ''
+    for j in range(m):
+        a = o + 6.2832 * j / m
+        f = phi * (.86 + .24 * rnd.random())
+        l = length * (.9 + .2 * rnd.random())
+        q = [math.cos(a) * t[k] + math.sin(a) * b[k] for k in range(3)]
+        v = [u[k] * math.cos(f) + q[k] * math.sin(f) for k in range(3)]
+        h = [u[k] * math.cos(f * .55) + q[k] * math.sin(f * .55) for k in range(3)]
+        d += f'M{pt(x, y)}Q{pt(x + h[0] * l * .55, y + h[1] * l * .55)} {pt(x + v[0] * l, y + v[1] * l)}'
+    return d
+
+
 class Art:
-    """Junta os traços por profundidade, cor e espessura para o arquivo ficar pequeno."""
+    def __init__(self, colors, bold=1):
+        self.c, self.css, self.bold = colors, colors['back'] == 'back', bold
 
-    def __init__(self, colors):
-        self.c, self.css, self.g = colors, colors['back'] == 'back', {}
-
-    def stroke(self, color):
-        return f'style="stroke:var(--logo-{color})"' if self.css else f'stroke="{color}"'
+    def line(self, color, w, d):
+        k = self.c[color]
+        paint = f'style="stroke:var(--logo-{k})"' if self.css else f'stroke="{k}"'
+        return f'<path {paint} stroke-width="{num(w * self.bold, 2)}" stroke-linecap="round" fill="none" d="{d}"/>'
 
     def fill(self, color):
-        return f'style="fill:var(--logo-{color})"' if self.css else f'fill="{color}"'
+        k = self.c[color]
+        return f'style="fill:var(--logo-{k})"' if self.css else f'fill="{k}"'
 
-    def line(self, z, color, w, d):
-        self.g.setdefault((round(z), color, round(w, 2)), []).append(d)
-
-    def lines(self):
-        items = sorted(self.g.items(), key=lambda k: k[0][0])
-        self.g = {}
-        return ''.join(
-            f'<path {self.stroke(c)} stroke-width="{w}" stroke-linecap="round" fill="none" d="{"".join(d)}"/>'
-            for (_, c, w), d in items)
-
-    def tint(self, u):
-        return self.c['back'] if u < -.25 else self.c['mid'] if u < .35 else self.c['front']
-
-    def tuft(self, u, x, y, z0, m, length, w, phi, rnd, color=None):
-        """Leque de fios em volta da direção u, a partir de (x, y)."""
-        t = norm(cross(u, [0, 1, .13] if abs(u[1]) < .9 else [1, 0, .1]))
-        b = cross(u, t)
-        o = rnd.random() * 6.28
-        for j in range(m):
-            a = o + 6.2832 * j / m
-            f = phi * (.86 + .24 * rnd.random())
-            l = length * (.9 + .2 * rnd.random())
-            q = [math.cos(a) * t[k] + math.sin(a) * b[k] for k in range(3)]
-            v = [u[k] * math.cos(f) + q[k] * math.sin(f) for k in range(3)]
-            h = [u[k] * math.cos(f * .55) + q[k] * math.sin(f * .55) for k in range(3)]
-            self.line(z0 + v[2] * 2, color or self.tint(u[2] + v[2] * .3), w,
-                      f'M{pt(x, y)}Q{pt(x + h[0] * l * .55, y + h[1] * l * .55)} {pt(x + v[0] * l, y + v[1] * l)}')
-
-    def head(self, cx, cy, r, detail, keep, seed=3):
-        d, rnd = DETAIL[detail], random.Random(seed)
-        n, m, w = d['n'], d['m'], d['w']
+    def head(self, keep):
+        """38 sementes numa esfera, em três tons: do fundo para a frente."""
+        cx, cy, r = HEAD
+        rnd, n = random.Random(3), 38
+        rods, tufts = {}, {}
         for i in range(n):
             y = 1 - 2 * (i + .5) / n
-            k = math.sqrt(1 - y * y)
-            a = i * 2.39996 + .4
-            u = norm([k * math.cos(a) + rnd.gauss(0, .05), y + rnd.gauss(0, .05), k * math.sin(a) + rnd.gauss(0, .05)])
-            if not keep(u, rnd):
+            k, a = math.sqrt(1 - y * y), i * 2.39996 + .5
+            u = (k * math.cos(a), y, k * math.sin(a))
+            if u[2] < -.55 or not keep(u, rnd):
                 continue
-            l = r * .66 * (.96 + .08 * rnd.random())
-            x1, y1, r0 = cx + u[0] * l, cy + u[1] * l, r * .13
-            self.line(u[2] * 5 - 3, self.tint(u[2]), w * 1.15, f'M{pt(cx + u[0] * r0, cy + u[1] * r0)}L{pt(x1, y1)}')
-            self.line(u[2] * 5 - 2, self.c['deep'], w * (1.6 if detail in ('lo', 'bold') else 2.6),
-                      f'M{pt(cx + u[0] * r0, cy + u[1] * r0)}L{pt(cx + u[0] * r * .27, cy + u[1] * r * .27)}')
-            self.tuft(u, x1, y1, u[2] * 5, m, r * .36, w, 1.02, rnd)
-        return self.lines() + f'<circle cx="{cx}" cy="{cy}" r="{num(r * .145)}" {self.fill(self.c["deep"])}/>'
+            tone = 'back' if u[2] < -.2 else 'mid' if u[2] < .35 else 'front'
+            x1, y1 = cx + u[0] * r * .68, cy + u[1] * r * .68
+            rods[tone] = rods.get(tone, '') + f'M{pt(cx + u[0] * r * .1, cy + u[1] * r * .1)}L{pt(x1, y1)}'
+            tufts[tone] = tufts.get(tone, '') + tuft(u, x1, y1, 7, r * .35, 1.05, random.Random(int(u[0] * 999)))
+        out = ''.join(self.line(t, HEAD_W * 1.1, rods[t]) + self.line(t, HEAD_W, tufts[t])
+                      for t in ('back', 'mid', 'front') if t in rods)
+        return out + f'<circle cx="{cx}" cy="{cy}" r="{num(r * .13)}" {self.fill("deep")}/>'
 
-    def seed(self, scale, detail, seed):
-        d = DETAIL[detail]
-        w = d['seed_w'] / max(scale, .55) ** .75
-        self.tuft(norm([0, -1, .35]), 0, -10, 0, d['seed_m'], 13, w, 1.12, random.Random(seed),
-                  self.c['front'] if scale > .8 else self.c['mid'])
-        return (self.lines()
-                + f'<path {self.stroke(self.c["front"])} stroke-width="{num(w * 1.35)}" stroke-linecap="round" fill="none" d="M0 -10C.6 -3 -.4 3 0 9"/>'
-                + f'<path {self.fill(self.c["deep"])} d="M0 7C1.5 9.5 1.9 13 .5 17.5Q0 18.6 -.5 17.5C-1.900 13 -1.5 9.5 0 7Z"/>')
+    def seed(self, scale, w=SEED_W):
+        """Semente solta: pluma em cima, fio e grão embaixo. Mesma espessura em qualquer escala."""
+        w, d = w / scale, ''
+        for j in range(5):
+            b = -1 + j / 2
+            d += (f'M0 -7Q{pt(*polar(0, -7, 15 * .55, -90 + b * 62 * .45))} '
+                  f'{pt(*polar(0, -7, 15 * (1 - .12 * abs(b)), -90 + b * 62))}')
+        return (self.line('mid', w * .85, d) + self.line('front', w, 'M0 -7V9')
+                + f'<path {self.fill("deep")} d="M0 6C2.3 8.5 2.5 13 0 18C-2.5 13 -2.3 8.5 0 6Z"/>')
 
-    def stem(self, x0, y0, x1, y1, bend, w0=1.9, w1=2.9, shine=True):
-        mx, my = (x0 + x1) / 2 + bend, (y0 + y1) / 2
-        left, right, mid = [], [], []
-        for i in range(13):
-            t = i / 12
-            x = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * mx + t * t * x1
-            y = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * my + t * t * y1
-            dx = 2 * (1 - t) * (mx - x0) + 2 * t * (x1 - mx)
-            dy = 2 * (1 - t) * (my - y0) + 2 * t * (y1 - my)
-            k, w = math.hypot(dx, dy), (w0 + (w1 - w0) * t) / 2
-            left.append((x - dy / k * w, y + dx / k * w))
-            right.append((x + dy / k * w, y - dx / k * w))
-            mid.append((x + dy / k * w * .35, y - dx / k * w * .35))
-        path = lambda pts: 'M' + 'L'.join(f'{x:.2f} {y:.2f}' for x, y in pts)
-        out = f'<path {self.fill(self.c["deep"])} d="{path(left + right[::-1])}Z"/>'
-        if shine:
-            out += (f'<path {self.stroke(self.c["mid"])} stroke-width="{num(w0 * .28)}" stroke-linecap="round" fill="none" '
-                    f'd="{path(mid[2:-1])}"/>')
-        return out
-
-    def bracts(self, x, y, s):
-        f = self.fill(self.c['deep'])
-        out = f'<path {f} d="M-3.5 -1C-2.5 3 2.5 3 3.5 -1C3 -4 -3 -4 -3.5 -1Z"/>'
-        for a, k in ((-1, 1), (1, 1), (-1, .6), (1, .6)):
-            out += (f'<path {f} d="M{num(a * 1.5 * k)} 0C{num(a * 5 * k)} -.5 {num(a * 7 * k)} 3 {num(a * 6.5 * k)} 8'
-                    f'C{num(a * 5 * k)} 5 {num(a * 3 * k)} 3.5 {num(a * k)} 2.5Z"/>')
-        return f'<g transform="translate({x} {y}) scale({s})">{out}</g>'
+    def stem(self):
+        return self.line('deep', STEM_W, 'M36 40C38 65.7 35 84.5 30 97')
 
 
-def windy(u, rnd):
-    """Metade esquerda cheia; à direita quase tudo já voou."""
-    return u[0] < .12 + rnd.gauss(0, .16) or (u[0] < .55 and rnd.random() < .25)
+def windy(u, _):
+    """No alto, à direita, as sementes já voaram."""
+    return not (u[0] > .15 and u[1] < .3)
 
 
-# x, y, rotação, escala e sorteio de cada semente solta
-FLYING = [(66, 36, 62, .62, 1), (74, 16, 48, .55, 2), (86, 40, 75, .5, 3), (72, 58, 86, .42, 4), (95, 18, 55, .38, 5)]
-VIEWBOX = '2 3 100 97'  # justo em volta do desenho
-SQUARE = '1.5 1.5 101 101'
+# x, y, rotação e escala de cada semente solta
+FLYING = [(64, 26, 52, .72), (83, 8, 46, .6), (87, 34, 70, .58), (74, 52, 86, .48)]
+VIEWBOX = '5 -4.5 95.2 103.5'  # justo em volta do desenho
+SQUARE = '.6 -4.65 104 104'
 
 
-def flower(art, detail, keep=windy):
-    stem = (36, 42, 30, 99, 5) + ((3.6, 4.8, False) if detail == 'bold' else ())
-    return art.stem(*stem) + art.bracts(36, 47.5, .6) + art.head(36, 42, 32, detail, keep)
-
-
-def logo(theme, detail):
-    art = Art(COLORS[theme])
-    seeds = FLYING if detail in ('hi', 'mid', 'load') else FLYING[:3] if detail == 'lo' else [(74, 20, 50, .8, 2), (84, 45, 76, .72, 3)]
-    return flower(art, detail) + ''.join(
-        f'<g transform="translate({x} {y}) rotate({a}) scale({s})">{art.seed(s, detail, r)}</g>' for x, y, a, s, r in seeds)
+def logo(theme, bold=1):
+    art = Art(COLORS[theme], bold)
+    return art.stem() + art.head(windy) + ''.join(
+        f'<g transform="translate({x} {y}) rotate({a}) scale({s})">{art.seed(s)}</g>' for x, y, a, s in FLYING)
 
 
 def svg(inner, box=VIEWBOX):
@@ -193,22 +155,21 @@ def write(path, text):
     print(f'ok {path} ({len(text) / 1024:.1f} KB)')
 
 
-write('public/veliv-logo.svg', svg(logo('light', 'mid')))
-write('public/veliv-logo-dark.svg', svg(logo('dark', 'mid')))
+write('public/veliv-logo.svg', svg(logo('light')))
+write('public/veliv-logo-dark.svg', svg(logo('dark')))
 write('public/favicon.svg',
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">'
       f'<rect width="100" height="100" rx="22" fill="{BRAND}"/>'
-      f'<g transform="translate(9 9) scale(.82)">{logo("mask", "bold")}</g></svg>\n')
-write('assets/logo/detalhada.svg', svg(logo('light', 'hi'), SQUARE))
-write('assets/logo/branca.svg', svg(logo('white', 'load'), SQUARE))
-write('assets/logo/silhueta.svg', svg(logo('mask', 'lo'), SQUARE))
-write('assets/logo/silhueta-negrito.svg', svg(logo('mask', 'bold'), SQUARE))
+      f'<g transform="translate(7.9 12.1) scale(.8)">{logo("mask", BOLD)}</g></svg>\n')
+write('assets/logo/detalhada.svg', svg(logo('light'), SQUARE))
+write('assets/logo/branca.svg', svg(logo('white'), SQUARE))
+write('assets/logo/silhueta.svg', svg(logo('mask'), SQUARE))
+write('assets/logo/silhueta-negrito.svg', svg(logo('mask', BOLD), SQUARE))
 
 # ---- Animação de carregamento -------------------------------------------------
 # Cada semente que se solta ocupa o lugar de uma das sementes da flor. As
 # posições são em px, com a flor em 160 px de largura (100 unidades do desenho).
 LOOSE = 20
-HEAD = (36, 42, 32)
 PX = 1.6
 
 
@@ -230,13 +191,13 @@ def loader(art):
 
     def keep(u, r):
         # Miolo ralo na borda: quem completa a volta são as sementes soltas.
-        return u[2] < -.3 or u[2] > .55 or r.random() < .3
+        return u[2] > .5 or r.random() < .35
 
     cx, cy, r = HEAD
-    head = flower(art, 'anim', keep)
+    head = art.stem() + art.head(keep)
     items = []
     for i, (ux, uy, uz) in enumerate(seeds):
-        x0, y0 = cx + ux * r * .66, cy + uy * r * .66
+        x0, y0 = cx + ux * r * .68, cy + uy * r * .68
         r0 = math.degrees(math.atan2(ux, -uy))
         near = rnd.random()                         # 0 longe, 1 perto de quem olha
         wind = rnd.uniform(44, 72) * (.75 + .5 * near)
@@ -257,8 +218,8 @@ def loader(art):
         style = f'left:{num(x0 * PX)}px;top:{num(y0 * PX)}px;' + ';'.join(f'--{k}:{w}' for k, w in v.items())
         items.append(f'<i style="{style}"><b><svg viewBox="-16 -16 32 46"><use href="#veliv-seed"/></svg></b></i>')
     # O desenho da semente fica com a copa em 0,0: é o ponto em que ela balança.
-    seed = art.seed(.76, 'anim', 1)
-    return (f'<svg class="flower" viewBox="0 0 100 100"><defs><g id="veliv-seed" transform="translate(0 10)">{seed}</g></defs>'
+    seed = art.seed(.76, HEAD_W)
+    return (f'<svg class="flower" viewBox="0 0 100 100"><defs><g id="veliv-seed" transform="translate(0 7)">{seed}</g></defs>'
             f'<circle cx="{cx}" cy="{cy}" r="{r - 2}" style="fill:var(--logo-mid)" opacity=".07"/>{head}</svg>'
             + ''.join(items))
 
